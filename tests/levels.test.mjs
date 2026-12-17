@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CAMPAIGN } from '../game/src/missions/campaign.js';
-import { createMissionState } from '../game/src/core/simulation.js';
+import { createMissionState, allLights } from '../game/src/core/simulation.js';
+import { computeLightExposure, LIT_THRESHOLD } from '../game/src/lighting/lightField.js';
 import { findPath } from '../game/src/navigation/astar.js';
 import { isWalkableTile } from '../game/src/navigation/navGrid.js';
 import { GUARD_KINDS } from '../game/src/ai/guardKinds.js';
@@ -52,6 +53,11 @@ for (const level of CAMPAIGN) {
   test(`${level.id}: guards do not start in view of the weaver`, () => {
     const m = createMissionState(level, 1);
     for (const g of m.guards) assert.ok(Math.hypot(g.x - m.player.x, g.y - m.player.y) > 6 * TILE, `${g.name} too close to start`);
+  });
+
+  test(`${level.id}: the weaver starts in shade`, () => {
+    const m = createMissionState(level, 1);
+    assert.ok(computeLightExposure(m.player.x, m.player.y, allLights(m), m.occluders.all) < LIT_THRESHOLD);
   });
 
   test(`${level.id}: devices and labels inside the map`, () => {

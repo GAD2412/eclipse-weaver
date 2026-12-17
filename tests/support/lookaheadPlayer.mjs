@@ -1,0 +1,79 @@
+// A test player for whole missions. It drives the real simulation with ordinary inputs (move keys
+// and sneak), following an A* path through optional waypoints to each light-core and then the exit.
+// Every few frames it clones the world and tries ~2 s of three choices (advance, hold still,
+// retreat to the last safe waypoint) and takes the safest one that still makes progress. It sees
+// the future, which a person cannot, so it proves a mission can be done unseen, not that it is easy.
+import { createMissionState, stepSimulation } from '../../game/src/core/simulation.js';
+import { findPath } from '../../game/src/navigation/astar.js';
+import { createRng } from '../../game/src/core/rng.js';
+import { TILE } from '../../game/src/world/tilemap.js';
+
+const DT = 1 / 60;
+const DECIDE_EVERY = 8;
+const HORIZON = 110;
+const SAFE_ENOUGH = 0.35;
+
+function cloneMission(m) {
+  const { rng, shadowCache } = m;
+  m.rng = null;
+  m.shadowCache = null;
+  const c = structuredClone(m);
+  Object.assign(m, { rng, shadowCache });
+  return Object.assign(c, { rng: createRng(Math.floor(m.time * 1000) + 17), shadowCache });
+}
+
+function steer(m, p) {
+  const dx = p.x - m.player.x;
+  const dy = p.y - m.player.y;
+  return { mx: Math.abs(dx) > 2 ? Math.sign(dx) : 0, my: Math.abs(dy) > 2 ? Math.sign(dy) : 0, sneak: true, sprint: false };
+}
+
+const HOLD = { mx: 0, my: 0, sneak: true, sprint: false };
+
+function nextPathPoint(m, goal) {
+  const path = findPath(m.nav, m.player.x, m.player.y, goal.x, goal.y);
+  let i = path.length > 1 ? 1 : 0;
+  while (i < path.length - 1 && Math.hypot(path[i].x - m.player.x, path[i].y - m.player.y) < 8) i++;
+  return path[i] ?? goal;
+}
+
+/** Worst alarm any guard reaches over the horizon if the weaver follows `policy`. */
+function risk(m, policy) {
+  const c = cloneMission(m);
+  const spotted = c.stats.spotted;
+  let worst = 0;
+  for (let i = 0; i < HORIZON && c.status === 'playing'; i++) {
+    stepSimulation(c, policy(c, i), DT);
+    c.fx.length = 0;
+    for (const g of c.guards) worst = Math.max(worst, g.suspicion, g.state === 'alert' ? 1 : 0, g.state === 'investigate' || g.state === 'search' ? 0.5 : 0);
+  }
+  return c.status === 'caught' || c.stats.spotted > spotted ? 2 : worst;
+}
+
+/** Play one mission; `waypoints` are tile coordinates to pass through first. */
+export function playMission(level, waypoints = [], maxSeconds = 300) {
+  const m = createMissionState(level, 1);
+  const wps = waypoints.map(([x, y]) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE }));
+  let wi = 0;
+  let safe = { x: m.player.x, y: m.player.y };
+  let act = () => HOLD;
+  const goal = () => {
+    while (wi < wps.length && Math.hypot(wps[wi].x - m.player.x, wps[wi].y - m.player.y) < 10) safe = wps[wi++];
+    if (wi < wps.length) return wps[wi];
+    return m.objectives.cores.find((c) => !c.taken) ?? m.objectives.exits[0];
+  };
+  for (let step = 0; step < maxSeconds * 60 && m.status === 'playing'; step++) {
+    if (step % DECIDE_EVERY === 0) {
+      const ahead = nextPathPoint(m, goal());
+      const back = nextPathPoint(m, safe);
+      const advance = (c) => steer(c, ahead);
+      const retreat = (c) => steer(c, back);
+      if (risk(m, (c, i) => (i < 30 ? advance(c) : HOLD)) < SAFE_ENOUGH) act = advance;
+      else if (risk(m, () => HOLD) <= risk(m, (c, i) => (i < 60 ? retreat(c) : HOLD))) act = () => HOLD;
+      else act = retreat;
+    }
+    stepSimulation(m, act(m), DT);
+    m.fx.length = 0;
+  }
+  return m;
+}

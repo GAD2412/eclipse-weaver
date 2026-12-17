@@ -48,14 +48,15 @@ export default {
   lights: [
     { kind: 'beam', x: 8.6, y: 1.4, radius: 14, intensity: 1, half: 13, sweep: { from: 15, to: 75, period: 7 } },
     { kind: 'beam', x: 23.4, y: 1.4, radius: 14, intensity: 1, half: 13, sweep: { from: 105, to: 165, period: 7 }, phase: 3.5 },
-    { kind: 'lamp', x: 28, y: 3.5, radius: 3.8, intensity: 1 },
+    { kind: 'lamp', x: 28.5, y: 2.5, radius: 3, intensity: 1 },
     { kind: 'lamp', x: 16, y: 17.5, radius: 4, intensity: 0.85 },
     { kind: 'lamp', x: 27.5, y: 14.5, radius: 3.4, intensity: 0.85 },
     { kind: 'lamp', x: 3.5, y: 8.5, radius: 3, intensity: 0.75 },
   ],
   guards: [
     { name: 'Gaze', kind: 'sentinel', post: [16, 12, 225, 315, 9] },
-    { name: 'Fennel', kind: 'warden', route: [[26, 6, 2, 180], [29, 6, 2, 270]] },
+    // Fennel paces below the orchids and checks the side walls: cross his beat while he looks away.
+    { name: 'Fennel', kind: 'warden', route: [[25, 7, 2.5, 180], [30, 7, 2.5, 0]] },
     { name: 'Moss', kind: 'warden', route: [[11, 16, 1, 0], [22, 16, 1.5, 90], [22, 19, 1, 180], [11, 19, 1.5, 270]] },
     { name: 'Coil', kind: 'listener', route: [[25, 13, 2, 0], [30, 13, 1.5, 90], [30, 16, 1.5, 180], [25, 16, 2, 270]] },
   ],
