@@ -1,14 +1,15 @@
 // Mission 7 · The Eclipse Observatory (Crown of Orrery)
 // The finale: two light-cores in two star rooms, and everything learned so far at once: sweeping
 // beams and a Sentinel in the orrery hall, Lamplighters on the bridge and in the west wing, a
-// Bell-Listener in the gear gallery, sun-screens to move shade and shutters to cut light.
+// Bell-Listener in the gear gallery, sun-screens to move shade, shutters to cut light, and a
+// telescope mirror at the bridge's east end that can throw its beam down the bridge onto Lumen.
 export default {
   id: 'eclipse-observatory',
   name: 'The Eclipse Observatory',
   district: 'Crown of Orrery',
   objective: 'Lift both star-room light-cores',
   teaches: 'everything at once · two cores, one way out',
-  brief: 'The last two cores feed the great orrery that keeps Orrery City in eclipse. One sits in each star room, east and west, across the orrery hall where Umbra the sentinel watches the beams. Take both, then leave by the west wing gate. Use every trick: screens, shutters, gears, veils and chimes.',
+  brief: 'The last two cores feed the great orrery that keeps Orrery City in eclipse. One sits in each star room, east and west, across the orrery hall where Umbra the sentinel watches the beams. Take both, then leave by the west wing gate. Use every trick: screens, shutters, the telescope mirror, gears, veils, chimes and the weave.',
   palette: 'observatory',
   map: [
     '################################',
@@ -58,6 +59,9 @@ export default {
   screens: [
     { x: 11, y: 8, length: 3, angles: [0, 90], start: 0 },
     { x: 20.5, y: 11, length: 3, angles: [180, 270], start: 0 },
+  ],
+  mirrors: [
+    { x: 23.5, y: 1.5, angles: [270, 180], start: 0 },
   ],
   shutters: [
     { ax: 24.5, ay: 8, bx: 24.5, by: 9, closed: false },

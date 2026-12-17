@@ -20,7 +20,7 @@ export function calloutFromFx(cs, fx, time) {
     return;
   }
   if (fx.type === 'dazzle') {
-    cs.list.push({ x: fx.x, y: fx.y - 44, text: `${fx.name.toUpperCase()} DAZZLED · BLIND`, color: '#fff3c4', size: 15, life: 1.8, max: 1.8 });
+    cs.list.push({ x: fx.x, y: fx.y - 72, text: `${fx.name.toUpperCase()} DAZZLED · BLIND`, color: '#fff3c4', size: 15, life: 1.8, max: 1.8 });
     return;
   }
   if (fx.type === 'weaveFailed') {
