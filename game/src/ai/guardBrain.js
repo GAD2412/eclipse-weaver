@@ -26,6 +26,7 @@ const HEARD_LINES = {
   rattle: 'That shutter just moved...',
   pebble: 'What was that clatter?',
   chime: 'A chime? Over there...',
+  bell: 'The vault bell! Someone took the light!',
 };
 
 export function setState(guard, state, ctx, data) {
@@ -93,13 +94,14 @@ function decide(guard, ctx, seen) {
     case 'return':
       if (seen.visible && s >= SUSPICION.suspiciousAt) {
         setState(guard, 'suspicious', ctx);
-        say(guard, 'Hm? Something in the shade...');
+        say(guard, seen.glow ? 'A light... where no lamp should be.' : 'Hm? Something in the shade...');
       }
       break;
     case 'suspicious':
       if (s >= SUSPICION.investigateAt) {
         setState(guard, 'investigate', ctx, guard.lastSeen);
-        say(guard, "Who's there? Show yourself.");
+        say(guard, seen.glow ? 'That glow is moving. Someone has the light!' : "Who's there? Show yourself.");
+        if (seen.glow) guard.chasingLight = true;
       } else if (s < 0.06) {
         setState(guard, guard.post || guard.route.length ? 'return' : 'patrol', ctx);
         say(guard, 'Just the light playing tricks.');

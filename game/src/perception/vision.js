@@ -8,6 +8,7 @@ export const VISION = {
   closeRange: 50, // inside this, light no longer matters
   peripheral: 30, // inside this, any facing sees you
   clearLight: 0.4, // below this a distant figure is only a glimpse: it raises suspicion but gives no fix on you
+  glowReach: 1.4, // an unwrapped stolen sun is seen this much further than the cone reaches
 };
 
 const MOVEMENT = { still: 0.5, sneak: 0.68, walk: 1.0, sprint: 1.5 };
@@ -30,7 +31,8 @@ export function evaluateGuardVision(guard, player, segments, exposure) {
   const dx = player.x - cone.x;
   const dy = player.y - cone.y;
   const dist = Math.hypot(dx, dy);
-  if (dist > cone.range) return none;
+  const reach = player.glowing ? cone.range * VISION.glowReach : cone.range;
+  if (dist > reach) return none;
   if (player.hidden && !(dist < 26 && (guard.state === 'search' || guard.state === 'alert'))) return none;
   const off = Math.abs(angleDelta(cone.dir, Math.atan2(dy, dx)));
   if (off > cone.half && dist > VISION.peripheral) return none;
@@ -44,9 +46,11 @@ export function evaluateGuardVision(guard, player, segments, exposure) {
   else light = 0.1 + 0.9 * exposure;
   if (light <= 0) return { visible: false, clear: false, rate: 0, close, dist };
 
-  const distance = 1 - 0.6 * (dist / cone.range);
+  const distance = 1 - 0.6 * Math.min(1, dist / reach);
   const movement = MOVEMENT[player.pace] ?? 1;
   const alert = ALERTNESS[guard.state] ?? 1;
   const rate = VISION.baseRate * guard.def.sightGain * distance * light * movement * alert;
-  return { visible: true, clear: close || light >= VISION.clearLight, rate, close, dist };
+  // Past the cone's own reach only the carried sun is seen: a light, not a face, so it is a glimpse.
+  const glow = dist > cone.range;
+  return { visible: true, clear: !glow && (close || light >= VISION.clearLight), rate, close, dist, glow };
 }

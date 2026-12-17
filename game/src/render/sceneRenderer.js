@@ -65,7 +65,7 @@ export function renderScene(ctx, sr, m, opts) {
   drawThrownTools(ctx, m.tools);
   drawWeaveTrails(ctx, sr.trails, m.time);
   for (const g of m.guards) drawGuard(ctx, g, m.time);
-  drawPlayer(ctx, m.player, m.exposure, m.time);
+  drawPlayer(ctx, m.player, m.exposure, m.time, m.sun);
   drawLastSeenMarkers(ctx, m.guards, m.time);
   drawRoomLabels(ctx, m.level);
   drawHints(ctx, m.level);

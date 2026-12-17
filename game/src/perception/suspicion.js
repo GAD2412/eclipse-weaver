@@ -18,7 +18,9 @@ export const SUSPICION = {
 export function updateSuspicion(guard, seen, dt) {
   const before = guard.suspicion;
   if (seen.visible) {
-    guard.suspicion = Math.min(1, guard.suspicion + seen.rate * dt);
+    // A far-off glow alone is a reason to go and look, never proof: it stops short of a sighting.
+    const cap = seen.glow ? Math.max(guard.suspicion, SUSPICION.spottedAt - 0.05) : 1;
+    guard.suspicion = Math.min(cap, guard.suspicion + seen.rate * dt);
     guard.peak = Math.max(guard.peak ?? 0, guard.suspicion);
   } else if (guard.state !== 'alert') {
     const d = guard.state === 'search' || guard.state === 'investigate' ? SUSPICION.searchDecay : SUSPICION.decay;

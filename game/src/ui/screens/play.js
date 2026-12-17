@@ -108,7 +108,7 @@ export function createPlayScreen(app, { index }) {
         if (endTimer >= END_DELAY[m.status]) finish();
         return;
       }
-      stepSimulation(m, { ...readMovement(app.input), ...pending }, dt);
+      stepSimulation(m, { ...readMovement(app.input), wrap: isHeld(app.input, 'KeyC'), ...pending }, dt);
       pending = idle();
       for (const fx of m.fx) {
         playFx(fx);

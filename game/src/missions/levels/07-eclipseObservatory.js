@@ -73,7 +73,7 @@ export default {
     // Lumen's round dips down into the orrery hall: the bridge is empty while his lantern is below.
     { name: 'Lumen', kind: 'lamplighter', route: [[10, 2, 1, 0], [21, 2, 0.5, 90], [21, 7, 1, 180], [10, 7, 0.5, 270]] },
     { name: 'Corvin', kind: 'warden', route: [[25, 5, 2, 0], [30, 5, 1, 90], [30, 11, 2, 180], [25, 11, 1, 270]] },
-    { name: 'Hesper', kind: 'warden', route: [[1, 8, 2, 0], [6, 8, 1, 270], [6, 3, 2, 180], [1, 3, 1, 90]] },
+    { name: 'Hesper', kind: 'warden', route: [[1, 9, 2.5, 0], [6, 9, 2.5, 180]] },
     { name: 'Tock', kind: 'listener', route: [[9, 17, 1.5, 0], [22, 17, 1.5, 180]] },
     // Nyx carries the west wing's only light, and his round leaves it through the shuttered door.
     { name: 'Nyx', kind: 'lamplighter', route: [[3, 13, 1.5, 180], [11, 13, 1.5, 0]] },

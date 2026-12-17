@@ -7,7 +7,7 @@ export function createShadowCache() {
 }
 
 export function lightPolygon(cache, light, occluders) {
-  const key = `${occluders.version}|${light.x.toFixed(1)}|${light.y.toFixed(1)}|${light.dir.toFixed(3)}`;
+  const key = `${occluders.version}|${light.x.toFixed(1)}|${light.y.toFixed(1)}|${light.dir.toFixed(3)}|${light.radius}`;
   const hit = cache.entries.get(light.id);
   if (hit && hit.key === key) return hit.poly;
   const poly = computeVisibilityPolygon(light.x, light.y, light.radius, occluders.all, light.dir, light.half, light.half >= Math.PI ? 48 : 24);

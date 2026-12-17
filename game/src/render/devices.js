@@ -95,6 +95,14 @@ export function drawLampFixtures(ctx, lamps, time) {
       ctx.fillRect(-9, -9, 18, 18);
       ctx.fillStyle = '#ffd77a';
       ctx.fillRect(4, -6, 10, 12);
+    } else if (l.dead) {
+      ctx.strokeStyle = '#5b4524';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = '#2a2236';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     } else {
       ctx.rotate(time * 0.3);
       ctx.strokeStyle = '#ffd77a';

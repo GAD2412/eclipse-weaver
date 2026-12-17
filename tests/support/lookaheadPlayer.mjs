@@ -4,7 +4,7 @@
 // retreat to the last safe waypoint) and takes the safest one that still makes progress. It sees
 // the future, which a person cannot, so it proves a mission can be done unseen, not that it is easy.
 // A waypoint may carry an action done on arrival: [x, y, 'E'] works the device there,
-// [x, y, 'Q', tx, ty] weaves toward tile (tx, ty), [x, y, 'T', tx, ty, tool] throws a tool at tile (tx, ty).
+// [x, y, 'Q', tx, ty] weaves toward tile (tx, ty), [x, y, 'W', seconds] waits there (core wrapped), [x, y, 'T', tx, ty, tool] throws a tool at tile (tx, ty).
 import { createMissionState, stepSimulation } from '../../game/src/core/simulation.js';
 import { findPath } from '../../game/src/navigation/astar.js';
 import { createRng } from '../../game/src/core/rng.js';
@@ -67,22 +67,32 @@ export function playMission(level, waypoints = [], maxSeconds = 300, onStep = nu
   let safe = { x: m.player.x, y: m.player.y };
   let act = () => HOLD;
   let pending = null;
+  let waitUntil = 0;
   const goal = () => {
     while (wi < wps.length && Math.hypot(wps[wi].x - m.player.x, wps[wi].y - m.player.y) < 10) {
-      if (wps[wi].action) pending = actionInput(wps[wi].action);
+      if (wps[wi].action?.kind === 'W') waitUntil = m.time + wps[wi].action.tx;
+      else if (wps[wi].action) pending = actionInput(wps[wi].action);
       safe = wps[wi++];
     }
     if (wi < wps.length) return wps[wi];
     return m.objectives.cores.find((c) => !c.taken) ?? m.objectives.exits[0];
   };
   for (let step = 0; step < maxSeconds * 60 && m.status === 'playing'; step++) {
-    if (step % DECIDE_EVERY === 0) {
+    if (m.time < waitUntil) act = () => ({ ...HOLD, wrap: m.stats.cores > 0 });
+    else if (step % DECIDE_EVERY === 0) {
       const ahead = nextPathPoint(m, goal());
       const back = nextPathPoint(m, safe);
+      // Carrying a core, it can also wrap it (hold C): dimmer, but only at a sneak.
+      const W = m.stats.cores > 0 ? { wrap: true } : {};
       const advance = (c) => steer(c, ahead);
-      const retreat = (c) => steer(c, back);
-      if (risk(m, (c, i) => (i < 30 ? advance(c) : HOLD)) < SAFE_ENOUGH) act = advance;
-      else if (risk(m, () => HOLD) <= risk(m, (c, i) => (i < 60 ? retreat(c) : HOLD))) act = () => HOLD;
+      const wrapped = (c) => ({ ...steer(c, ahead), ...W });
+      const retreat = (c) => ({ ...steer(c, back), ...W });
+      const hold = () => ({ ...HOLD, ...W });
+      // A swinging vault bell will bring guards to where it rings: never wait for it, keep moving.
+      if (m.bells.length) act = risk(m, (c, i) => (i < 30 ? advance(c) : hold())) <= risk(m, (c, i) => (i < 30 ? wrapped(c) : hold())) ? advance : wrapped;
+      else if (risk(m, (c, i) => (i < 30 ? advance(c) : hold())) < SAFE_ENOUGH) act = advance;
+      else if (W.wrap && risk(m, (c, i) => (i < 30 ? wrapped(c) : hold())) < SAFE_ENOUGH) act = wrapped;
+      else if (risk(m, hold) <= risk(m, (c, i) => (i < 60 ? retreat(c) : hold()))) act = hold;
       else act = retreat;
     }
     stepSimulation(m, { ...act(m), ...pending }, DT);

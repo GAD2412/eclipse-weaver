@@ -8,6 +8,8 @@ import { createShutter, updateShutter, RATTLE_LOUDNESS, shutterHandle } from '..
 import { createSunLamp, createLantern, updateSunLamp } from '../world/devices/sunLamp.js';
 import { createHeliostat, beamSegment, applyGlare, MIRROR_GRIND_LOUDNESS } from '../world/devices/heliostat.js';
 import { createWeave, planWeave, performWeave, updateWeave } from '../abilities/shadowWeave.js';
+import { SUN, createCarriedSun, updateCarriedSun, carryMovement, plinthLamps } from '../abilities/stolenSun.js';
+import { hasLineOfSight } from '../geometry/segments.js';
 import { findInteraction, performInteraction } from '../world/interactions.js';
 import { createNavGrid, updateNavForScreens } from '../navigation/navGrid.js';
 import { computeLightExposure } from '../lighting/lightField.js';
@@ -33,14 +35,19 @@ export function createMissionState(level, seed = 1) {
   const nav = createNavGrid(map);
   updateDynamicOccluders(occluders, screens, shutters);
   updateNavForScreens(nav, screens);
+  const objectives = createObjectives(map.markers);
+  const fed = plinthLamps(objectives.cores, lamps, (ax, ay, bx, by) => hasLineOfSight(ax, ay, bx, by, occluders.all));
+  objectives.cores.forEach((c, i) => { c.feeds = fed[i]; });
   return {
     level, map, occluders, screens, shutters, mirrors, lamps, lanterns, guards, nav,
     beams: mirrors.map((h) => beamSegment(h, occluders.all)),
     weave: createWeave(level.weave ?? 2),
+    sun: createCarriedSun(),
+    bells: [],
     shadowCache: createShadowCache(),
     player: createPlayer(map.markers.start),
     tools: createToolbelt(level.tools ?? {}),
-    objectives: createObjectives(map.markers),
+    objectives,
     machines: map.markers.machines,
     rng: createRng(seed),
     time: 0,
@@ -55,12 +62,23 @@ export function createMissionState(level, seed = 1) {
 }
 
 export function allLights(m) {
-  return m.lanterns.length ? m.lamps.concat(m.lanterns) : m.lamps;
+  const lamps = m.lamps.filter((l) => !l.dead);
+  return m.sun.radius > 0 ? lamps.concat(m.lanterns, [m.sun]) : lamps.concat(m.lanterns);
 }
 
 /** Light at a point exactly as the guards judge it: lamps, lanterns, mirror beams and veils. */
 export function exposureAt(m, x, y) {
   return computeLightExposure(x, y, allLights(m), m.occluders.all, m.tools.veils, m.beams);
+}
+
+/**
+ * The palace's own light at a point, leaving out the sun the weaver carries. A weave judges its
+ * landing by this (the shade is there whether or not you bring a light into it), and threads
+ * re-spin by it while the core is wrapped. Guards always judge by exposureAt.
+ */
+export function shadeAt(m, x, y) {
+  const lights = allLights(m).filter((l) => l !== m.sun);
+  return computeLightExposure(x, y, lights, m.occluders.all, m.tools.veils, m.beams);
 }
 
 export function stepSimulation(m, input, dt) {
@@ -90,8 +108,9 @@ export function stepSimulation(m, input, dt) {
   }
 
   // Shadow weave: step along a thread of dusk to the aimed spot, if it is shaded and in reach.
-  if (input.weave) {
-    const plan = planWeave(m, input.weaveX, input.weaveY, (x, y) => exposureAt(m, x, y));
+  if (input.weave && m.sun.wrapped) m.fx.push({ type: 'weaveFailed', x: m.player.x, y: m.player.y, reason: 'Unwrap the core to weave' });
+  else if (input.weave) {
+    const plan = planWeave(m, input.weaveX, input.weaveY, (x, y) => shadeAt(m, x, y));
     if (plan?.ok) {
       m.fx.push(performWeave(m, plan));
       m.stats.weaves++;
@@ -101,7 +120,7 @@ export function stepSimulation(m, input, dt) {
   // Player.
   const screenSegs = m.screens.map(sunScreenSegment);
   if (!m.player.hidden) {
-    updatePlayer(m.player, input, m.map, screenSegs, dt, (x, y, loud, surface) => {
+    updatePlayer(m.player, carryMovement(m.sun, input), m.map, screenSegs, dt, (x, y, loud, surface) => {
       emitSound(createSoundEvent(x, y, loud, 'footstep'));
       m.fx.push({ type: 'step', x, y, surface, loud });
     });
@@ -118,6 +137,8 @@ export function stepSimulation(m, input, dt) {
   for (const l of m.lamps) updateSunLamp(l, m.time);
   if (screenMoved || occChanged) updateDynamicOccluders(m.occluders, m.screens, m.shutters);
   if (screenMoved) updateNavForScreens(m.nav, m.screens);
+  updateCarriedSun(m.sun, m.player, m.stats.cores, !!input.wrap);
+  m.player.glowing = m.sun.radius > 0 && !m.sun.wrapped;
   for (const l of m.lanterns) {
     const g = m.guards.find((q) => q.id === l.owner);
     l.x = g.x;
@@ -138,7 +159,8 @@ export function stepSimulation(m, input, dt) {
 
   // Light at the player, then the guards think.
   m.exposure = m.player.hidden ? 0 : exposureAt(m, m.player.x, m.player.y);
-  if (updateWeave(m.weave, m.exposure, dt)) m.fx.push({ type: 'threadSpun', x: m.player.x, y: m.player.y });
+  const restLight = m.sun.radius > 0 && m.sun.wrapped ? shadeAt(m, m.player.x, m.player.y) : m.exposure;
+  if (updateWeave(m.weave, restLight, dt)) m.fx.push({ type: 'threadSpun', x: m.player.x, y: m.player.y });
   const ctx = {
     nav: m.nav, rng: m.rng, time: m.time, player: m.player, exposure: m.exposure, segments: m.occluders.all, guards: m.guards,
     emit: (type, payload) => onGuardEvent(m, type, payload),
@@ -147,6 +169,8 @@ export function stepSimulation(m, input, dt) {
 
   // Tools land and make their noises; every sound this step reaches whoever can hear it.
   updateToolbelt(m.tools, dt, emitSound);
+  for (const b of m.bells) if ((b.in -= dt) <= 0) emitSound(createSoundEvent(b.x, b.y, SUN.bell, 'bell', 'world'));
+  m.bells = m.bells.filter((b) => b.in > 0);
   for (const ev of queue) {
     ev.reach = maskedLoudness(ev, m.machines);
     for (const { guard, strength } of propagateSoundEvent(ev, m.guards, m.occluders.all, m.machines)) {
@@ -161,7 +185,20 @@ export function stepSimulation(m, input, dt) {
 
   // Objectives.
   for (const e of resolveMissionObjectives(m.objectives, m.player)) {
-    if (e === 'core') m.stats.cores++;
+    if (e === 'core') {
+      m.stats.cores++;
+      // The vault bell starts to swing: it rings at the empty plinth a moment later, so the
+      // guards who answer it come to the vault, and a quick thief is already gone.
+      m.bells.push({ x: m.player.x, y: m.player.y, in: SUN.bellDelay });
+      // The lamps the core fed go dark: the vault falls into shade, and you carry its only light.
+      const core = m.objectives.cores.find((c) => c.taken && !c.dimmed);
+      if (core) {
+        core.dimmed = true;
+        for (const l of m.lamps) if (core.feeds.includes(l.id)) l.dead = true;
+        if (core.feeds.length) m.fx.push({ type: 'lampsDie', x: core.x, y: core.y, count: core.feeds.length });
+      }
+      m.fx.push({ type: 'bellSwing', x: m.player.x, y: m.player.y });
+    }
     if (e === 'relic') m.stats.relics++;
     m.fx.push({ type: e, x: m.player.x, y: m.player.y });
     if (e === 'extract') {

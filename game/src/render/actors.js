@@ -5,7 +5,7 @@ import { STATE_COLORS, COLORS } from '../ui/theme.js';
 import { drawYouTag, drawNameTag, drawStateMark, drawDazzle } from './actorMarks.js';
 import { drawWeaverFigure, drawGuardFigure } from './figures.js';
 
-export function drawPlayer(ctx, p, exposure, time) {
+export function drawPlayer(ctx, p, exposure, time, sun = null) {
   ctx.save();
   ctx.translate(p.x, p.y);
   if (p.hidden) {
@@ -22,9 +22,45 @@ export function drawPlayer(ctx, p, exposure, time) {
   ctx.rotate(p.facing);
   ctx.scale(1.2, 1.2);
   drawWeaverFigure(ctx, p, shaded, time, COLORS.weave);
+  if (sun?.cores) drawCarriedSun(ctx, sun, time);
   ctx.restore();
-  if (exposure >= 0.42) drawYouTag(ctx, p, 'YOU · LIT', COLORS.sun);
+  if (sun?.cores) drawYouTag(ctx, p, sun.wrapped ? 'YOU · SUN WRAPPED' : 'YOU · CARRYING THE SUN', sun.wrapped ? COLORS.weave : COLORS.sun);
+  else if (exposure >= 0.42) drawYouTag(ctx, p, 'YOU · LIT', COLORS.sun);
   else drawYouTag(ctx, p, exposure >= 0.2 ? 'YOU · HALF-SHADE' : 'YOU · IN SHADOW', COLORS.weave);
+}
+
+// The stolen core held out in front: a white-gold sun with turning rays, or a dull wrapped bundle.
+function drawCarriedSun(ctx, sun, time) {
+  ctx.save();
+  ctx.translate(11, 0);
+  if (sun.wrapped) {
+    ctx.fillStyle = '#4a3a5e';
+    ctx.strokeStyle = '#ffd77a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.rotate(time * 1.6);
+    ctx.strokeStyle = '#ffd77a';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const r = 9 + Math.sin(time * 6 + i) * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 6.5, Math.sin(a) * 6.5);
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      ctx.stroke();
+    }
+    ctx.shadowColor = '#ffbf4d';
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = '#fffbe6';
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 export function drawGuard(ctx, g, time) {

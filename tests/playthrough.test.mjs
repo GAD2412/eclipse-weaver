@@ -10,7 +10,10 @@ import { relicCount } from '../game/src/missions/scoring.js';
 
 const ROUTES = {
   'heliograph-terrace': [[9, 17], [20, 17], [22, 16], [22, 14], [22, 12, 'E'], [24, 11], [25, 10]],
-  'eclipse-observatory': [[27, 15], [27, 13], [29, 2], [24, 2], [16, 2], [7, 2], [2, 2], [4, 10], [4, 12], [3, 19]],
+  // Carrying a stolen sun out: the residence needs the chime to draw Sable off the study door, and in
+  // the observatory the weaver waits, core wrapped, in the darkened star room until Hesper turns.
+  'wardens-residence': [[29, 2], [28, 5, 'T', 20, 10, 'chime'], [28, 14]],
+  'eclipse-observatory': [[27, 15], [27, 13], [29, 2], [24, 2], [16, 2], [8, 2], [2, 2], [2, 6, 'W', 3], [4, 10], [4, 12], [3, 19]],
 };
 
 for (const level of CAMPAIGN) {
