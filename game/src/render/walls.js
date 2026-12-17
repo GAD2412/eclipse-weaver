@@ -1,6 +1,7 @@
 // Walls and solid props seen from above: dark violet stone with a lit rim, a front face where a
 // wall meets the floor below it, and crates, shelves and urns as clear, chunky cover shapes.
 import { TILE, cellAt } from '../world/tilemap.js';
+import { COVER_ART } from './coverProps.js';
 import { hash2 } from './floor.js';
 
 // Each district builds in its own stone: [body, inner face, lit rim, shadowed front].
@@ -24,7 +25,7 @@ export function drawWallsAndProps(ctx, map, palette = 'sandstone') {
       const y = ty * TILE;
       if (c.kind === 'wall') drawWall(ctx, map, tx, ty, x, y, colors);
       else drawFloorUnder(ctx, x, y);
-      if (c.kind === 'crate') drawCrate(ctx, x, y, hash2(tx, ty));
+      if (c.kind === 'crate') (COVER_ART[palette] ?? drawCrate)(ctx, x, y, hash2(tx, ty));
       if (c.kind === 'shelf') drawShelf(ctx, x, y, tx, ty);
       if (c.kind === 'urn') drawUrn(ctx, x, y);
       if (c.kind === 'machine') drawMachineBase(ctx, x, y);
