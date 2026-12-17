@@ -1,5 +1,6 @@
 // Draws one frame of the level in a fixed order so the important things are always on top:
 // floor and walls, light and shade, devices, cones, sounds, actors, then words.
+import { drawGates, drawReceivers, drawLevers, drawItems } from './securityArt.js';
 import { FIELD_X, FIELD_Y, FIELD_W, FIELD_H } from './layout.js';
 import { drawFloor } from './floor.js';
 import { drawWallsAndProps } from './walls.js';
@@ -56,9 +57,13 @@ export function renderScene(ctx, sr, m, opts) {
   drawMachines(ctx, m.machines, m.time);
   drawPatrolRoutes(ctx, m.guards, opts.showRoutes);
   drawObjectives(ctx, m.objectives, m.time);
+  drawItems(ctx, m.objectives.items, m.time);
+  drawReceivers(ctx, m.receivers, m.time);
+  drawLevers(ctx, m.levers);
   drawShutters(ctx, m.shutters);
   drawScreens(ctx, m.screens, m.player);
   drawMirrors(ctx, m.mirrors, m.player, m.time);
+  drawGates(ctx, m.gates, m.time);
   drawLampFixtures(ctx, m.lamps, m.time);
   drawVisionCones(ctx, m);
   drawNoiseRings(ctx, m.sounds);

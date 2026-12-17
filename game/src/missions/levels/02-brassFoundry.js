@@ -1,15 +1,20 @@
-// Mission 2 · The Brass Foundry (Smelter Quarter)
+// Chapter 2 · The Brass Foundry (Smelter Quarter)
+// Story: steal the foundry's pilot sun, the first stolen light you carry out (its glow goes with you).
+// Two ways to the crucible: through the furnace hall past Clank (grates, but the gear hum masks
+// you), or throw the damper lever in the ore yard to open the pattern shop's service gate.
 // Teaches: machine hum masks footsteps (walk beside the gears), Bell-Listeners hear twice as far,
 // and shutters cut a lamp's light (and a guard's view) through a doorway. Gravel and grates are loud.
 export default {
   id: 'brass-foundry',
   name: 'The Brass Foundry',
   district: 'Smelter Quarter',
-  objective: 'Take the light-core from the crucible',
+  objective: "Steal the foundry's pilot sun from the crucible",
   par: 40, // seconds for the UNDER PAR seal
   teaches: 'gears drown your steps · shutters cut the light',
-  brief: 'The foundry burns a stolen core to cast its gears. The furnace hall is all brass grating, loud underfoot, and its keeper Clank listens for every step. Stay close to the turning machines: their hum swallows your footfalls.',
+  brief: "The foundry burns a pilot sun to cast its gears. Steal it, and its light goes with you. Cross the loud furnace grating past Clank, keeping to the gear hum, or throw the damper lever in the ore yard to open the pattern shop's service gate.",
   palette: 'foundry',
+  levers: [{ x: 6.5, y: 2.5, label: 'damper lever' }],
+  gates: [{ ax: 26, ay: 7.5, bx: 28, by: 7.5, opens: 'lever:0' }],
   map: [
     '################################',
     '#:::::::#=============#tttttttt#',

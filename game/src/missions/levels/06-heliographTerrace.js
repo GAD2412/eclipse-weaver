@@ -1,20 +1,21 @@
-// Mission 6 · The Heliograph Terrace (Sunwell Terraces)
-// Teaches: heliograph mirrors. Tilt one and its sunbeam swings across the floor: any guard it
-// crosses is dazzled for a few seconds, but the beam lights you up too. Gnomon, a sentinel, holds
-// the east end of the long terrace under a lamp; the terrace mirror can be turned onto his post.
+// Chapter 6 · The Heliograph Terrace (Sunwell Terraces)
+// Teaches: the optical chain. Tilt the terrace mirror east and one beam does three things: it
+// dazzles Gnomon at his post, lands on the brass sun-eye by the tower, and the eye grinds the tower
+// gate open, which the guards hear and come to look at. The other way in is the sun court door,
+// long and lit, round Vela's lantern. The Sun-Lens in the tower opens the final vault.
 export default {
   id: 'heliograph-terrace',
   name: 'The Heliograph Terrace',
   district: 'Sunwell Terraces',
-  objective: 'Take the light-core from the heliograph tower',
+  objective: 'Light the sun-eye, open the tower, take the Sun-Lens',
   par: 65, // seconds for the UNDER PAR seal
-  teaches: 'mirrors throw sunbeams that dazzle guards',
-  brief: "The terraces signal across the city with great bronze mirrors. Gnomon the sentinel watches the lit east end of the long terrace, right below the tower door. Tilt the terrace mirror (E) and its beam lands on his post: he is blind while the glare lasts, then shades his eyes for a few seconds. Cross while he rubs them, and keep out of the beam yourself.",
+  teaches: 'one beam: dazzle a guard, key a sun-eye, open a gate',
+  brief: "The Sun-Lens that opens the final vault is kept in the heliograph tower. Its terrace gate answers only to sunlight on its brass eye. Tilt the terrace mirror (E): the beam blinds Gnomon, wakes the eye, and the gate grinds open. Every guard on the terrace hears it, so be gone before they come.",
   palette: 'terrace',
   map: [
     '################################',
     '#Htttttt#:::::::::::r:#,,,,,,,,#',
-    '#ttttttt#:::::::::::::,,,,,,K,,#',
+    '#ttttttt#:::::::::::::,,,,,,,,,#',
     '#ttBBttt#:::O:::::O:::#,,,,,,,,#',
     '#ttttttt#:::::::::::::#,,,,,,,,#',
     '#tttttttt:::::::::::::#,,BB,,,,#',
@@ -39,6 +40,7 @@ export default {
     { label: 'MIRROR GALLERY', x: 4.5, y: 0.75 },
     { label: 'SUN COURT', x: 15.5, y: 0.75 },
     { label: 'HELIOGRAPH TOWER', x: 27, y: 0.75 },
+    { label: 'SUN-EYE', x: 30.2, y: 11.1 },
     { label: 'LONG TERRACE', x: 10.5, y: 10.8 },
     { label: 'UNDERCROFT', x: 5.5, y: 14.8 },
     { label: 'REFLECTING POOL', x: 16, y: 14.8 },
@@ -58,6 +60,9 @@ export default {
     { kind: 'lamp', x: 15.5, y: 17, radius: 3, intensity: 0.7 },
     { kind: 'lamp', x: 26, y: 17.5, radius: 3, intensity: 0.7 },
   ],
+  items: [{ x: 28, y: 2, kind: 'lens' }],
+  receivers: [{ x: 30.5, y: 12.5 }],
+  gates: [{ ax: 25, ay: 10.5, bx: 26, by: 10.5, opens: 'receiver:0' }],
   mirrors: [
     { x: 9.5, y: 5.5, angles: [0, 300], start: 0 },
     { x: 21.5, y: 12.5, angles: [90, 0], start: 0 },

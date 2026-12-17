@@ -10,13 +10,15 @@ import { createHeliostat, beamSegment, applyGlare, MIRROR_GRIND_LOUDNESS } from 
 import { createWeave, planWeave, performWeave, updateWeave } from '../abilities/shadowWeave.js';
 import { SUN, createCarriedSun, updateCarriedSun, carryMovement, plinthLamps } from '../abilities/stolenSun.js';
 import { hasLineOfSight } from '../geometry/segments.js';
+import { createGate, createReceiver, createLever, updateReceivers, updateGate, gateKeyed, gateMid, gateSegment, GATE_LOUDNESS } from '../world/devices/gate.js';
+
 import { findInteraction, performInteraction } from '../world/interactions.js';
 import { createNavGrid, updateNavForScreens } from '../navigation/navGrid.js';
 import { computeLightExposure } from '../lighting/lightField.js';
 import { createShadowCache } from '../lighting/shadowCache.js';
 import { createSoundEvent, propagateSoundEvent, maskedLoudness } from '../perception/hearing.js';
 import { createPlayer, updatePlayer } from '../entities/player.js';
-import { createGuard, say } from '../entities/guard.js';
+import { createGuard, say, guardRoute } from '../entities/guard.js';
 import { updateGuardBrain, onGuardHeard } from '../ai/guardBrain.js';
 import { createToolbelt, updateToolbelt, useTool, selectTool } from '../tools/toolbelt.js';
 import { createObjectives, resolveMissionObjectives } from '../missions/objectives.js';
@@ -33,13 +35,17 @@ export function createMissionState(level, seed = 1) {
   const guards = (level.guards ?? []).map(createGuard);
   const lanterns = guards.filter((g) => g.def.lantern).map(createLantern);
   const nav = createNavGrid(map);
-  updateDynamicOccluders(occluders, screens, shutters);
-  updateNavForScreens(nav, screens);
-  const objectives = createObjectives(map.markers);
+  const gates = (level.gates ?? []).map(createGate);
+  updateDynamicOccluders(occluders, screens, shutters, gates);
+  updateNavForScreens(nav, screens, gates);
+  const objectives = createObjectives(map.markers, level.items);
   const fed = plinthLamps(objectives.cores, lamps, (ax, ay, bx, by) => hasLineOfSight(ax, ay, bx, by, occluders.all));
   objectives.cores.forEach((c, i) => { c.feeds = fed[i]; });
   return {
-    level, map, occluders, screens, shutters, mirrors, lamps, lanterns, guards, nav,
+    level, map, occluders, screens, shutters, mirrors, lamps, lanterns, guards, nav, gates,
+    receivers: (level.receivers ?? []).map(createReceiver),
+    levers: (level.levers ?? []).map(createLever),
+    passes: 0,
     beams: mirrors.map((h) => beamSegment(h, occluders.all)),
     weave: createWeave(level.weave ?? 2),
     sun: createCarriedSun(),
@@ -99,7 +105,12 @@ export function stepSimulation(m, input, dt) {
       const h = shutterHandle(action.device);
       emitSound(createSoundEvent(h.x, h.y, RATTLE_LOUDNESS, 'rattle'));
     }
-    if (r) m.fx.push({ type: r, x: m.player.x, y: m.player.y });
+    if (r === 'leverThrown') {
+      const l = action.device;
+      emitSound(createSoundEvent(l.x, l.y, GATE_LOUDNESS, 'lever'));
+      if (l.reroute) rerouteGuard(m, l);
+    }
+    if (r) m.fx.push({ type: r, x: m.player.x, y: m.player.y, on: action.device?.on });
   }
   if (input.selectTool) selectTool(m.tools, input.selectTool);
   if (input.useTool && useTool(m.tools, m.player, input.aimX, input.aimY, m.occluders.all)) {
@@ -118,7 +129,7 @@ export function stepSimulation(m, input, dt) {
   }
 
   // Player.
-  const screenSegs = m.screens.map(sunScreenSegment);
+  const screenSegs = m.screens.map(sunScreenSegment).concat(m.gates.map(gateSegment).filter(Boolean));
   if (!m.player.hidden) {
     updatePlayer(m.player, carryMovement(m.sun, input), m.map, screenSegs, dt, (x, y, loud, surface) => {
       emitSound(createSoundEvent(x, y, loud, 'footstep'));
@@ -135,8 +146,8 @@ export function stepSimulation(m, input, dt) {
   for (const s of m.shutters) if (updateShutter(s, dt)) occChanged = true;
   for (const h of m.mirrors) updateSunScreen(h, dt, (x, y) => emitSound(createSoundEvent(x, y, MIRROR_GRIND_LOUDNESS, 'grind')));
   for (const l of m.lamps) updateSunLamp(l, m.time);
-  if (screenMoved || occChanged) updateDynamicOccluders(m.occluders, m.screens, m.shutters);
-  if (screenMoved) updateNavForScreens(m.nav, m.screens);
+  if (screenMoved || occChanged) updateDynamicOccluders(m.occluders, m.screens, m.shutters, m.gates);
+  if (screenMoved) updateNavForScreens(m.nav, m.screens, m.gates);
   updateCarriedSun(m.sun, m.player, m.stats.cores, !!input.wrap);
   m.player.glowing = m.sun.radius > 0 && !m.sun.wrapped;
   for (const l of m.lanterns) {
@@ -147,6 +158,24 @@ export function stepSimulation(m, input, dt) {
 
   // Mirror beams follow their mirrors and stop at walls and screens; anyone standing in one is dazzled.
   m.beams = m.mirrors.map((h) => beamSegment(h, m.occluders.all));
+
+  // Brass eyes read those same beams; gates answer their keys, grinding as they start to move.
+  for (const r of updateReceivers(m.receivers, m.beams)) m.fx.push({ type: r.lit ? 'receiverLit' : 'receiverDark', x: r.x, y: r.y });
+  let gateMoved = false;
+  for (const g of m.gates) {
+    const r = updateGate(g, gateKeyed(g, m), [m.player, ...m.guards], dt);
+    if (!r) continue;
+    gateMoved = true;
+    if (r === 'started') {
+      const mid = gateMid(g);
+      emitSound(createSoundEvent(mid.x, mid.y, GATE_LOUDNESS, 'gate', 'world'));
+      m.fx.push({ type: g.wantOpen ? 'gateOpening' : 'gateClosing', x: mid.x, y: mid.y });
+    }
+  }
+  if (gateMoved) {
+    updateDynamicOccluders(m.occluders, m.screens, m.shutters, m.gates);
+    updateNavForScreens(m.nav, m.screens, m.gates);
+  }
   applyGlare(m.guards, m.beams, dt, (g) => {
     say(g, 'Agh! The glare!');
     m.stats.dazzles++;
@@ -200,6 +229,11 @@ export function stepSimulation(m, input, dt) {
       m.fx.push({ type: 'bellSwing', x: m.player.x, y: m.player.y });
     }
     if (e === 'relic') m.stats.relics++;
+    if (e === 'item:pass') m.passes++;
+    if (e.startsWith('item:')) {
+      m.fx.push({ type: 'item', kind: e.slice(5), x: m.player.x, y: m.player.y });
+      continue;
+    }
     m.fx.push({ type: e, x: m.player.x, y: m.player.y });
     if (e === 'extract') {
       m.status = 'extracted';
@@ -224,4 +258,17 @@ function onGuardEvent(m, type, payload) {
     m.caughtBy = payload.name;
     m.fx.push({ type: 'caught', x: m.player.x, y: m.player.y });
   }
+}
+
+/** A thrown watch lever sends its guard on a new round (and back again when reset). */
+function rerouteGuard(m, lever) {
+  const g = m.guards.find((q) => q.name === lever.reroute.guard);
+  if (!g) return;
+  if (!g.firstRound) g.firstRound = { route: g.route, post: g.post };
+  if (lever.on) {
+    g.route = guardRoute(lever.reroute.route);
+    g.post = null;
+  } else Object.assign(g, g.firstRound);
+  g.routeIndex = 0;
+  say(g, lever.on ? 'New orders from the board. Moving.' : 'Back to the old round.');
 }

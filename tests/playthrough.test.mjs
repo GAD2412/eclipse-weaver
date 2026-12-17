@@ -40,3 +40,18 @@ test('relics off the direct route can be fetched unseen: the conservatory island
   const stacks = playMission(byId['archive-of-suns'], [[8, 1]]);
   assert.deepEqual([stacks.status, stacks.stats.spotted, stacks.stats.relics], ['extracted', 0, 1]);
 });
+
+test('chapters offer different ways through: levers, a sun-eye chain, or a decoy', () => {
+  const byId = Object.fromEntries(CAMPAIGN.map((l) => [l.id, l]));
+  // Foundry: throw the damper lever and take the service gate instead of the furnace hall.
+  const damper = playMission(byId['brass-foundry'], [[5, 9], [6, 3, 'E'], [4, 8], [5, 12], [24, 9], [27, 8], [28, 2]]);
+  assert.deepEqual([damper.status, damper.stats.spotted, damper.gates[0].open], ['extracted', 0, 1]);
+  // Warden's Command: the watch lever posts Sable to the far hall, so no chime is spent.
+  const watch = playMission(byId['wardens-residence'], [[3, 13], [2, 2, 'E'], [2, 9], [8, 9], [16, 9], [24, 11], [27, 8], [29, 2], [27, 8], [28, 14]]);
+  assert.deepEqual([watch.status, watch.stats.spotted, watch.stats.toolsUsed], ['extracted', 0, 0]);
+  // Heliograph: one tilt of the terrace mirror blinds Gnomon, lights the sun-eye and opens the tower gate.
+  const chain = playMission(byId['heliograph-terrace'], ROUTES['heliograph-terrace']);
+  assert.equal(chain.receivers[0].everLit, true);
+  assert.equal(chain.gates[0].open, 1);
+  assert.ok(chain.guards.find((g) => g.name === 'Gnomon').everDazzled);
+});

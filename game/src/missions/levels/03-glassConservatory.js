@@ -1,14 +1,14 @@
-// Mission 3 · The Glass Conservatory (Verdant Terrace)
+// Chapter 3 · The Glass Conservatory (Verdant Terrace)
 // Teaches: a Sentinel sees far but only what is lit; orrery beams sweep the palm house on a clock;
 // a shade veil throws a pool of dusk where you need one. Moss beds are hushed underfoot.
 export default {
   id: 'glass-conservatory',
   name: 'The Glass Conservatory',
   district: 'Verdant Terrace',
-  objective: 'Take the light-core from the orchid vault',
+  objective: "Lift the garden's sun-core from the orchid vault",
   par: 40, // seconds for the UNDER PAR seal
   teaches: 'sentinels see only lit ground · beams sweep on a clock',
-  brief: 'Under the glass, two orrery beams sweep the palm house in slow arcs. Gaze, the sentinel at its heart, sees across the whole room, but only what a beam is touching. Time your crossing between sweeps, or throw a shade veil and walk through the dusk it makes.',
+  brief: "Under the glass, two orrery beams sweep the palm house. Gaze, the sentinel at its heart, sees only what a beam touches. Cross between sweeps, throw a shade veil, or weave from shade to shade. Then carry the garden's sun-core out, wrapped or bright.",
   palette: 'glass',
   map: [
     '################################',

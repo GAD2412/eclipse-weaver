@@ -3,13 +3,17 @@
 const STYLE = {
   nearMiss: { text: 'NEAR MISS', color: '#ffd04a', size: 20 },
   lostSight: { text: 'LOST YOU · STAY IN SHADE', color: '#ff9b3d', size: 14 },
-  core: { text: 'THE SUN IS IN YOUR HANDS · HOLD C TO WRAP IT', color: '#fff3c4', size: 16 },
+  core: { text: 'CORE TAKEN · HOLD C TO SHROUD IT', color: '#fff3c4', size: 16 },
   lampsDie: { text: 'ITS LAMP DIES · YOU ARE THE LIGHT NOW', color: '#ffd77a', size: 14 },
   bellSwing: { text: 'THE VAULT BELL SWINGS · LEAVE', color: '#ff9b3d', size: 14 },
   relic: { text: '+ STAR RELIC', color: '#ffd77a', size: 15 },
   exitLocked: { text: 'EXIT LOCKED · TAKE THE CORE', color: '#ff8080', size: 14 },
   hid: { text: 'HIDDEN', color: '#3ee0d0', size: 14 },
   threadSpun: { text: '+1 WEAVE THREAD', color: '#3ee0d0', size: 13 },
+  receiverLit: { text: 'RECEIVER ALIGNED · GATE OPENING', color: '#ffd77a', size: 15 },
+  receiverDark: { text: 'BEAM OFF THE EYE · GATE CLOSING', color: '#ff9b3d', size: 13 },
+  gateOpening: { text: 'THE GATE GRINDS OPEN · GUARDS HEAR IT', color: '#ffd77a', size: 13 },
+  leverThrown: { text: 'LEVER THROWN · CLANK', color: '#e8d3a0', size: 13 },
 };
 
 export function createCallouts() {
@@ -27,6 +31,11 @@ export function calloutFromFx(cs, fx, time) {
   }
   if (fx.type === 'weaveFailed') {
     cs.list.push({ x: fx.x, y: fx.y - 26, text: fx.reason, color: '#ff8080', size: 13, life: 1.4, max: 1.4 });
+    return;
+  }
+  if (fx.type === 'item') {
+    const name = { pass: 'STAFF PASS', schematics: 'VAULT SCHEMATICS', seal: "WARDEN'S SEAL", lens: 'SUN-LENS' }[fx.kind] ?? 'PRIZE';
+    cs.list.push({ x: fx.x, y: fx.y - 30, text: `${name} TAKEN`, color: '#fff3c4', size: 16, life: 2.4, max: 2.4 });
     return;
   }
   if (fx.type === 'exitLocked') {

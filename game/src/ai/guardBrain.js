@@ -24,6 +24,8 @@ const HEARD_LINES = {
   footstep: 'Footsteps? Who walks there?',
   grind: "Who's turning the screens?",
   rattle: 'That shutter just moved...',
+  gate: 'The gate is moving! Who keyed it?',
+  lever: 'Somebody is at the levers!',
   pebble: 'What was that clatter?',
   chime: 'A chime? Over there...',
   bell: 'The vault bell! Someone took the light!',

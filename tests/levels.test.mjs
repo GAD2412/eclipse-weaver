@@ -1,6 +1,7 @@
 // Every campaign level must be well formed and winnable on foot: rectangular map, one start, at
 // least one core and exit, every core, relic and exit reachable from the start, every guard
 // standing and patrolling on walkable floor, and every light, screen and label inside the map.
+import { updateNavForScreens } from '../game/src/navigation/navGrid.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CAMPAIGN } from '../game/src/missions/campaign.js';
@@ -24,7 +25,7 @@ for (const level of CAMPAIGN) {
     assert.equal(w, 32);
     const all = level.map.join('');
     assert.equal(all.split('P').length - 1, 1, 'exactly one start');
-    assert.ok(all.includes('K'), 'has a light-core');
+    assert.ok(all.includes('K') || level.items?.length, 'has a prize: a light-core or a chapter item');
     assert.ok(all.includes('X'), 'has an exit');
     for (const k of ['name', 'district', 'objective', 'teaches', 'brief', 'palette', 'par']) assert.ok(level[k], `has ${k}`);
   });
@@ -32,7 +33,13 @@ for (const level of CAMPAIGN) {
   test(`${level.id}: everything reachable from the start`, () => {
     const m = createMissionState(level, 1);
     const s = m.player;
-    const goals = [...m.objectives.cores, ...m.objectives.relics, ...m.objectives.exits];
+    // Keys first: every pass, lever and sun-eye can be reached with all gates still shut.
+    for (const k of [...m.objectives.items.filter((it) => it.kind === 'pass'), ...m.levers]) {
+      assert.ok(findPath(m.nav, s.x, s.y, k.x, k.y)?.length, `key at (${k.x / TILE}, ${k.y / TILE}) reachable with gates shut`);
+    }
+    for (const g of m.gates) g.open = 1;
+    updateNavForScreens(m.nav, m.screens, m.gates);
+    const goals = [...m.objectives.cores, ...m.objectives.items, ...m.objectives.relics, ...m.objectives.exits, ...m.mirrors];
     for (const g of goals) {
       const path = findPath(m.nav, s.x, s.y, g.x, g.y);
       assert.ok(path && path.length, `path to (${g.x / TILE}, ${g.y / TILE})`);

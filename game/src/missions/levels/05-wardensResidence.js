@@ -1,19 +1,24 @@
-// Mission 5 · The Warden's Residence (High Orbit)
+// Chapter 5 · The Warden's Command (High Orbit)
+// Story: take the warden's seal from the command room. Sable, the listener, walks the barracks below
+// it; ring a chime to pull her off, or throw the watch lever in the kitchen to post her to the west
+// ballroom (it clanks, and Marrow walks the kitchen).
 // Teaches: guards shout for help, so one sighting can pull the whole house down on you; a chime
 // decoy rings three times from afar and drags a whole patrol away. Carpets hush every step.
 export default {
   id: 'wardens-residence',
-  name: "The Warden's Residence",
+  name: "The Warden's Command",
   district: 'High Orbit',
-  objective: "Take the light-core from the warden's study",
+  objective: "Take the warden's seal from the command room",
   par: 45, // seconds for the UNDER PAR seal
   teaches: 'guards call each other · a chime pulls a patrol away',
-  brief: "The High Warden sleeps beside a stolen core. Six of the household guard walk the house, and any of them who sees you will shout for the rest. The carpets hush your steps; a chime decoy, thrown well away from your path, will draw them off for a while.",
+  brief: "The warden's seal lies in the command room. Any guard who sees you shouts for the rest. Ring a chime to pull Sable off the barracks, or throw the watch lever in the kitchen to post her across the house. It clanks, and Marrow walks the kitchen.",
   palette: 'residence',
+  items: [{ x: 29, y: 2, kind: 'seal' }],
+  levers: [{ x: 2.5, y: 1.5, label: 'watch lever', reroute: { guard: 'Sable', route: [[9, 2, 2, 0], [14, 2, 2, 180]] } }],
   map: [
     '################################',
     '#tttttt#tttttttttttttttt#,,,,,,#',
-    '#tttttt#ttOttttttttttOtt#,,,,K,#',
+    '#tttttt#ttOttttttttttOtt#,,,,,,#',
     '#tBBttt#tttttttttttttttt,,,,,,,#',
     '#tttttt.tttttttttttttttt#,,,,,,#',
     '#tttttt####,,######,,####,,,,,,#',
@@ -36,10 +41,10 @@ export default {
   ],
   rooms: [
     { label: 'KITCHEN', x: 4, y: 0.75 },
-    { label: 'BALLROOM', x: 16, y: 0.75 },
-    { label: "WARDEN'S STUDY", x: 28, y: 0.75 },
+    { label: 'WATCH HALL', x: 16, y: 0.75 },
+    { label: 'COMMAND ROOM', x: 28, y: 0.75 },
     { label: 'GRAND HALL', x: 16, y: 5.8 },
-    { label: 'BEDCHAMBER', x: 28, y: 7.8 },
+    { label: 'BARRACKS', x: 28, y: 7.8 },
     { label: 'SERVANTS STAIR', x: 4, y: 14.8 },
     { label: 'LONG GALLERY', x: 16, y: 16.3 },
     { label: 'GARDEN', x: 28, y: 15.8 },

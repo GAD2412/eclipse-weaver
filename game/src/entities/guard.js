@@ -5,14 +5,19 @@ import { GUARD_KINDS } from '../ai/guardKinds.js';
 
 const TURN_RATE = 3.2; // radians per second
 
-export function createGuard(def, index) {
-  const kind = GUARD_KINDS[def.kind ?? 'warden'];
-  const route = (def.route ?? []).map(([tx, ty, wait = 0, look = null]) => ({
+/** A round of [tileX, tileY, waitSeconds, lookDegrees] stops, in world pixels. */
+export function guardRoute(stops) {
+  return stops.map(([tx, ty, wait = 0, look = null]) => ({
     x: (tx + 0.5) * TILE,
     y: (ty + 0.5) * TILE,
     wait,
     look: look == null ? null : (look * Math.PI) / 180,
   }));
+}
+
+export function createGuard(def, index) {
+  const kind = GUARD_KINDS[def.kind ?? 'warden'];
+  const route = guardRoute(def.route ?? []);
   const post = def.post ? { x: (def.post[0] + 0.5) * TILE, y: (def.post[1] + 0.5) * TILE, from: (def.post[2] * Math.PI) / 180, to: (def.post[3] * Math.PI) / 180, period: def.post[4] ?? 6 } : null;
   const home = post ?? route[0];
   return {

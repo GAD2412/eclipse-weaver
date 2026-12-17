@@ -2,6 +2,7 @@
 // Rebuilt whenever a screen turns, so guards walk around the new barrier instead of through it.
 import { TILE } from '../world/tilemap.js';
 import { sunScreenSegment } from '../world/devices/sunScreen.js';
+import { gateBlocksPath } from '../world/devices/gate.js';
 import { closestPointOnSegment } from '../geometry/segments.js';
 
 export function createNavGrid(map) {
@@ -11,10 +12,10 @@ export function createNavGrid(map) {
 }
 
 /** Mark tiles whose centre lies within reach of a screen panel as blocked. */
-export function updateNavForScreens(nav, screens) {
+export function updateNavForScreens(nav, screens, gates = []) {
   nav.blocked.set(nav.base);
-  for (const s of screens) {
-    const seg = sunScreenSegment(s);
+  const segs = screens.map(sunScreenSegment).concat(gates.filter(gateBlocksPath));
+  for (const seg of segs) {
     const minX = Math.floor(Math.min(seg.ax, seg.bx) / TILE) - 1;
     const maxX = Math.floor(Math.max(seg.ax, seg.bx) / TILE) + 1;
     const minY = Math.floor(Math.min(seg.ay, seg.by) / TILE) - 1;

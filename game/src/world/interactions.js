@@ -33,6 +33,13 @@ export function findInteraction(m) {
       best = { kind: 'shutter', device: s, text: s.wantClosed ? 'E · Open shutter (rattles)' : 'E · Close shutter: cut the light (rattles)' };
     }
   }
+  for (const l of m.levers ?? []) {
+    const d = Math.hypot(l.x - p.x, l.y - p.y);
+    if (d < bestD) {
+      bestD = d;
+      best = { kind: 'lever', device: l, text: `E · ${l.on ? 'Reset' : 'Throw'} the ${l.label} (clanks)` };
+    }
+  }
   if (!best && canHide(p, m.map)) best = { kind: 'hide', text: p.hidden ? 'E · Step out of the alcove' : 'E · Hide behind the curtain' };
   return best;
 }
@@ -45,6 +52,10 @@ export function performInteraction(m, action) {
   if (action.kind === 'shutter') {
     toggleShutter(action.device);
     return 'shutterMoved';
+  }
+  if (action.kind === 'lever') {
+    action.device.on = !action.device.on;
+    return 'leverThrown';
   }
   if (action.kind === 'hide') {
     m.player.hidden = !m.player.hidden;

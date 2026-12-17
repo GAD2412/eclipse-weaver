@@ -1,16 +1,16 @@
-// Mission 7 · The Eclipse Observatory (Crown of Orrery)
+// Chapter 7 · The Last Artificial Sun (Crown of Orrery)
 // The finale: two light-cores in two star rooms, and everything learned so far at once: sweeping
 // beams and a Sentinel in the orrery hall, Lamplighters on the bridge and in the west wing, a
 // Bell-Listener in the gear gallery, sun-screens to move shade, shutters to cut light, and a
 // telescope mirror at the bridge's east end that can throw its beam down the bridge onto Lumen.
 export default {
   id: 'eclipse-observatory',
-  name: 'The Eclipse Observatory',
+  name: 'The Last Artificial Sun',
   district: 'Crown of Orrery',
-  objective: 'Lift both star-room light-cores',
+  objective: 'Steal both cores of the Last Artificial Sun',
   par: 55, // seconds for the UNDER PAR seal
   teaches: 'everything at once · two cores, one way out',
-  brief: 'The last two cores feed the great orrery that keeps Orrery City in eclipse. One sits in each star room, east and west, across the orrery hall where Umbra the sentinel watches the beams. Take both, then leave by the west wing gate. Use every trick: screens, shutters, the telescope mirror, gears, veils, chimes and the weave.',
+  brief: "The last two cores feed the artificial sun that keeps the city in eclipse. Lift one from each star room. Each theft kills the room's lamps and rings the vault bell, and then you are the brightest thing in the dark. Wrap the light and creep, or run lit for the west wing gate.",
   palette: 'observatory',
   map: [
     '################################',

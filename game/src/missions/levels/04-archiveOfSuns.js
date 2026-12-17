@@ -1,19 +1,21 @@
-// Mission 4 · The Archive of Suns (Scholars' Ring)
+// Chapter 4 · The Forbidden Archive (Scholars' Ring)
+// Story: recover the vault schematics from the restricted vault; no light to carry this time.
 // Teaches: Lamplighters carry their own light, so shade is only safe until one walks past; read
 // their lantern pools and keep a shelf between you. Three star-relics hide in the stacks and rooms.
 export default {
   id: 'archive-of-suns',
-  name: 'The Archive of Suns',
+  name: 'The Forbidden Archive',
   district: "Scholars' Ring",
-  objective: 'Take the light-core from the sun vault',
+  objective: 'Recover the vault schematics from the restricted vault',
   par: 40, // seconds for the UNDER PAR seal
   teaches: 'lamplighters carry light into the shade',
-  brief: 'The archive keeps its stacks dark to spare the old star-charts, so its keepers walk them with lanterns. Wick and Tallow light up any aisle they enter: watch their pools of light and slip down a parallel aisle. The reading room screens can shade the way to the vault.',
+  brief: 'The vault schematics are kept in the restricted vault. The stacks stay dark to spare the star-charts, so Wick and Tallow walk them with lanterns: read their pools of light and slip down a parallel aisle.',
   palette: 'archive',
+  items: [{ x: 29, y: 2, kind: 'schematics' }],
   map: [
     '################################',
     '#Httttttrtttttt#,,,,,,r,#tttttt#',
-    '#tBBBBtBBBBtBBt#,,,,,,,,#ttttKt#',
+    '#tBBBBtBBBBtBBt#,,,,,,,,#tttttt#',
     '#tttttttttttttt,,,,,,,,,#tttttt#',
     '#tBBBBtBBBBtBBt#,,,,,,,,#tttttt#',
     '#tttttttttttttt#,,,,,,,,,tttttt#',
@@ -37,7 +39,7 @@ export default {
   rooms: [
     { label: 'THE STACKS', x: 8, y: 0.75 },
     { label: 'READING ROOM', x: 20, y: 0.75 },
-    { label: 'SUN VAULT', x: 28, y: 0.75 },
+    { label: 'RESTRICTED', x: 28, y: 0.75 },
     { label: 'MAP ROOM', x: 28, y: 7.8 },
     { label: 'CLOISTER', x: 20, y: 10.8 },
     { label: 'ENTRY', x: 4, y: 14.8 },

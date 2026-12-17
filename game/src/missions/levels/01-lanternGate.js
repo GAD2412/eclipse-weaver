@@ -1,21 +1,23 @@
-// Mission 1 · The Lantern Gate (Gatehouse Ward)
-// Teaches: shade hides you, sneaking is quiet, sun-screens move shadows, the exit opens once the core is taken.
-// Routes to the vault: the sun court (short, but lit: turn the north screen to throw a shade lane up to
-// the gallery), or the east colonnade (long, gravel underfoot, watched by Odo). The store in the
-// north-west is a dead end now, worth the detour only for its star-relic.
+// Chapter 1 · The Midnight Masquerade (Palace Ballroom)
+// Teaches: shade hides you, sneaking is quiet, sun-screens move shadows, a staff pass opens the
+// checkpoint gates. The pass lies on the reception desk in the west cloakroom; the inner palace
+// (north-east) is barred by three pass gates: the gallery door and the two colonnade arches.
+// Routes there: across the ballroom floor under its chandelier (short, but lit: turn the north
+// screen to throw a shade lane up to the gallery), or round by the east colonnade (long, gravel
+// underfoot, watched by Odo). The store in the north-west is a dead end, worth it only for its relic.
 export default {
   id: 'lantern-gate',
-  name: 'The Lantern Gate',
-  district: 'Gatehouse Ward',
-  objective: 'Lift the light-core from the vault',
-  par: 45, // seconds for the UNDER PAR seal
-  teaches: 'turn a sun-screen to cast a lane of shade',
-  brief: 'The gatehouse keeps the first stolen light-core in its vault. Its court burns under a sun-lamp; the bronze screen beside it can throw a lane of shade.',
+  name: 'The Midnight Masquerade',
+  district: 'Palace Ballroom',
+  objective: 'Take the staff pass from the reception desk',
+  par: 35, // seconds for the UNDER PAR seal
+  teaches: 'a staff pass opens the checkpoint gates',
+  brief: 'The masked ball fills the palace with light. Lift a staff pass from the cloakroom desk, then slip through a checkpoint gate into the inner palace, where the Last Light is kept.',
   palette: 'sandstone',
   map: [
     '################################',
     '#......#..B..B....B..B..#,,,,,,#',
-    '#..r...#................,,,,K,,#',
+    '#..r...#................,,,,X,,#',
     '#......#................,,,,,,,#',
     '#......#..B..B....B..B..#,,,,,,#',
     '###..###########..##..###.##.###',
@@ -33,18 +35,25 @@ export default {
     '#......#,,,,,,,,,,,,,,,,#......#',
     '#..P....,,,,,,,,,,,,,,,,...H...#',
     '#......#,,,,,,,,,,,,,,,,#......#',
-    '#......########XX########......#',
+    '#......##################......#',
     '################################',
   ],
   rooms: [
     { label: 'STORE', x: 4, y: 1.2 },
     { label: 'GALLERY', x: 16, y: 0.75 },
-    { label: 'VAULT', x: 28, y: 0.75 },
-    { label: 'WATCH ROOM', x: 4, y: 6.4 },
-    { label: 'SUN COURT', x: 16, y: 6.4 },
+    { label: 'INNER PALACE', x: 28, y: 0.75 },
+    { label: 'CLOAKROOM', x: 4, y: 6.4 },
+    { label: 'BALLROOM', x: 16, y: 6.4 },
     { label: 'COLONNADE', x: 28, y: 6.4 },
-    { label: 'SOUTH HALL', x: 16, y: 17.3 },
-    { label: 'POSTERN', x: 28, y: 17.3 },
+    { label: 'GRAND STAIR', x: 16, y: 17.3 },
+    { label: 'SERVANTS', x: 28, y: 17.3 },
+  ],
+  items: [{ x: 4, y: 9, kind: 'pass' }],
+  // The checkpoint gates into the inner palace: the gallery door and both colonnade arches.
+  gates: [
+    { ax: 24.5, ay: 2, bx: 24.5, by: 3, opens: 'pass' },
+    { ax: 25, ay: 5.5, bx: 26, by: 5.5, opens: 'pass' },
+    { ax: 28, ay: 5.5, bx: 29, by: 5.5, opens: 'pass' },
   ],
   hints: [
     { x: 4, y: 19.6, text: 'Shift: sneak · shade hides you' },

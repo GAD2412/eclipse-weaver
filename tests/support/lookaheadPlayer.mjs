@@ -9,6 +9,7 @@ import { createMissionState, stepSimulation } from '../../game/src/core/simulati
 import { findPath } from '../../game/src/navigation/astar.js';
 import { createRng } from '../../game/src/core/rng.js';
 import { TILE } from '../../game/src/world/tilemap.js';
+import { updateNavForScreens } from '../../game/src/navigation/navGrid.js';
 
 const DT = 1 / 60;
 const DECIDE_EVERY = 8;
@@ -32,8 +33,17 @@ function steer(m, p) {
 
 const HOLD = { mx: 0, my: 0, sneak: true, sprint: false };
 
+// The weaver walks up to a gate it holds the pass for (the gate opens as it nears), so it plans
+// as if those gates were open; every other shut gate is a wall to it, as to the guards.
+function walkerNav(m) {
+  if (!m.passes || !m.gates.some((g) => g.opens === 'pass' && g.open < 1)) return m.nav;
+  const nav = { ...m.nav, blocked: m.nav.blocked.slice() };
+  updateNavForScreens(nav, m.screens, m.gates.filter((g) => g.opens !== 'pass'));
+  return nav;
+}
+
 function nextPathPoint(m, goal) {
-  const path = findPath(m.nav, m.player.x, m.player.y, goal.x, goal.y);
+  const path = findPath(walkerNav(m), m.player.x, m.player.y, goal.x, goal.y) ?? [];
   let i = path.length > 1 ? 1 : 0;
   while (i < path.length - 1 && Math.hypot(path[i].x - m.player.x, path[i].y - m.player.y) < 8) i++;
   return path[i] ?? goal;
@@ -75,7 +85,7 @@ export function playMission(level, waypoints = [], maxSeconds = 300, onStep = nu
       safe = wps[wi++];
     }
     if (wi < wps.length) return wps[wi];
-    return m.objectives.cores.find((c) => !c.taken) ?? m.objectives.exits[0];
+    return m.objectives.items.find((it) => !it.taken) ?? m.objectives.cores.find((c) => !c.taken) ?? m.objectives.exits[0];
   };
   for (let step = 0; step < maxSeconds * 60 && m.status === 'playing'; step++) {
     if (m.time < waitUntil) act = () => ({ ...HOLD, wrap: m.stats.cores > 0 });

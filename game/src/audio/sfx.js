@@ -51,6 +51,13 @@ export function playFx(fx) {
     case 'sound':
       if (fx.kind === 'pebble') noise(0.09, { freq: 2600, q: 4, gain: 0.12 });
       if (fx.kind === 'chime') tone(1320, 0.9, { type: 'triangle', gain: 0.1 });
+      if (fx.kind === 'bell') [392, 392].forEach((f, i) => tone(f, 1.4, { type: 'sine', gain: 0.14, delay: i * 0.7 }));
+      if (fx.kind === 'gate' || fx.kind === 'lever') noise(0.5, { freq: 180, q: 2, gain: 0.14 });
+      break;
+    case 'item':
+    case 'receiverLit':
+      tone(784, 0.3, { type: 'triangle', gain: 0.09 });
+      tone(1175, 0.4, { type: 'triangle', gain: 0.08, delay: 0.1 });
       break;
     case 'core':
       [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.5, { type: 'triangle', gain: 0.1, delay: i * 0.08 }));
