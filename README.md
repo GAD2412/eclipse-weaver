@@ -9,7 +9,7 @@ shadow-weaver who turns bronze sun-screens and drops shutters to move real shado
 heliograph mirrors to throw sunbeams that blind the wardens, and steps through the shade itself. The shadows you
 weave hide you, but the gears grind loud enough to be heard and a beam lights you up as well as them.
 
-![The Heliograph Terrace: two mirror beams dazzle Gnomon and Brisa while the weaver slips into the tower in shade](screenshots/01-terrace-mirror-dazzles-two-guards.jpg)
+![The Heliograph Terrace: two mirror beams dazzle Gnomon and Brisa while the weaver, in shade at the tower door, aims a weave deeper into the dark](screenshots/01-terrace-two-guards-dazzled-weave-aimed.jpg)
 
 ## The game
 
@@ -35,7 +35,10 @@ weave hide you, but the gears grind loud enough to be heard and a beam lights yo
   walls muffle sound and working gears mask it. Turning a screen grinds and can draw a guard.
 - **Three tools:** a pebble that clatters where it lands, a chime decoy that rings after a delay, and a shade veil
   that blooms a pool of shadow for nine seconds.
-- **Ranks:** GHOST (never spotted), SHADOW (spotted once at most), INFILTRATOR and SURVIVOR.
+- **Four kinds of guard, four silhouettes:** the warden's halberd, the lamplighter's lantern pole, the sentinel's
+  spear and plume, the listener's brass ear-horns. A dazzled guard throws an arm across his eyes.
+- **Ranks:** GHOST (never spotted), SHADOW (spotted once at most), INFILTRATOR and SURVIVOR. The results card
+  maps the route you took and marks where you wove, worked a device, threw a tool, dazzled a guard or were seen.
 
 ## Controls
 

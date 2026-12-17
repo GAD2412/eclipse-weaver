@@ -5,6 +5,7 @@ import { planWeave } from '../../abilities/shadowWeave.js';
 import { readMovement, isHeld } from '../../core/input.js';
 import { FIELD_X, FIELD_Y, FIELD_H, VIEW_W, VIEW_H, PANEL_X } from '../../render/layout.js';
 import { createSceneRenderer, consumeFx, renderScene } from '../../render/sceneRenderer.js';
+import { createRunLog, logRunStep } from '../../missions/runLog.js';
 import { drawTopBar, drawToolbelt } from '../hud.js';
 import { drawWardenRoster } from '../wardenRoster.js';
 import { drawWeaverStatus } from '../exposureMeter.js';
@@ -24,6 +25,7 @@ export function createPlayScreen(app, { index }) {
   const level = CAMPAIGN[index];
   let m = createMissionState(level, 1000 + index);
   let sr = createSceneRenderer(m);
+  let runLog = createRunLog();
   const pause = createPauseMenu();
   const guardStride = new Map();
   let endTimer = 0;
@@ -43,6 +45,7 @@ export function createPlayScreen(app, { index }) {
   function restart() {
     m = createMissionState(level, 1000 + index);
     sr = createSceneRenderer(m);
+    runLog = createRunLog();
     endTimer = 0;
     guardStride.clear();
   }
@@ -58,7 +61,7 @@ export function createPlayScreen(app, { index }) {
       app.save = recordMissionResult(app.save, index, level.id, { rank: m.rank, score, relics: stats.relics }, CAMPAIGN.length);
       writeSave(app.storage, app.save);
     }
-    app.go('results', { index, outcome: m.status, stats, rank: m.rank, score, caughtBy: m.caughtBy, newBest });
+    app.go('results', { index, outcome: m.status, stats, rank: m.rank, score, caughtBy: m.caughtBy, newBest, runLog });
   }
 
   return {
@@ -111,6 +114,7 @@ export function createPlayScreen(app, { index }) {
         if ((fx.type === 'spotted' || fx.type === 'caught') && !settings.reducedFx) shake = 8;
       }
       consumeFx(sr, m.fx, m.time);
+      logRunStep(runLog, m, m.fx);
       m.fx = [];
       for (const g of m.guards) {
         const prev = guardStride.get(g.id) ?? { x: g.x, y: g.y, acc: 0 };

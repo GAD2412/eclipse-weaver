@@ -1,12 +1,13 @@
-// Results card after a mission: extracted (rank, score, the numbers behind it) or caught (by whom,
-// and a one-line lesson), with retry and next.
+// Results card after a mission: the map of the route you took with its key moments, then either
+// extracted (rank, score, the numbers behind it) or caught (by whom, and a one-line lesson).
 import { COLORS, FONT, drawPanel } from '../theme.js';
 import { drawBackdrop, centerText, makeButton, drawButton, navigateButtons } from './menuKit.js';
 import { CAMPAIGN } from '../../missions/campaign.js';
 import { RANK_RULES } from '../../missions/scoring.js';
 import { RANK_COLOR } from '../campaignPanel.js';
+import { drawRunMap } from '../../render/runMap.js';
 
-export function createResultsScreen(app, { index, outcome, stats, rank, score, caughtBy, newBest }) {
+export function createResultsScreen(app, { index, outcome, stats, rank, score, caughtBy, newBest, runLog }) {
   const state = { focus: 0, time: 0 };
   const won = outcome === 'extracted';
   const last = index === CAMPAIGN.length - 1;
@@ -32,16 +33,31 @@ export function createResultsScreen(app, { index, outcome, stats, rank, score, c
       drawBackdrop(ctx, state.time, false);
       const level = CAMPAIGN[index];
       centerText(ctx, `MISSION ${index + 1} · ${level.name.toUpperCase()}`, 70, FONT.uiBold, COLORS.amber);
-      if (won) {
-        centerText(ctx, 'EXTRACTED UNSEEN', 120, FONT.big, COLORS.weave);
-        centerText(ctx, rank, 210, FONT.huge, RANK_COLOR[rank]);
-        centerText(ctx, RANK_RULES[rank], 262, FONT.ui, COLORS.text);
-        if (newBest) centerText(ctx, 'NEW BEST', 290, FONT.label, COLORS.sun);
-      } else {
-        centerText(ctx, 'CAUGHT', 140, FONT.huge, COLORS.alarm);
-        centerText(ctx, `${caughtBy ?? 'A guard'} laid a hand on your cloak.`, 210, FONT.title, COLORS.text);
-        centerText(ctx, 'Once they are hunting, run for shade and break their line of sight; then hide and let them search.', 250, FONT.ui, COLORS.textDim);
+      // Left: the night's route. Right: the verdict and the numbers behind it.
+      if (runLog) {
+        drawPanel(ctx, 40, 100, 660, 498, 'YOUR ROUTE');
+        drawRunMap(ctx, level, runLog, 56, 128, 628, 432);
       }
+      const cx = 970;
+      const say = (text, y, font, color) => {
+        ctx.font = font;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, cx, y);
+      };
+      ctx.save();
+      if (won) {
+        say('EXTRACTED UNSEEN', 120, FONT.title, COLORS.weave);
+        say(rank, 180, FONT.huge, RANK_COLOR[rank]);
+        say(RANK_RULES[rank], 228, FONT.ui, COLORS.text);
+        if (newBest) say('NEW BEST', 252, FONT.label, COLORS.sun);
+      } else {
+        say('CAUGHT', 180, FONT.huge, COLORS.alarm);
+        say(`${caughtBy ?? 'A guard'} laid a hand on your cloak.`, 232, FONT.ui, COLORS.text);
+        say('Run for shade, break their sight, then hide.', 254, FONT.ui, COLORS.textDim);
+      }
+      ctx.restore();
       const t = Math.floor(stats.time);
       const rows = [
         ['Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`],
@@ -53,17 +69,17 @@ export function createResultsScreen(app, { index, outcome, stats, rank, score, c
         ['Tools used', String(stats.toolsUsed)],
       ];
       if (won) rows.push(['Score', String(score)]);
-      drawPanel(ctx, 380, 320, 520, 44 + rows.length * 34, 'THE NIGHT IN NUMBERS');
+      drawPanel(ctx, 730, 272, 480, 44 + rows.length * 34, 'THE NIGHT IN NUMBERS');
       ctx.save();
       ctx.textBaseline = 'middle';
       rows.forEach(([k, v], i) => {
         ctx.font = FONT.ui;
         ctx.fillStyle = COLORS.textDim;
-        ctx.fillText(k, 410, 362 + i * 34);
+        ctx.fillText(k, 756, 314 + i * 34);
         ctx.font = FONT.uiBold;
         ctx.fillStyle = COLORS.text;
         ctx.textAlign = 'right';
-        ctx.fillText(v, 870, 362 + i * 34);
+        ctx.fillText(v, 1184, 314 + i * 34);
         ctx.textAlign = 'left';
       });
       ctx.restore();

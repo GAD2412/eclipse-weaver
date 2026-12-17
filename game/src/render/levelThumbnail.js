@@ -35,7 +35,7 @@ function fullMap(level) {
   return canvas;
 }
 
-/** Draw the thumbnail of `level` into the box (x, y, w, h), keeping the map's shape. */
+/** Draw the thumbnail of `level` into the box (x, y, w, h), keeping the map's shape; returns where it went. */
 export function drawLevelThumbnail(ctx, level, x, y, w, h) {
   const img = fullMap(level);
   const s = Math.min(w / img.width, h / img.height);
@@ -47,4 +47,5 @@ export function drawLevelThumbnail(ctx, level, x, y, w, h) {
   ctx.strokeStyle = '#6d5330';
   ctx.strokeRect(x + (w - dw) / 2 + 0.5, y + (h - dh) / 2 + 0.5, dw - 1, dh - 1);
   ctx.restore();
+  return { ox: x + (w - dw) / 2, oy: y + (h - dh) / 2, s };
 }
