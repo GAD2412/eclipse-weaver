@@ -38,7 +38,7 @@ export function drawTopBar(ctx, m, missionNo, missionCount) {
   ctx.fillText(m.level.name, FIELD_X + 46, 19);
   ctx.font = FONT.uiSmall;
   ctx.fillStyle = COLORS.textDim;
-  ctx.fillText(`${m.level.district.toUpperCase()} · MISSION ${missionNo}/${missionCount}  ▸ ${objectiveText(m.objectives, m.level)}`, FIELD_X + 46, 36);
+  ctx.fillText(fitText(ctx, `MISSION ${missionNo}/${missionCount} · ${m.level.district.toUpperCase()}  ▸ ${objectiveText(m.objectives, m.level)}`, 455), FIELD_X + 46, 36);
 
   // Alarm meter.
   const a = alarmSummary(m);
@@ -65,6 +65,14 @@ export function drawTopBar(ctx, m, missionNo, missionCount) {
   ctx.fillStyle = COLORS.weave;
   ctx.fillText(`NEAR MISS ${m.stats.nearMisses}`, rx + 230, 25);
   ctx.restore();
+}
+
+/** Cut text with an ellipsis so it fits the given width. */
+function fitText(ctx, text, width) {
+  if (ctx.measureText(text).width <= width) return text;
+  let t = text;
+  while (t.length > 1 && ctx.measureText(`${t}…`).width > width) t = t.slice(0, -1);
+  return `${t}…`;
 }
 
 export function drawToolbelt(ctx, m) {

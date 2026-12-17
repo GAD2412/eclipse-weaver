@@ -3,14 +3,25 @@
 import { TILE, cellAt } from '../world/tilemap.js';
 import { hash2 } from './floor.js';
 
-export function drawWallsAndProps(ctx, map) {
+// Each district builds in its own stone: [body, inner face, lit rim, shadowed front].
+const WALL_PALETTES = {
+  sandstone: ['#3a325f', '#463d73', '#7b6bb8', '#251f45'],
+  foundry: ['#4a2c2a', '#5c3631', '#c0703f', '#2c1817'],
+  glass: ['#1f4a4f', '#285c60', '#6fd1c4', '#123033'],
+  archive: ['#25305e', '#2f3c72', '#7c8fe0', '#161d40'],
+  residence: ['#4d2440', '#5e2d4f', '#c46a9a', '#2e1427'],
+  observatory: ['#1d1a3d', '#28244f', '#a98cff', '#100e24'],
+};
+
+export function drawWallsAndProps(ctx, map, palette = 'sandstone') {
+  const colors = WALL_PALETTES[palette] ?? WALL_PALETTES.sandstone;
   for (let ty = 0; ty < map.height; ty++) {
     for (let tx = 0; tx < map.width; tx++) {
       const c = cellAt(map, tx, ty);
       if (!c.solid) continue;
       const x = tx * TILE;
       const y = ty * TILE;
-      if (c.kind === 'wall') drawWall(ctx, map, tx, ty, x, y);
+      if (c.kind === 'wall') drawWall(ctx, map, tx, ty, x, y, colors);
       else drawFloorUnder(ctx, x, y);
       if (c.kind === 'crate') drawCrate(ctx, x, y, hash2(tx, ty));
       if (c.kind === 'shelf') drawShelf(ctx, x, y, tx, ty);
@@ -20,21 +31,21 @@ export function drawWallsAndProps(ctx, map) {
   }
 }
 
-function drawWall(ctx, map, tx, ty, x, y) {
+function drawWall(ctx, map, tx, ty, x, y, [body, face, rim, front]) {
   const open = (dx, dy) => {
     const n = cellAt(map, tx + dx, ty + dy);
     return n && !n.solid;
   };
-  ctx.fillStyle = '#3a325f';
+  ctx.fillStyle = body;
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = '#463d73';
+  ctx.fillStyle = face;
   ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
-  ctx.fillStyle = '#7b6bb8';
+  ctx.fillStyle = rim;
   if (open(0, -1)) ctx.fillRect(x, y, TILE, 3);
   if (open(-1, 0)) ctx.fillRect(x, y, 3, TILE);
   if (open(1, 0)) ctx.fillRect(x + TILE - 3, y, 3, TILE);
   if (open(0, 1)) {
-    ctx.fillStyle = '#251f45';
+    ctx.fillStyle = front;
     ctx.fillRect(x, y + TILE - 9, TILE, 9);
     ctx.fillStyle = 'rgba(20, 14, 40, 0.35)';
     ctx.fillRect(x, y + TILE, TILE, 6);

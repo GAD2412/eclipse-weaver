@@ -23,7 +23,7 @@ export function createSceneRenderer(m) {
   base.height = FIELD_H;
   const b = base.getContext('2d');
   drawFloor(b, m.map);
-  drawWallsAndProps(b, m.map);
+  drawWallsAndProps(b, m.map, m.level.palette);
   return { base, light: createLightLayer(FIELD_W, FIELD_H), footprints: createFootprints(), particles: createParticles(), callouts: createCallouts() };
 }
 

@@ -52,7 +52,7 @@ export function resolveMissionObjectives(obj, player) {
 export function objectiveText(obj, level) {
   if (!exitOpen(obj)) {
     const n = coresLeft(obj);
-    return `${level.objective} · ${n} light-core${n === 1 ? '' : 's'} left`;
+    return obj.cores.length === 1 ? level.objective : `${level.objective} · ${n} of ${obj.cores.length} left`;
   }
   return 'Core in hand: reach the EXIT unseen';
 }
