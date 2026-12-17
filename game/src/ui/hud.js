@@ -1,5 +1,5 @@
-// The mission bar on top (mission, objective, alarm meter with its recovery hint, clock, relics)
-// and the toolbelt along the bottom (tools, keys, and the context prompt for E).
+// The mission bar on top (mission, objective, the alarm ladder with its meter and recovery hint,
+// clock, relics) and the toolbelt along the bottom (tools, keys, and the context prompt for E).
 import { VIEW_W, FIELD_X, FIELD_W, BOTTOM_Y } from '../render/layout.js';
 import { COLORS, FONT, drawPanel, drawMeter } from './theme.js';
 import { objectiveText, relicsTaken } from '../missions/objectives.js';
@@ -13,10 +13,28 @@ export function alarmSummary(m) {
     max = Math.max(max, g.suspicion);
     if (order.indexOf(g.state) > order.indexOf(worst)) worst = g.state;
   }
-  if (worst === 'alert') return { label: 'ALARM · YOU ARE HUNTED', color: COLORS.alarm, value: 1, hint: 'Break line of sight, then hide: they search your LAST SEEN spot' };
-  if (worst === 'search' || worst === 'investigate') return { label: 'SEARCHING', color: COLORS.warn, value: max, hint: 'Stay out of their cones until they give up' };
-  if (worst === 'suspicious') return { label: 'SUSPICIOUS', color: '#ffd04a', value: max, hint: 'Step into shade or out of the cone to recover' };
-  return { label: 'CALM', color: COLORS.calm, value: max, hint: 'Shade hides you · up close, nothing does' };
+  if (worst === 'alert') return { level: 3, label: 'ALARM · YOU ARE HUNTED', color: COLORS.alarm, value: 1, hint: 'Break line of sight, then hide: they search your LAST SEEN spot' };
+  if (worst === 'search' || worst === 'investigate') return { level: 2, label: 'SEARCHING', color: COLORS.warn, value: max, hint: 'Stay out of their cones until they give up' };
+  if (worst === 'suspicious') return { level: 1, label: 'SUSPICIOUS', color: '#ffd04a', value: max, hint: 'Step into shade or out of the cone to recover' };
+  return { level: 0, label: 'CALM', color: COLORS.calm, value: max, hint: 'Shade hides you · up close, nothing does' };
+}
+
+const LADDER = ['CALM', 'SUSPICIOUS', 'SEARCHING', 'HUNTED'];
+
+/** The alarm ladder: every step written out, the one you are on lit in its colour. */
+function drawAlarmLadder(ctx, x, y, a) {
+  ctx.font = FONT.label;
+  LADDER.forEach((step, i) => {
+    const on = i === a.level;
+    ctx.fillStyle = on ? a.color : 'rgba(191, 174, 138, 0.45)';
+    ctx.fillText(step, x, y);
+    x += ctx.measureText(step).width + 6;
+    if (i < LADDER.length - 1) {
+      ctx.fillStyle = 'rgba(191, 174, 138, 0.45)';
+      ctx.fillText('›', x, y);
+      x += 12;
+    }
+  });
 }
 
 export function drawTopBar(ctx, m, missionNo, missionCount) {
@@ -43,9 +61,7 @@ export function drawTopBar(ctx, m, missionNo, missionCount) {
   // Alarm meter.
   const a = alarmSummary(m);
   const ax = 520;
-  ctx.font = FONT.label;
-  ctx.fillStyle = a.color;
-  ctx.fillText(a.label, ax, 16);
+  drawAlarmLadder(ctx, ax, 16, a);
   drawMeter(ctx, ax, 24, 250, 8, a.value, a.color);
   ctx.fillStyle = COLORS.textDim;
   ctx.font = FONT.uiSmall;
@@ -103,6 +119,6 @@ export function drawToolbelt(ctx, m) {
   const text = m.prompt ?? `${TOOLS[m.tools.selected].hint} · click to throw`;
   ctx.fillText(text, x + 6, y + 13);
   ctx.fillStyle = COLORS.textDim;
-  ctx.fillText('WASD move · Shift sneak · Space sprint · E use · Tab routes · R retry · Esc pause', x + 6, y + 27);
+  ctx.fillText('WASD move · Shift sneak · Space sprint · Q weave · E use · Tab routes · R retry · Esc', x + 6, y + 27);
   ctx.restore();
 }

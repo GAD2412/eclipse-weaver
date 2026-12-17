@@ -3,6 +3,8 @@
 // Every few frames it clones the world and tries ~2 s of three choices (advance, hold still,
 // retreat to the last safe waypoint) and takes the safest one that still makes progress. It sees
 // the future, which a person cannot, so it proves a mission can be done unseen, not that it is easy.
+// A waypoint may carry an action done on arrival: [x, y, 'E'] works the device there,
+// [x, y, 'Q', tx, ty] weaves toward tile (tx, ty).
 import { createMissionState, stepSimulation } from '../../game/src/core/simulation.js';
 import { findPath } from '../../game/src/navigation/astar.js';
 import { createRng } from '../../game/src/core/rng.js';
@@ -50,15 +52,24 @@ function risk(m, policy) {
   return c.status === 'caught' || c.stats.spotted > spotted ? 2 : worst;
 }
 
+function actionInput(a) {
+  if (a.kind === 'E') return { interact: true };
+  return { weave: true, weaveX: (a.tx + 0.5) * TILE, weaveY: (a.ty + 0.5) * TILE };
+}
+
 /** Play one mission; `waypoints` are tile coordinates to pass through first. */
 export function playMission(level, waypoints = [], maxSeconds = 300) {
   const m = createMissionState(level, 1);
-  const wps = waypoints.map(([x, y]) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE }));
+  const wps = waypoints.map(([x, y, kind, tx, ty]) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE, action: kind ? { kind, tx, ty } : null }));
   let wi = 0;
   let safe = { x: m.player.x, y: m.player.y };
   let act = () => HOLD;
+  let pending = null;
   const goal = () => {
-    while (wi < wps.length && Math.hypot(wps[wi].x - m.player.x, wps[wi].y - m.player.y) < 10) safe = wps[wi++];
+    while (wi < wps.length && Math.hypot(wps[wi].x - m.player.x, wps[wi].y - m.player.y) < 10) {
+      if (wps[wi].action) pending = actionInput(wps[wi].action);
+      safe = wps[wi++];
+    }
     if (wi < wps.length) return wps[wi];
     return m.objectives.cores.find((c) => !c.taken) ?? m.objectives.exits[0];
   };
@@ -72,7 +83,8 @@ export function playMission(level, waypoints = [], maxSeconds = 300) {
       else if (risk(m, () => HOLD) <= risk(m, (c, i) => (i < 60 ? retreat(c) : HOLD))) act = () => HOLD;
       else act = retreat;
     }
-    stepSimulation(m, act(m), DT);
+    stepSimulation(m, { ...act(m), ...pending }, DT);
+    pending = null;
     m.fx.length = 0;
   }
   return m;

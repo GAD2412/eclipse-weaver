@@ -10,6 +10,7 @@ const WALL_PALETTES = {
   glass: ['#1f4a4f', '#285c60', '#6fd1c4', '#123033'],
   archive: ['#25305e', '#2f3c72', '#7c8fe0', '#161d40'],
   residence: ['#4d2440', '#5e2d4f', '#c46a9a', '#2e1427'],
+  terrace: ['#4f3524', '#63432c', '#f0b860', '#2f1d12'],
   observatory: ['#1d1a3d', '#28244f', '#a98cff', '#100e24'],
 };
 

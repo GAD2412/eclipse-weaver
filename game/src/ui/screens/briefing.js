@@ -44,7 +44,7 @@ export function createBriefingScreen(app, { index }) {
       ctx.fillStyle = COLORS.textDim;
       ctx.font = FONT.ui;
       const tools = Object.entries(level.tools ?? {}).filter(([, n]) => n > 0).map(([k, n]) => `${k} ×${n}`).join(' · ');
-      ctx.fillText(`Tools: ${tools || 'none'}`, 160, y + 52);
+      ctx.fillText(`Tools: ${tools || 'none'} · weave threads ×${level.weave ?? 2}`, 160, y + 52);
       ctx.restore();
       drawLevelThumbnail(ctx, level, 160, y + 72, 460, 590 - y);
 
@@ -76,7 +76,8 @@ const CONTROLS = [
   ['WASD', 'move'],
   ['Shift', 'sneak, quiet'],
   ['Space', 'sprint, loud'],
-  ['E', 'screen · shutter · hide'],
+  ['E', 'screen · mirror · shutter · hide'],
+  ['Q', 'hold, release: weave into shade'],
   ['1 2 3 + click', 'throw a tool'],
   ['Tab', 'patrol routes'],
 ];

@@ -6,7 +6,8 @@ import { drawWallsAndProps } from './walls.js';
 import { createLightLayer, drawLighting } from './lightLayer.js';
 import { drawVisionCones } from './visionCones.js';
 import { drawPlayer, drawGuard } from './actors.js';
-import { drawScreens, drawShutters, drawLampFixtures, drawMachines } from './devices.js';
+import { drawScreens, drawMirrors, drawShutters, drawLampFixtures, drawMachines } from './devices.js';
+import { createWeaveTrails, addWeaveTrail, updateWeaveTrails, drawWeaveTrails, drawWeavePreview } from './fx/weaveThreads.js';
 import { drawObjectives } from './objectiveArt.js';
 import { drawRoomLabels, drawHints, drawSpeechBubbles, drawLastSeenMarkers } from './labels.js';
 import { drawPatrolRoutes } from './patrolRoutes.js';
@@ -24,7 +25,7 @@ export function createSceneRenderer(m) {
   const b = base.getContext('2d');
   drawFloor(b, m.map);
   drawWallsAndProps(b, m.map, m.level.palette);
-  return { base, light: createLightLayer(FIELD_W, FIELD_H), footprints: createFootprints(), particles: createParticles(), callouts: createCallouts() };
+  return { base, light: createLightLayer(FIELD_W, FIELD_H), footprints: createFootprints(), particles: createParticles(), callouts: createCallouts(), trails: createWeaveTrails() };
 }
 
 /** Feed this frame's simulation events to the visual effects. */
@@ -32,6 +33,7 @@ export function consumeFx(sr, fxList, time) {
   for (const fx of fxList) {
     particlesFromFx(sr.particles, fx);
     calloutFromFx(sr.callouts, fx, time);
+    if (fx.type === 'weave') addWeaveTrail(sr.trails, fx);
   }
 }
 
@@ -40,6 +42,7 @@ export function renderScene(ctx, sr, m, opts) {
   updateFootprints(sr.footprints, m.guards, dt);
   updateParticles(sr.particles, dt);
   updateCallouts(sr.callouts, dt);
+  updateWeaveTrails(sr.trails, dt);
 
   ctx.save();
   ctx.translate(FIELD_X + (opts.shake ?? 0) * (Math.random() - 0.5), FIELD_Y + (opts.shake ?? 0) * (Math.random() - 0.5));
@@ -55,10 +58,12 @@ export function renderScene(ctx, sr, m, opts) {
   drawObjectives(ctx, m.objectives, m.time);
   drawShutters(ctx, m.shutters);
   drawScreens(ctx, m.screens, m.player);
+  drawMirrors(ctx, m.mirrors, m.player, m.time);
   drawLampFixtures(ctx, m.lamps, m.time);
   drawVisionCones(ctx, m);
   drawNoiseRings(ctx, m.sounds);
   drawThrownTools(ctx, m.tools);
+  drawWeaveTrails(ctx, sr.trails, m.time);
   for (const g of m.guards) drawGuard(ctx, g, m.time);
   drawPlayer(ctx, m.player, m.exposure, m.time);
   drawLastSeenMarkers(ctx, m.guards, m.time);
@@ -67,7 +72,8 @@ export function renderScene(ctx, sr, m, opts) {
   drawSpeechBubbles(ctx, m.guards, m.player);
   drawParticles(ctx, sr.particles);
   drawCallouts(ctx, sr.callouts);
-  if (opts.aim) drawAim(ctx, m, opts.aim);
+  if (opts.weavePlan) drawWeavePreview(ctx, m.player, opts.weavePlan, m.weave.threads, m.time);
+  else if (opts.aim) drawAim(ctx, m, opts.aim);
   ctx.restore();
 }
 

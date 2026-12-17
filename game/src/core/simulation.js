@@ -1,17 +1,20 @@
 // One mission in progress: builds the world from a level file and advances it one fixed step at
-// a time. Order each step: input -> player -> devices -> light -> guards -> sound -> objectives.
+// a time. Order each step: input -> weave -> player -> devices -> beams and glare -> light ->
+// guards -> sound -> objectives.
 import { parseTilemap, buildWallSegments } from '../world/tilemap.js';
 import { createOccluderSet, updateDynamicOccluders } from '../world/occluderSet.js';
 import { createSunScreen, updateSunScreen, sunScreenSegment, GRIND_LOUDNESS } from '../world/devices/sunScreen.js';
 import { createShutter, updateShutter, RATTLE_LOUDNESS, shutterHandle } from '../world/devices/shutter.js';
 import { createSunLamp, createLantern, updateSunLamp } from '../world/devices/sunLamp.js';
+import { createHeliostat, beamSegment, applyGlare, MIRROR_GRIND_LOUDNESS } from '../world/devices/heliostat.js';
+import { createWeave, planWeave, performWeave, updateWeave } from '../abilities/shadowWeave.js';
 import { findInteraction, performInteraction } from '../world/interactions.js';
 import { createNavGrid, updateNavForScreens } from '../navigation/navGrid.js';
 import { computeLightExposure } from '../lighting/lightField.js';
 import { createShadowCache } from '../lighting/shadowCache.js';
 import { createSoundEvent, propagateSoundEvent, maskedLoudness } from '../perception/hearing.js';
 import { createPlayer, updatePlayer } from '../entities/player.js';
-import { createGuard } from '../entities/guard.js';
+import { createGuard, say } from '../entities/guard.js';
 import { updateGuardBrain, onGuardHeard } from '../ai/guardBrain.js';
 import { createToolbelt, updateToolbelt, useTool, selectTool } from '../tools/toolbelt.js';
 import { createObjectives, resolveMissionObjectives } from '../missions/objectives.js';
@@ -23,6 +26,7 @@ export function createMissionState(level, seed = 1) {
   const occluders = createOccluderSet(buildWallSegments(map));
   const screens = (level.screens ?? []).map(createSunScreen);
   const shutters = (level.shutters ?? []).map(createShutter);
+  const mirrors = (level.mirrors ?? []).map(createHeliostat);
   const lamps = (level.lights ?? []).map(createSunLamp);
   const guards = (level.guards ?? []).map(createGuard);
   const lanterns = guards.filter((g) => g.def.lantern).map(createLantern);
@@ -30,7 +34,9 @@ export function createMissionState(level, seed = 1) {
   updateDynamicOccluders(occluders, screens, shutters);
   updateNavForScreens(nav, screens);
   return {
-    level, map, occluders, screens, shutters, lamps, lanterns, guards, nav,
+    level, map, occluders, screens, shutters, mirrors, lamps, lanterns, guards, nav,
+    beams: mirrors.map((h) => beamSegment(h, occluders.all)),
+    weave: createWeave(level.weave ?? 2),
     shadowCache: createShadowCache(),
     player: createPlayer(map.markers.start),
     tools: createToolbelt(level.tools ?? {}),
@@ -44,12 +50,17 @@ export function createMissionState(level, seed = 1) {
     fx: [],
     prompt: null,
     caughtBy: null,
-    stats: { spotted: 0, alarms: 0, nearMisses: 0, time: 0, relics: 0, toolsUsed: 0, screensTurned: 0, cores: 0 },
+    stats: { spotted: 0, alarms: 0, nearMisses: 0, time: 0, relics: 0, toolsUsed: 0, screensTurned: 0, mirrorsTurned: 0, weaves: 0, dazzles: 0, cores: 0 },
   };
 }
 
 export function allLights(m) {
   return m.lanterns.length ? m.lamps.concat(m.lanterns) : m.lamps;
+}
+
+/** Light at a point exactly as the guards judge it: lamps, lanterns, mirror beams and veils. */
+export function exposureAt(m, x, y) {
+  return computeLightExposure(x, y, allLights(m), m.occluders.all, m.tools.veils, m.beams);
 }
 
 export function stepSimulation(m, input, dt) {
@@ -65,6 +76,7 @@ export function stepSimulation(m, input, dt) {
   if (input.interact) {
     const r = performInteraction(m, action);
     if (r === 'screenTurned') m.stats.screensTurned++;
+    if (r === 'mirrorTurned') m.stats.mirrorsTurned++;
     if (r === 'shutterMoved') {
       const h = shutterHandle(action.device);
       emitSound(createSoundEvent(h.x, h.y, RATTLE_LOUDNESS, 'rattle'));
@@ -75,6 +87,15 @@ export function stepSimulation(m, input, dt) {
   if (input.useTool && useTool(m.tools, m.player, input.aimX, input.aimY, m.occluders.all)) {
     m.stats.toolsUsed++;
     m.fx.push({ type: 'throw', tool: m.tools.selected, x: m.player.x, y: m.player.y });
+  }
+
+  // Shadow weave: step along a thread of dusk to the aimed spot, if it is shaded and in reach.
+  if (input.weave) {
+    const plan = planWeave(m, input.weaveX, input.weaveY, (x, y) => exposureAt(m, x, y));
+    if (plan?.ok) {
+      m.fx.push(performWeave(m, plan));
+      m.stats.weaves++;
+    } else if (plan) m.fx.push({ type: 'weaveFailed', x: m.player.x, y: m.player.y, reason: plan.reason });
   }
 
   // Player.
@@ -93,6 +114,7 @@ export function stepSimulation(m, input, dt) {
     if (updateSunScreen(s, dt, (x, y) => emitSound(createSoundEvent(x, y, GRIND_LOUDNESS, 'grind')))) screenMoved = true;
   }
   for (const s of m.shutters) if (updateShutter(s, dt)) occChanged = true;
+  for (const h of m.mirrors) updateSunScreen(h, dt, (x, y) => emitSound(createSoundEvent(x, y, MIRROR_GRIND_LOUDNESS, 'grind')));
   for (const l of m.lamps) updateSunLamp(l, m.time);
   if (screenMoved || occChanged) updateDynamicOccluders(m.occluders, m.screens, m.shutters);
   if (screenMoved) updateNavForScreens(m.nav, m.screens);
@@ -102,8 +124,17 @@ export function stepSimulation(m, input, dt) {
     l.y = g.y;
   }
 
+  // Mirror beams follow their mirrors and stop at walls and screens; anyone standing in one is dazzled.
+  m.beams = m.mirrors.map((h) => beamSegment(h, m.occluders.all));
+  applyGlare(m.guards, m.beams, dt, (g) => {
+    say(g, 'Agh! The glare!');
+    m.stats.dazzles++;
+    m.fx.push({ type: 'dazzle', x: g.x, y: g.y, name: g.name });
+  });
+
   // Light at the player, then the guards think.
-  m.exposure = m.player.hidden ? 0 : computeLightExposure(m.player.x, m.player.y, allLights(m), m.occluders.all, m.tools.veils);
+  m.exposure = m.player.hidden ? 0 : exposureAt(m, m.player.x, m.player.y);
+  if (updateWeave(m.weave, m.exposure, dt)) m.fx.push({ type: 'threadSpun', x: m.player.x, y: m.player.y });
   const ctx = {
     nav: m.nav, rng: m.rng, time: m.time, player: m.player, exposure: m.exposure, segments: m.occluders.all, guards: m.guards,
     emit: (type, payload) => onGuardEvent(m, type, payload),

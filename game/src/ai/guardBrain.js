@@ -9,6 +9,7 @@ import { enterSearch, updateSearch } from './states/search.js';
 import { enterPursue, updatePursue } from './states/pursue.js';
 import { enterReturn, updateReturn } from './states/returnToPost.js';
 import { raiseLocalAlarm } from './alertNetwork.js';
+import { BEAM } from '../world/devices/heliostat.js';
 
 export const STATE_LABELS = {
   patrol: 'ON ROUNDS',
@@ -44,6 +45,18 @@ export function setState(guard, state, ctx, data) {
 export function updateGuardBrain(guard, ctx, dt) {
   guard.stateTime += dt;
   if (guard.bubble && (guard.bubble.time -= dt) <= 0) guard.bubble = null;
+
+  // Dazzled by a mirror beam: he stands rubbing his eyes, sees nothing, and his suspicion holds.
+  if (guard.dazzle > 0) {
+    guard.dazzle -= dt;
+    guard.moving = false;
+    guard.seesPlayer = false;
+    if (guard.dazzle <= 0) {
+      guard.shading = BEAM.shadeTime;
+      say(guard, 'Blasted mirrors... where was I?');
+    }
+    return;
+  }
 
   const seen = evaluateGuardVision(guard, ctx.player, ctx.segments, ctx.exposure);
   guard.seesPlayer = seen.visible;

@@ -48,7 +48,8 @@ export function createResultsScreen(app, { index, outcome, stats, rank, score, c
         ['Times spotted', String(stats.spotted)],
         ['Near misses', String(stats.nearMisses)],
         ['Star relics', `${stats.relics} / ${level.map.join('').split('r').length - 1}`],
-        ['Sun-screens turned', String(stats.screensTurned)],
+        ['Screens · mirrors turned', `${stats.screensTurned} · ${stats.mirrorsTurned ?? 0}`],
+        ['Weaves · guards dazzled', `${stats.weaves ?? 0} · ${stats.dazzles ?? 0}`],
         ['Tools used', String(stats.toolsUsed)],
       ];
       if (won) rows.push(['Score', String(score)]);

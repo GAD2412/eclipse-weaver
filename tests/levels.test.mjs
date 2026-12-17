@@ -11,8 +11,8 @@ import { isWalkableTile } from '../game/src/navigation/navGrid.js';
 import { GUARD_KINDS } from '../game/src/ai/guardKinds.js';
 import { TILE } from '../game/src/world/tilemap.js';
 
-test('campaign has six missions with unique ids', () => {
-  assert.equal(CAMPAIGN.length, 6);
+test('campaign has seven missions with unique ids', () => {
+  assert.equal(CAMPAIGN.length, 7);
   assert.equal(new Set(CAMPAIGN.map((l) => l.id)).size, CAMPAIGN.length);
 });
 
@@ -64,6 +64,7 @@ for (const level of CAMPAIGN) {
     const inside = (x, y) => x >= 0 && y >= 0 && x <= 32 && y <= 22;
     for (const l of level.lights ?? []) assert.ok(inside(l.x, l.y), 'light inside');
     for (const sc of level.screens ?? []) assert.ok(inside(sc.x, sc.y), 'screen inside');
+    for (const mi of level.mirrors ?? []) assert.ok(inside(mi.x, mi.y), 'mirror inside');
     for (const r of level.rooms ?? []) assert.ok(inside(r.x, r.y), 'room label inside');
   });
 }

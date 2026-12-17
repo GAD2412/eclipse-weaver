@@ -1,6 +1,8 @@
 // Draws light and shade from the same polygons the simulation uses: an indigo shade veil over the
-// level with every lamp's visibility polygon cut out of it, then a warm glow where the light falls.
+// level with every lamp's visibility polygon and every mirror beam cut out of it, then a warm glow
+// where the light falls.
 import { lightPolygon } from '../lighting/shadowCache.js';
+import { BEAM } from '../world/devices/heliostat.js';
 
 const SHADE = 'rgba(28, 22, 84, 0.62)';
 
@@ -41,6 +43,12 @@ export function drawLighting(ctx, layer, m, lights, veils) {
     s.fillStyle = radial(s, l, 0.45, 1, `rgba(0,0,0,${Math.min(1, l.intensity)})`, 'rgba(0,0,0,0)');
     s.fill();
   }
+  s.lineCap = 'round';
+  for (const b of m.beams) {
+    s.strokeStyle = 'rgba(0,0,0,0.95)';
+    s.lineWidth = BEAM.halfWidth * 2.4;
+    strokeBeam(s, b);
+  }
   s.globalCompositeOperation = 'source-over';
   for (const v of veils) {
     const k = Math.min(1, v.life / 1.2, (v.max - v.life) / 0.4 + 0.2);
@@ -63,6 +71,22 @@ export function drawLighting(ctx, layer, m, lights, veils) {
     ctx.fillStyle = radial(ctx, l, 0, 1, `rgba(${warm}, ${0.2 * l.intensity})`, `rgba(${warm}, 0)`);
     ctx.fill();
   }
+  ctx.lineCap = 'round';
+  for (const b of m.beams) {
+    ctx.strokeStyle = 'rgba(255, 236, 170, 0.22)';
+    ctx.lineWidth = BEAM.halfWidth * 2.6;
+    strokeBeam(ctx, b);
+    ctx.strokeStyle = 'rgba(255, 250, 225, 0.6)';
+    ctx.lineWidth = 6;
+    strokeBeam(ctx, b);
+  }
   ctx.restore();
   return polys;
+}
+
+function strokeBeam(ctx, b) {
+  ctx.beginPath();
+  ctx.moveTo(b.ax, b.ay);
+  ctx.lineTo(b.bx, b.by);
+  ctx.stroke();
 }

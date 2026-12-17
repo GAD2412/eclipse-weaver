@@ -1,6 +1,7 @@
 // The mission screen: reads input, steps the simulation at a fixed rate, plays sounds for what
 // happened, draws the level with the HUD around it, and hands off to the results card.
-import { createMissionState, stepSimulation } from '../../core/simulation.js';
+import { createMissionState, stepSimulation, exposureAt } from '../../core/simulation.js';
+import { planWeave } from '../../abilities/shadowWeave.js';
 import { readMovement, isHeld } from '../../core/input.js';
 import { FIELD_X, FIELD_Y, FIELD_H, VIEW_W, VIEW_H, PANEL_X } from '../../render/layout.js';
 import { createSceneRenderer, consumeFx, renderScene } from '../../render/sceneRenderer.js';
@@ -27,8 +28,17 @@ export function createPlayScreen(app, { index }) {
   const guardStride = new Map();
   let endTimer = 0;
   let shake = 0;
-  let pending = { interact: false, selectTool: null, useTool: false, aimX: 0, aimY: 0 };
+  const idle = () => ({ interact: false, selectTool: null, useTool: false, aimX: 0, aimY: 0, weave: false, weaveX: 0, weaveY: 0 });
+  let pending = idle();
   let routesHeld = false;
+  let weaveHeld = false;
+
+  /** Where the weave aims: the mouse in the field, else straight ahead at full reach. */
+  function weaveAim() {
+    const mouse = app.input.mouse;
+    if (mouse.x >= FIELD_X && mouse.x < PANEL_X && mouse.y >= FIELD_Y && mouse.y < FIELD_Y + FIELD_H) return { x: mouse.x - FIELD_X, y: mouse.y - FIELD_Y };
+    return { x: m.player.x + Math.cos(m.player.facing) * 400, y: m.player.y + Math.sin(m.player.facing) * 400 };
+  }
 
   function restart() {
     m = createMissionState(level, 1000 + index);
@@ -82,6 +92,12 @@ export function createPlayScreen(app, { index }) {
         }
       }
       routesHeld = isHeld(app.input, 'Tab');
+      const q = isHeld(app.input, 'KeyQ');
+      if (weaveHeld && !q) {
+        const aim = weaveAim();
+        Object.assign(pending, { weave: true, weaveX: aim.x, weaveY: aim.y });
+      }
+      weaveHeld = q;
 
       if (m.status !== 'playing') {
         endTimer += dt;
@@ -89,7 +105,7 @@ export function createPlayScreen(app, { index }) {
         return;
       }
       stepSimulation(m, { ...readMovement(app.input), ...pending }, dt);
-      pending = { interact: false, selectTool: null, useTool: false, aimX: 0, aimY: 0 };
+      pending = idle();
       for (const fx of m.fx) {
         playFx(fx);
         if ((fx.type === 'spotted' || fx.type === 'caught') && !settings.reducedFx) shake = 8;
@@ -116,7 +132,11 @@ export function createPlayScreen(app, { index }) {
       const mouse = app.input.mouse;
       const inField = mouse.x >= FIELD_X && mouse.x < PANEL_X && mouse.y >= FIELD_Y && mouse.y < FIELD_Y + FIELD_H;
       const aim = inField ? { x: mouse.x - FIELD_X, y: mouse.y - FIELD_Y } : null;
-      renderScene(ctx, sr, m, { dt: pause.open ? 0 : dt, shake, showRoutes: routesHeld || settings.showRoutes, reducedFx: settings.reducedFx, aim });
+      const weavePlan = weaveHeld && m.status === 'playing' ? (() => {
+        const w = weaveAim();
+        return planWeave(m, w.x, w.y, (x, y) => exposureAt(m, x, y));
+      })() : null;
+      renderScene(ctx, sr, m, { dt: pause.open ? 0 : dt, shake, showRoutes: routesHeld || settings.showRoutes, reducedFx: settings.reducedFx, aim, weavePlan });
       drawTopBar(ctx, m, index + 1, CAMPAIGN.length);
       drawToolbelt(ctx, m);
       let y = FIELD_Y;

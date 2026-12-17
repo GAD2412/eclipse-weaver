@@ -7,6 +7,7 @@ const STYLE = {
   relic: { text: '+ STAR RELIC', color: '#ffd77a', size: 15 },
   exitLocked: { text: 'EXIT LOCKED · TAKE THE CORE', color: '#ff8080', size: 14 },
   hid: { text: 'HIDDEN', color: '#3ee0d0', size: 14 },
+  threadSpun: { text: '+1 WEAVE THREAD', color: '#3ee0d0', size: 13 },
 };
 
 export function createCallouts() {
@@ -16,6 +17,14 @@ export function createCallouts() {
 export function calloutFromFx(cs, fx, time) {
   if (fx.type === 'spotted') {
     cs.list.push({ x: fx.x, y: fx.y - 44, text: `SPOTTED BY ${fx.name.toUpperCase()}!`, color: '#ff4a4a', size: 17, life: 1.8, max: 1.8 });
+    return;
+  }
+  if (fx.type === 'dazzle') {
+    cs.list.push({ x: fx.x, y: fx.y - 44, text: `${fx.name.toUpperCase()} DAZZLED · BLIND`, color: '#fff3c4', size: 15, life: 1.8, max: 1.8 });
+    return;
+  }
+  if (fx.type === 'weaveFailed') {
+    cs.list.push({ x: fx.x, y: fx.y - 26, text: fx.reason, color: '#ff8080', size: 13, life: 1.4, max: 1.4 });
     return;
   }
   if (fx.type === 'exitLocked') {

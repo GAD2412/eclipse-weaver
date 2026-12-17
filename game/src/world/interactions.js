@@ -1,5 +1,5 @@
-// What the E key does where you stand: turn the nearest sun-screen, work a shutter, or slip
-// behind an alcove curtain. The HUD prompt comes from the same lookup, so it never lies.
+// What the E key does where you stand: turn the nearest sun-screen, tilt a heliograph mirror, work
+// a shutter, or slip behind an alcove curtain. The HUD prompt comes from the same lookup, so it never lies.
 import { turnSunScreen, sunScreenHandle } from './devices/sunScreen.js';
 import { toggleShutter, shutterHandle } from './devices/shutter.js';
 import { canHide } from '../entities/player.js';
@@ -18,6 +18,13 @@ export function findInteraction(m) {
       best = { kind: 'screen', device: s, text: s.turning ? 'Sun-screen turning...' : 'E · Turn sun-screen (gears grind: loud)' };
     }
   }
+  for (const s of m.mirrors ?? []) {
+    const d = Math.hypot(s.x - p.x, s.y - p.y);
+    if (d < bestD) {
+      bestD = d;
+      best = { kind: 'mirror', device: s, text: s.turning ? 'Mirror tilting...' : 'E · Tilt the mirror: swing its sunbeam (gears grind)' };
+    }
+  }
   for (const s of m.shutters) {
     const h = shutterHandle(s);
     const d = Math.hypot(h.x - p.x, h.y - p.y);
@@ -34,6 +41,7 @@ export function findInteraction(m) {
 export function performInteraction(m, action) {
   if (!action) return null;
   if (action.kind === 'screen') return turnSunScreen(action.device) ? 'screenTurned' : null;
+  if (action.kind === 'mirror') return turnSunScreen(action.device) ? 'mirrorTurned' : null;
   if (action.kind === 'shutter') {
     toggleShutter(action.device);
     return 'shutterMoved';

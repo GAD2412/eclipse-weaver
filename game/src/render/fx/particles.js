@@ -15,7 +15,12 @@ export function burst(ps, x, y, color, count, speed, life) {
 export function particlesFromFx(ps, fx) {
   if (fx.type === 'core') burst(ps, fx.x, fx.y, '#bffcf6', 34, 120, 0.9);
   if (fx.type === 'relic') burst(ps, fx.x, fx.y, '#ffd77a', 20, 90, 0.7);
-  if (fx.type === 'screenTurned') burst(ps, fx.x, fx.y, '#ffbf4d', 10, 60, 0.5);
+  if (fx.type === 'screenTurned' || fx.type === 'mirrorTurned') burst(ps, fx.x, fx.y, '#ffbf4d', 10, 60, 0.5);
+  if (fx.type === 'weave') {
+    burst(ps, fx.fromX, fx.fromY, '#1b9c93', 16, 70, 0.6);
+    burst(ps, fx.x, fx.y, '#3ee0d0', 22, 90, 0.7);
+  }
+  if (fx.type === 'dazzle') burst(ps, fx.x, fx.y - 14, '#fff3c4', 18, 80, 0.7);
   if (fx.type === 'caught') burst(ps, fx.x, fx.y, '#ff4a4a', 30, 140, 0.8);
   if (fx.type === 'spotted') burst(ps, fx.x, fx.y - 26, '#ff4a4a', 12, 70, 0.6);
 }

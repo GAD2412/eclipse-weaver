@@ -1,4 +1,4 @@
-// Mission 6 · The Eclipse Observatory (Crown of Orrery)
+// Mission 7 · The Eclipse Observatory (Crown of Orrery)
 // The finale: two light-cores in two star rooms, and everything learned so far at once: sweeping
 // beams and a Sentinel in the orrery hall, Lamplighters on the bridge and in the west wing, a
 // Bell-Listener in the gear gallery, sun-screens to move shade and shutters to cut light.

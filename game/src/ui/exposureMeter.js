@@ -1,5 +1,5 @@
 // The weaver's own readout: how lit you are (the number every guard's eye multiplies by), how loud
-// your footfall is on this floor, your pace, and whether you are hidden.
+// your footfall is on this floor, your pace, whether you are hidden, and the weave threads left.
 import { PANEL_X, PANEL_W } from '../render/layout.js';
 import { COLORS, FONT, drawPanel, drawMeter } from './theme.js';
 import { exposureLabel, LIT_THRESHOLD } from '../lighting/lightField.js';
@@ -38,9 +38,36 @@ export function drawWeaverStatus(ctx, m, y) {
   drawMeter(ctx, PANEL_X + 10, y + 75, PANEL_W - 20, 7, loud, loud > 0.45 ? COLORS.warn : COLORS.calm);
   ctx.fillStyle = COLORS.textDim;
   ctx.fillText('PACE', PANEL_X + 10, y + 96);
-  ctx.textAlign = 'right';
   ctx.fillStyle = p.pace === 'sprint' ? COLORS.warn : COLORS.text;
-  ctx.fillText(p.hidden ? 'HOLDING BREATH' : PACE_LABEL[p.pace], PANEL_X + PANEL_W - 10, y + 96);
+  ctx.fillText(p.hidden ? 'HOLDING BREATH' : PACE_LABEL[p.pace], PANEL_X + 46, y + 96);
+  drawThreads(ctx, m.weave, PANEL_X + PANEL_W - 10, y + 96);
   ctx.restore();
   return y + h;
+}
+
+/** Weave threads as diamonds (filled = ready), right-aligned, with the re-spin progress on the next. */
+function drawThreads(ctx, weave, right, y) {
+  ctx.textAlign = 'right';
+  ctx.fillStyle = COLORS.textDim;
+  const x0 = right - weave.max * 14;
+  ctx.fillText('Q WEAVE', x0 - 6, y);
+  for (let i = 0; i < weave.max; i++) {
+    const cx = x0 + 7 + i * 14;
+    ctx.beginPath();
+    ctx.moveTo(cx, y - 6);
+    ctx.lineTo(cx + 5, y);
+    ctx.lineTo(cx, y + 6);
+    ctx.lineTo(cx - 5, y);
+    ctx.closePath();
+    ctx.strokeStyle = COLORS.weave;
+    ctx.stroke();
+    if (i < weave.threads) {
+      ctx.fillStyle = COLORS.weave;
+      ctx.fill();
+    } else if (i === weave.threads && weave.spin > 0) {
+      ctx.fillStyle = 'rgba(62, 224, 208, 0.35)';
+      ctx.fillRect(cx - 5, y + 8, 10 * Math.min(1, weave.spin / 6), 2);
+    }
+  }
+  ctx.textAlign = 'left';
 }

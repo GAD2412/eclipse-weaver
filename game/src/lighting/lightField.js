@@ -2,6 +2,7 @@
 // Exposure is 0 (deep shade) to 1 (full sun-lamp). Light only reaches a point it has a clear line to,
 // so a turned sun-screen really does put the floor behind it in shadow.
 import { hasLineOfSight, segmentsNear, angleDelta } from '../geometry/segments.js';
+import { beamLight } from '../world/devices/heliostat.js';
 
 export const AMBIENT = 0.06;
 export const LIT_THRESHOLD = 0.42;
@@ -31,12 +32,14 @@ export function lightContribution(light, x, y, segments) {
 }
 
 /**
- * computeLightExposure: total light at a point from every light, dimmed inside shade veils.
- * `veils` are {x, y, radius} portable shadows the player dropped.
+ * computeLightExposure: total light at a point from every light and mirror beam, dimmed inside
+ * shade veils. `veils` are {x, y, radius} portable shadows the player dropped; `beams` are the
+ * segments heliograph mirrors throw.
  */
-export function computeLightExposure(x, y, lights, segments, veils = []) {
+export function computeLightExposure(x, y, lights, segments, veils = [], beams = []) {
   let e = AMBIENT;
   for (let i = 0; i < lights.length; i++) e += lightContribution(lights[i], x, y, segments);
+  for (const b of beams) e += beamLight(b, x, y);
   for (const v of veils) {
     if (Math.hypot(x - v.x, y - v.y) < v.radius) e *= 0.12;
   }

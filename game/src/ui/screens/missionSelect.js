@@ -8,9 +8,9 @@ import { RANK_COLOR } from '../campaignPanel.js';
 
 export function createMissionSelectScreen(app) {
   const state = { focus: Math.min(app.save.unlocked, CAMPAIGN.length) - 1, time: 0 };
-  const cols = 3;
-  const cards = CAMPAIGN.map((l, i) => makeButton(l.name, 110 + (i % cols) * 360, 140 + Math.floor(i / cols) * 230, 340, 210));
-  const back = makeButton('BACK', 510, 720, 260, 40);
+  const cols = 4;
+  const cards = CAMPAIGN.map((l, i) => makeButton(l.name, 40 + (i % cols) * 304 + (Math.floor(i / cols) === 1 ? 152 : 0), 125 + Math.floor(i / cols) * 285, 288, 270));
+  const back = makeButton('BACK', 510, 726, 260, 40);
   return {
     update(dt, events) {
       state.time += dt;
@@ -40,24 +40,25 @@ export function createMissionSelectScreen(app) {
         }
         ctx.font = FONT.title;
         ctx.fillStyle = locked ? COLORS.textDim : COLORS.text;
-        ctx.fillText(l.name, c.x + 14, c.y + 52);
-        drawLevelThumbnail(ctx, l, c.x + 168, c.y + 66, 160, 132);
-        if (locked) {
-          ctx.fillStyle = 'rgba(18, 15, 38, 0.6)';
-          ctx.fillRect(c.x + 168, c.y + 76, 160, 112);
-        }
+        ctx.fillText(l.name, c.x + 14, c.y + 50);
         ctx.font = FONT.uiSmall;
         ctx.fillStyle = locked ? COLORS.textDim : COLORS.weave;
-        const lines = locked ? ['LOCKED', 'clear the mission', 'before this one'] : wrapText(ctx, `New: ${l.teaches}`, 145);
-        lines.forEach((line, k) => ctx.fillText(line, c.x + 14, c.y + 84 + k * 16));
+        const lines = locked ? ['LOCKED · clear the mission before this one'] : wrapText(ctx, `New: ${l.teaches}`, 260).slice(0, 2);
+        lines.forEach((line, k) => ctx.fillText(line, c.x + 14, c.y + 74 + k * 16));
+        drawLevelThumbnail(ctx, l, c.x + 14, c.y + 112, 176, 121);
+        if (locked) {
+          ctx.fillStyle = 'rgba(18, 15, 38, 0.6)';
+          ctx.fillRect(c.x + 14, c.y + 112, 176, 121);
+        }
         ctx.fillStyle = COLORS.textDim;
-        ctx.fillText(`${l.guards.length} guards · ${countRelics(l)} relics`, c.x + 14, c.y + 150);
+        ctx.fillText(`${l.guards.length} guards`, c.x + 200, c.y + 124);
+        ctx.fillText(`${countRelics(l)} relics`, c.x + 200, c.y + 142);
         if (best) {
           ctx.font = FONT.uiBold;
           ctx.fillStyle = RANK_COLOR[best.rank];
-          ctx.fillText(best.rank, c.x + 14, c.y + 176);
+          ctx.fillText(best.rank, c.x + 200, c.y + 176);
           ctx.font = FONT.uiSmall;
-          ctx.fillText(`${best.score} pts`, c.x + 14, c.y + 194);
+          ctx.fillText(`${best.score} pts`, c.x + 200, c.y + 194);
         }
         ctx.restore();
       });

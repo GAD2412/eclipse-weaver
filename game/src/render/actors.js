@@ -1,6 +1,8 @@
 // The weaver and the guards, drawn large and high-contrast so they read against lit stone and
-// deep shade alike. Each guard wears its kind's colour, shows a suspicion ring and a state mark.
+// deep shade alike. Each guard wears its kind's colour, shows a suspicion ring and a state mark;
+// the weaver carries a small YOU tag that says how exposed you are right now.
 import { STATE_COLORS, COLORS } from '../ui/theme.js';
+import { drawYouTag, drawNameTag, drawStateMark, drawDazzle } from './actorMarks.js';
 
 const KIND_COLORS = {
   warden: { coat: '#c23b3b', trim: '#ffd77a' },
@@ -19,6 +21,7 @@ export function drawPlayer(ctx, p, exposure, time) {
     ctx.arc(4, -1, 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+    drawYouTag(ctx, p, 'YOU · HIDDEN', COLORS.weave);
     return;
   }
   const shaded = exposure < 0.42;
@@ -49,6 +52,8 @@ export function drawPlayer(ctx, p, exposure, time) {
   ctx.arc(2, 0, 8, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
+  if (exposure >= 0.42) drawYouTag(ctx, p, 'YOU · LIT', COLORS.sun);
+  else drawYouTag(ctx, p, exposure >= 0.2 ? 'YOU · HALF-SHADE' : 'YOU · IN SHADOW', COLORS.weave);
 }
 
 export function drawGuard(ctx, g, time) {
@@ -113,45 +118,6 @@ export function drawGuard(ctx, g, time) {
   }
   ctx.restore();
   drawNameTag(ctx, g);
-  drawStateMark(ctx, g, time);
-}
-
-/** Small name under each guard, so the roster on the right maps onto the map at a glance. */
-function drawNameTag(ctx, g) {
-  ctx.save();
-  ctx.font = '700 10px "Avenir Next", Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const text = g.name.toUpperCase();
-  const w = ctx.measureText(text).width + 8;
-  ctx.fillStyle = 'rgba(22, 16, 38, 0.72)';
-  ctx.fillRect(g.x - w / 2, g.y + 17, w, 13);
-  ctx.fillStyle = STATE_COLORS[g.state] ?? '#f5edd5';
-  ctx.fillText(text, g.x, g.y + 24);
-  ctx.restore();
-}
-
-function drawStateMark(ctx, g, time) {
-  let mark = null;
-  if (g.state === 'suspicious') mark = '?';
-  if (g.state === 'investigate' || g.state === 'search') mark = '?';
-  if (g.state === 'alert') mark = '!';
-  if (!mark) return;
-  const color = STATE_COLORS[g.state];
-  const y = g.y - 30 + Math.sin(time * 6) * 1.5;
-  ctx.save();
-  ctx.fillStyle = '#1a1026';
-  ctx.beginPath();
-  ctx.arc(g.x, y, 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(g.x, y, 8.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#1a1026';
-  ctx.font = '800 14px "Avenir Next", Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(mark, g.x, y + 1);
-  ctx.restore();
+  if (g.dazzle > 0) drawDazzle(ctx, g, time);
+  else drawStateMark(ctx, g, time);
 }

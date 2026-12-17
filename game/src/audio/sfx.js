@@ -21,6 +21,24 @@ export function playFx(fx) {
     case 'screenTurned':
       for (let i = 0; i < 4; i++) noise(0.08, { freq: 300 + i * 40, q: 6, gain: 0.12, delay: i * 0.12 });
       break;
+    case 'mirrorTurned':
+      for (let i = 0; i < 3; i++) noise(0.07, { freq: 900 + i * 120, q: 8, gain: 0.08, delay: i * 0.1 });
+      tone(1760, 0.4, { type: 'sine', gain: 0.03, delay: 0.3 });
+      break;
+    case 'weave':
+      noise(0.3, { freq: 1200, q: 0.6, gain: 0.05 });
+      tone(880, 0.35, { type: 'sine', gain: 0.06, slide: -440 });
+      break;
+    case 'weaveFailed':
+      tone(160, 0.15, { type: 'square', gain: 0.03 });
+      break;
+    case 'threadSpun':
+      tone(1046, 0.25, { type: 'triangle', gain: 0.04 });
+      break;
+    case 'dazzle':
+      tone(2093, 0.5, { type: 'sine', gain: 0.06 });
+      tone(2637, 0.4, { type: 'sine', gain: 0.04, delay: 0.06 });
+      break;
     case 'shutterMoved':
       noise(0.5, { freq: 700, q: 3, gain: 0.12 });
       break;

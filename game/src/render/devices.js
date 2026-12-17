@@ -1,5 +1,5 @@
-// Bronze sun-screens, shutters, sun-lamp fixtures and the humming orrery machines. The screen hub
-// glows turquoise when the weaver stands close enough to turn it.
+// Bronze sun-screens, heliograph mirrors, shutters, sun-lamp fixtures and the humming orrery
+// machines. A screen or mirror hub glows turquoise when the weaver stands close enough to turn it.
 import { sunScreenSegment } from '../world/devices/sunScreen.js';
 import { COLORS } from '../ui/theme.js';
 import { MASK_RADIUS } from '../perception/hearing.js';
@@ -32,6 +32,30 @@ export function drawScreens(ctx, screens, player) {
         ctx.fillRect(s.x + Math.cos(a) * 12, s.y + Math.sin(a) * 12, 2, 2);
       }
     }
+    ctx.restore();
+  }
+}
+
+/** Heliograph mirrors: a bronze stand with a silvered disc facing along its beam. */
+export function drawMirrors(ctx, mirrors, player, time) {
+  for (const h of mirrors) {
+    const near = Math.hypot(player.x - h.x, player.y - h.y) < 46;
+    ctx.save();
+    ctx.translate(h.x, h.y);
+    ctx.fillStyle = '#2a1a08';
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    drawGear(ctx, 0, 0, 11, h.angle * 2, near ? COLORS.weave : '#d9a441');
+    ctx.rotate(h.angle);
+    ctx.fillStyle = '#2a1a08';
+    ctx.fillRect(2, -10, 7, 20);
+    const g = ctx.createLinearGradient(4, -9, 9, 9);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.5 + 0.3 * Math.sin(time * 2), '#cfe8ff');
+    g.addColorStop(1, '#8fa9c9');
+    ctx.fillStyle = g;
+    ctx.fillRect(4, -8, 4, 16);
     ctx.restore();
   }
 }

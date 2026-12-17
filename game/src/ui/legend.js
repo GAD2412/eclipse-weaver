@@ -6,6 +6,8 @@ const ROWS = [
   { icon: 'cone', text: 'Guard sight · shade slows it' },
   { icon: 'dash', text: 'Sentinel · sees only lit ground' },
   { icon: 'screen', text: 'Sun-screen · E turns its shadow' },
+  { icon: 'beam', text: 'Mirror beam · lights up, dazzles' },
+  { icon: 'weave', text: 'Weave · Q, release: step into shade' },
   { icon: 'shade', text: 'Shade · lit floor gives you away' },
   { icon: 'ring', text: 'Sound · who it reaches, hears' },
   { icon: 'curtain', text: 'Alcove · E to hide' },
@@ -47,6 +49,22 @@ function drawIcon(ctx, icon, x, y) {
     ctx.beginPath();
     ctx.moveTo(x - 9, y + 5);
     ctx.lineTo(x + 9, y - 5);
+    ctx.stroke();
+  } else if (icon === 'beam') {
+    ctx.strokeStyle = 'rgba(255, 236, 170, 0.5)';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(x - 9, y);
+    ctx.lineTo(x + 9, y);
+    ctx.stroke();
+    ctx.strokeStyle = '#fffbe6';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  } else if (icon === 'weave') {
+    ctx.strokeStyle = COLORS.weave;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 12; i++) ctx.lineTo(x - 9 + i * 1.5, y + Math.sin(i * 1.3) * 3);
     ctx.stroke();
   } else if (icon === 'shade') {
     ctx.fillStyle = '#d9c49b';

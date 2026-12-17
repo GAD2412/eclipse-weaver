@@ -13,7 +13,8 @@ const MOVEMENT = { still: 0.5, sneak: 0.68, walk: 1.0, sprint: 1.5 };
 const ALERTNESS = { patrol: 1, suspicious: 1.25, investigate: 1.4, search: 1.6, alert: 2.4, return: 1.1 };
 
 export function viewCone(guard) {
-  return { x: guard.x, y: guard.y, dir: guard.dir, half: guard.def.sightHalf, range: guard.def.sightRange * (guard.state === 'alert' ? 1.15 : 1) };
+  const range = guard.def.sightRange * (guard.state === 'alert' ? 1.15 : 1) * (guard.dazzle > 0 ? 0.15 : 1);
+  return { x: guard.x, y: guard.y, dir: guard.dir, half: guard.def.sightHalf, range };
 }
 
 /**
@@ -22,6 +23,7 @@ export function viewCone(guard) {
  */
 export function evaluateGuardVision(guard, player, segments, exposure) {
   const none = { visible: false, rate: 0, close: false, dist: Infinity };
+  if (guard.dazzle > 0) return none;
   const cone = viewCone(guard);
   const dx = player.x - cone.x;
   const dy = player.y - cone.y;
