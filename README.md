@@ -29,7 +29,10 @@ weave hide you, but the gears grind loud enough to be heard and a beam lights yo
   and see little.
 - **Guards that can be read and recovered from.** Each guard has a suspicion meter, a state (on rounds,
   suspicious, investigating, searching, hunting, or dazzled) and a speech bubble; the alarm ladder on the top bar
-  (calm, suspicious, searching, hunted) shows the worst of them with a hint for getting back to calm. Step back into shade and suspicion drains
+  (calm, suspicious, searching, hunted) shows the worst of them with a hint for getting back to calm.
+  A guard who is already investigating or chasing can only follow you while he sees you clearly (up close, or
+  with you in light): slip into deep shade and he goes to where he last saw you and searches there. Up close,
+  shade does not save you, and a lamplighter brings his own light. Step back into shade and suspicion drains
   away; a guard who saw you walks to where you were, searches, then goes back to the round.
 - **Sound.** Footsteps are louder on grates and tile than on carpet, sneaking is quiet and sprinting is loud;
   walls muffle sound and working gears mask it. Turning a screen grinds and can draw a guard.
