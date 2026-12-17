@@ -39,7 +39,8 @@ export function drawHints(ctx, level) {
   ctx.restore();
 }
 
-export function drawSpeechBubbles(ctx, guards) {
+/** What guards say, above them, or below them when the bubble would cover the weaver. */
+export function drawSpeechBubbles(ctx, guards, player) {
   ctx.save();
   ctx.font = '700 12px "Avenir Next", Arial, sans-serif';
   ctx.textBaseline = 'middle';
@@ -48,7 +49,10 @@ export function drawSpeechBubbles(ctx, guards) {
     const text = g.bubble.text;
     const w = ctx.measureText(text).width + 14;
     const x = Math.max(4, Math.min(1020 - w, g.x - w / 2));
-    const y = Math.max(6, g.y - 62);
+    let y = Math.max(6, g.y - 62);
+    const coversPlayer = player.x > x - 14 && player.x < x + w + 14 && player.y > y - 14 && player.y < y + 36;
+    const below = coversPlayer && g.y + 40 < 680;
+    if (below) y = g.y + 40;
     const alpha = Math.min(1, g.bubble.time * 2);
     ctx.globalAlpha = alpha;
     ctx.fillStyle = '#fffaf0';
@@ -59,9 +63,10 @@ export function drawSpeechBubbles(ctx, guards) {
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(g.x - 5, y + 22);
-    ctx.lineTo(g.x, y + 30);
-    ctx.lineTo(g.x + 5, y + 22);
+    const edge = below ? y : y + 22;
+    ctx.moveTo(g.x - 5, edge);
+    ctx.lineTo(g.x, below ? y - 8 : y + 30);
+    ctx.lineTo(g.x + 5, edge);
     ctx.fill();
     ctx.fillStyle = '#1a1026';
     ctx.fillText(text, x + 7, y + 11.5);

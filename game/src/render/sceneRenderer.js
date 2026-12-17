@@ -64,7 +64,7 @@ export function renderScene(ctx, sr, m, opts) {
   drawLastSeenMarkers(ctx, m.guards, m.time);
   drawRoomLabels(ctx, m.level);
   drawHints(ctx, m.level);
-  drawSpeechBubbles(ctx, m.guards);
+  drawSpeechBubbles(ctx, m.guards, m.player);
   drawParticles(ctx, sr.particles);
   drawCallouts(ctx, sr.callouts);
   if (opts.aim) drawAim(ctx, m, opts.aim);

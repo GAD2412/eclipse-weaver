@@ -6,7 +6,7 @@ export default {
   id: 'eclipse-observatory',
   name: 'The Eclipse Observatory',
   district: 'Crown of Orrery',
-  objective: 'Lift both light-cores from the star rooms',
+  objective: 'Lift both star-room light-cores',
   teaches: 'everything at once · two cores, one way out',
   brief: 'The last two cores feed the great orrery that keeps Orrery City in eclipse. One sits in each star room, east and west, across the orrery hall where Umbra the sentinel watches the beams. Take both, then leave by the west wing gate. Use every trick: screens, shutters, gears, veils and chimes.',
   palette: 'observatory',

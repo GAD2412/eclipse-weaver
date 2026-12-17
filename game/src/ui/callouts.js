@@ -44,7 +44,8 @@ export function drawCallouts(ctx, cs) {
     ctx.font = `800 ${c.size}px "Avenir Next", Arial, sans-serif`;
     ctx.lineWidth = 4;
     ctx.strokeStyle = '#1a1026';
-    const x = Math.max(120, Math.min(904, c.x));
+    const half = ctx.measureText(c.text).width / 2 + 6;
+    const x = Math.max(half, Math.min(1024 - half, c.x));
     ctx.strokeText(c.text, x, c.y);
     ctx.fillStyle = c.color;
     ctx.fillText(c.text, x, c.y);
