@@ -2,7 +2,7 @@
 // and a damaged or hand-edited save falls back to safe values instead of breaking the game.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateGhostRank, missionScore, betterRank } from '../game/src/missions/scoring.js';
+import { evaluateGhostRank, missionScore, betterRank, missionSeals } from '../game/src/missions/scoring.js';
 import { validateSave, defaultSave, recordMissionResult, loadSave } from '../game/src/progression/saveStore.js';
 
 const stats = (o) => ({ spotted: 0, nearMisses: 0, relics: 0, time: 60, toolsUsed: 0, ...o });
@@ -30,7 +30,7 @@ test('finishing a mission unlocks the next and keeps the best result', () => {
   s = recordMissionResult(s, 0, 'a', { rank: 'SHADOW', score: 2500, relics: 1 }, 6);
   assert.equal(s.unlocked, 2);
   s = recordMissionResult(s, 0, 'a', { rank: 'SURVIVOR', score: 900, relics: 0 }, 6);
-  assert.deepEqual(s.best.a, { rank: 'SHADOW', score: 2500, relics: 1 });
+  assert.deepEqual(s.best.a, { rank: 'SHADOW', score: 2500, relics: 1, seals: [] });
 });
 
 test('bad saves are cleaned, not trusted', () => {
@@ -43,4 +43,18 @@ test('bad saves are cleaned, not trusted', () => {
   assert.equal(v.settings.reducedFx, false);
   const broken = { getItem: () => '{not json' };
   assert.deepEqual(loadSave(broken, 6), defaultSave());
+});
+
+test('mastery seals stay apart from the rank and add up across runs', () => {
+  const level = { par: 40, map: ['#r..r#'] };
+  const run = (o) => ({ spotted: 0, relics: 0, time: 60, ...o });
+  assert.deepEqual(missionSeals(run({}), level), ['unseen']);
+  assert.deepEqual(missionSeals(run({ spotted: 1, relics: 2 }), level), ['relics']);
+  assert.deepEqual(missionSeals(run({ spotted: 2, time: 38 }), level), ['swift']);
+  assert.equal(evaluateGhostRank(run({ relics: 2, time: 30 })), 'GHOST');
+  let s = defaultSave();
+  s = recordMissionResult(s, 0, 'a', { rank: 'GHOST', score: 3000, relics: 0, seals: ['unseen'] }, 6);
+  s = recordMissionResult(s, 0, 'a', { rank: 'SHADOW', score: 2000, relics: 2, seals: ['relics', 'swift'] }, 6);
+  assert.deepEqual(s.best.a.seals, ['unseen', 'relics', 'swift']);
+  assert.deepEqual(validateSave({ unlocked: 1, best: { a: { rank: 'GHOST', score: 1, seals: ['swift', 'bogus'] } } }, 6).best.a.seals, ['swift']);
 });

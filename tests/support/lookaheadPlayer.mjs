@@ -4,7 +4,7 @@
 // retreat to the last safe waypoint) and takes the safest one that still makes progress. It sees
 // the future, which a person cannot, so it proves a mission can be done unseen, not that it is easy.
 // A waypoint may carry an action done on arrival: [x, y, 'E'] works the device there,
-// [x, y, 'Q', tx, ty] weaves toward tile (tx, ty).
+// [x, y, 'Q', tx, ty] weaves toward tile (tx, ty), [x, y, 'T', tx, ty, tool] throws a tool at tile (tx, ty).
 import { createMissionState, stepSimulation } from '../../game/src/core/simulation.js';
 import { findPath } from '../../game/src/navigation/astar.js';
 import { createRng } from '../../game/src/core/rng.js';
@@ -54,13 +54,15 @@ function risk(m, policy) {
 
 function actionInput(a) {
   if (a.kind === 'E') return { interact: true };
+  if (a.kind === 'T') return { selectTool: a.tool, useTool: true, aimX: (a.tx + 0.5) * TILE, aimY: (a.ty + 0.5) * TILE };
   return { weave: true, weaveX: (a.tx + 0.5) * TILE, weaveY: (a.ty + 0.5) * TILE };
 }
 
 /** Play one mission; `waypoints` are tile coordinates to pass through first. */
-export function playMission(level, waypoints = [], maxSeconds = 300) {
+/** `onStep(m)`, if given, sees the real mission after every step (for measuring a run, never steering it). */
+export function playMission(level, waypoints = [], maxSeconds = 300, onStep = null) {
   const m = createMissionState(level, 1);
-  const wps = waypoints.map(([x, y, kind, tx, ty]) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE, action: kind ? { kind, tx, ty } : null }));
+  const wps = waypoints.map(([x, y, kind, tx, ty, tool]) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE, action: kind ? { kind, tx, ty, tool } : null }));
   let wi = 0;
   let safe = { x: m.player.x, y: m.player.y };
   let act = () => HOLD;
@@ -84,6 +86,7 @@ export function playMission(level, waypoints = [], maxSeconds = 300) {
       else act = retreat;
     }
     stepSimulation(m, { ...act(m), ...pending }, DT);
+    onStep?.(m);
     pending = null;
     m.fx.length = 0;
   }

@@ -1,12 +1,14 @@
 // Mission 1 · The Lantern Gate (Gatehouse Ward)
 // Teaches: shade hides you, sneaking is quiet, sun-screens move shadows, the exit opens once the core is taken.
-// Routes: the west rooms (long, quiet), the sun court (short, lit: turn the screen to make a shade lane),
-// or the east colonnade (gravel: loud, watched by Odo).
+// Routes to the vault: the sun court (short, but lit: turn the north screen to throw a shade lane up to
+// the gallery), or the east colonnade (long, gravel underfoot, watched by Odo). The store in the
+// north-west is a dead end now, worth the detour only for its star-relic.
 export default {
   id: 'lantern-gate',
   name: 'The Lantern Gate',
   district: 'Gatehouse Ward',
   objective: 'Lift the light-core from the vault',
+  par: 45, // seconds for the UNDER PAR seal
   teaches: 'turn a sun-screen to cast a lane of shade',
   brief: 'The gatehouse keeps the first stolen light-core in its vault. Its court burns under a sun-lamp; the bronze screen beside it can throw a lane of shade.',
   palette: 'sandstone',
@@ -14,7 +16,7 @@ export default {
     '################################',
     '#......#..B..B....B..B..#,,,,,,#',
     '#..r...#................,,,,K,,#',
-    '#.......................,,,,,,,#',
+    '#......#................,,,,,,,#',
     '#......#..B..B....B..B..#,,,,,,#',
     '###..###########..##..###.##.###',
     '#......#................#::::::#',

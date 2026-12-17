@@ -6,6 +6,7 @@ export default {
   name: 'The Brass Foundry',
   district: 'Smelter Quarter',
   objective: 'Take the light-core from the crucible',
+  par: 40, // seconds for the UNDER PAR seal
   teaches: 'gears drown your steps · shutters cut the light',
   brief: 'The foundry burns a stolen core to cast its gears. The furnace hall is all brass grating, loud underfoot, and its keeper Clank listens for every step. Stay close to the turning machines: their hum swallows your footfalls.',
   palette: 'foundry',

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CAMPAIGN } from '../game/src/missions/campaign.js';
 import { playMission } from './support/lookaheadPlayer.mjs';
+import { relicCount } from '../game/src/missions/scoring.js';
 
 const ROUTES = {
   'heliograph-terrace': [[9, 17], [20, 17], [22, 16], [22, 14], [22, 12, 'E'], [24, 11], [25, 10]],
@@ -21,5 +22,18 @@ for (const level of CAMPAIGN) {
     // Dazzle events repeat on every lap through a beam; the guards blinded are counted once each.
     assert.ok(m.stats.guardsDazzled <= Math.min(m.stats.dazzles, m.guards.length));
     if (level.id === 'heliograph-terrace') assert.ok(m.stats.guardsDazzled >= 1 && m.stats.dazzles > m.stats.guardsDazzled);
+    // The straight route to the core and out never sweeps every relic: those are detours with a price.
+    assert.ok(m.stats.relics < relicCount(level), `${m.stats.relics} relics on the direct route`);
   });
 }
+
+test('relics off the direct route can be fetched unseen: the conservatory island and the archive stacks', () => {
+  const byId = Object.fromEntries(CAMPAIGN.map((l) => [l.id, l]));
+  // The island between the palm-house crates: walk it between beam sweeps, or weave in from the west door.
+  const walk = playMission(byId['glass-conservatory'], [[15, 6]]);
+  const weave = playMission(byId['glass-conservatory'], [[7, 6], [10, 6, 'Q', 14, 6], [15, 6]]);
+  for (const m of [walk, weave]) assert.deepEqual([m.status, m.stats.spotted, m.stats.relics], ['extracted', 0, 1]);
+  assert.equal(weave.stats.weaves, 1);
+  const stacks = playMission(byId['archive-of-suns'], [[8, 1]]);
+  assert.deepEqual([stacks.status, stacks.stats.spotted, stacks.stats.relics], ['extracted', 0, 1]);
+});

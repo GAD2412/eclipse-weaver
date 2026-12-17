@@ -7,6 +7,7 @@ export default {
   name: 'The Heliograph Terrace',
   district: 'Sunwell Terraces',
   objective: 'Take the light-core from the heliograph tower',
+  par: 65, // seconds for the UNDER PAR seal
   teaches: 'mirrors throw sunbeams that dazzle guards',
   brief: "The terraces signal across the city with great bronze mirrors. Gnomon the sentinel watches the lit east end of the long terrace, right below the tower door. Tilt the terrace mirror (E) and its beam lands on his post: he is blind while the glare lasts, then shades his eyes for a few seconds. Cross while he rubs them, and keep out of the beam yourself.",
   palette: 'terrace',

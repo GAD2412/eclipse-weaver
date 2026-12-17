@@ -5,6 +5,8 @@ import { drawBackdrop, centerText, wrapText, makeButton, drawButton, navigateBut
 import { drawLevelThumbnail } from '../../render/levelThumbnail.js';
 import { CAMPAIGN } from '../../missions/campaign.js';
 import { RANK_COLOR } from '../campaignPanel.js';
+import { relicCount, clock } from '../../missions/scoring.js';
+import { drawSeals } from '../seals.js';
 
 export function createMissionSelectScreen(app) {
   const state = { focus: Math.min(app.save.unlocked, CAMPAIGN.length) - 1, time: 0 };
@@ -52,21 +54,19 @@ export function createMissionSelectScreen(app) {
         }
         ctx.fillStyle = COLORS.textDim;
         ctx.fillText(`${l.guards.length} guards`, c.x + 200, c.y + 124);
-        ctx.fillText(`${countRelics(l)} relics`, c.x + 200, c.y + 142);
+        ctx.fillText(`${relicCount(l)} relics`, c.x + 200, c.y + 142);
+        ctx.fillText(`par ${clock(l.par)}`, c.x + 200, c.y + 160);
         if (best) {
           ctx.font = FONT.uiBold;
           ctx.fillStyle = RANK_COLOR[best.rank];
-          ctx.fillText(best.rank, c.x + 200, c.y + 176);
+          ctx.fillText(best.rank, c.x + 200, c.y + 186);
           ctx.font = FONT.uiSmall;
-          ctx.fillText(`${best.score} pts`, c.x + 200, c.y + 194);
+          ctx.fillText(`${best.score} pts`, c.x + 200, c.y + 204);
         }
+        if (!locked) drawSeals(ctx, best?.seals ?? [], c.x + 200, c.y + 226, { size: 7, gap: 6 });
         ctx.restore();
       });
       drawButton(ctx, back, state.focus === cards.length);
     },
   };
-}
-
-function countRelics(level) {
-  return level.map.join('').split('r').length - 1;
 }

@@ -1,6 +1,6 @@
 // Campaign save in localStorage: unlocked missions, best rank per mission, settings.
 // Everything read back is validated, so a corrupted or hand-edited save falls back to defaults.
-import { RANKS, betterRank } from '../missions/scoring.js';
+import { RANKS, SEALS, betterRank } from '../missions/scoring.js';
 
 const KEY = 'eclipse-weaver-save-v1';
 
@@ -15,7 +15,7 @@ export function validateSave(raw, missionCount) {
   const best = {};
   if (raw.best && typeof raw.best === 'object') {
     for (const [id, b] of Object.entries(raw.best)) {
-      if (b && RANKS.includes(b.rank) && Number.isFinite(b.score)) best[id] = { rank: b.rank, score: Math.max(0, Math.floor(b.score)), relics: Math.max(0, Math.floor(b.relics ?? 0)) };
+      if (b && RANKS.includes(b.rank) && Number.isFinite(b.score)) best[id] = { rank: b.rank, score: Math.max(0, Math.floor(b.score)), relics: Math.max(0, Math.floor(b.relics ?? 0)), seals: SEALS.filter((k) => Array.isArray(b.seals) && b.seals.includes(k)) };
     }
   }
   const s = raw.settings ?? {};
@@ -47,6 +47,8 @@ export function writeSave(storage, save) {
 export function recordMissionResult(save, index, id, result, missionCount) {
   const prev = save.best[id];
   const rank = betterRank(prev?.rank, result.rank);
-  const best = { rank, score: Math.max(prev?.score ?? 0, result.score), relics: Math.max(prev?.relics ?? 0, result.relics) };
+  const had = prev?.seals ?? [];
+  const seals = SEALS.filter((k) => had.includes(k) || (result.seals ?? []).includes(k));
+  const best = { rank, score: Math.max(prev?.score ?? 0, result.score), relics: Math.max(prev?.relics ?? 0, result.relics), seals };
   return { ...save, unlocked: Math.min(missionCount, Math.max(save.unlocked, index + 2)), best: { ...save.best, [id]: best } };
 }

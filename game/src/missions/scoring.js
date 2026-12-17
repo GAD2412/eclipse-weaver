@@ -27,6 +27,32 @@ export function missionScore(stats) {
   return rankBonus + stats.relics * 500 + stats.nearMisses * 50 + time - stats.toolsUsed * 25;
 }
 
+/** Star-relics hidden in a level's map. */
+export function relicCount(level) {
+  return level.map.join('').split('r').length - 1;
+}
+
+// Mastery seals sit beside the rank, never inside it: GHOST still means only "never spotted".
+// Each seal asks for something the others make harder (relics cost time, speed costs care), so
+// earning all three usually takes more than one run. Seals are kept across runs.
+export const SEALS = ['unseen', 'relics', 'swift'];
+export const SEAL_LABEL = { unseen: 'UNSEEN', relics: 'ALL RELICS', swift: 'UNDER PAR' };
+
+/** Seals a finished, extracted run earns; `level.par` is the swift time in seconds. */
+export function missionSeals(stats, level) {
+  const earned = [];
+  if (stats.spotted === 0) earned.push('unseen');
+  if (stats.relics >= relicCount(level)) earned.push('relics');
+  if (stats.time <= level.par) earned.push('swift');
+  return earned;
+}
+
+/** "0:45" */
+export function clock(seconds) {
+  const t = Math.floor(seconds);
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+}
+
 /** Better of two ranks (for the saved best). */
 export function betterRank(a, b) {
   if (!a) return b;

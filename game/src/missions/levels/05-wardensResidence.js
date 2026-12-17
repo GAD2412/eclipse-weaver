@@ -6,6 +6,7 @@ export default {
   name: "The Warden's Residence",
   district: 'High Orbit',
   objective: "Take the light-core from the warden's study",
+  par: 45, // seconds for the UNDER PAR seal
   teaches: 'guards call each other · a chime pulls a patrol away',
   brief: "The High Warden sleeps beside a stolen core. Six of the household guard walk the house, and any of them who sees you will shout for the rest. The carpets hush your steps; a chime decoy, thrown well away from your path, will draw them off for a while.",
   palette: 'residence',

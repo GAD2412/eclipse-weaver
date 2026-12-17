@@ -13,7 +13,7 @@ import { drawLegend } from '../legend.js';
 import { drawCampaignPanel } from '../campaignPanel.js';
 import { createPauseMenu, updatePauseMenu, drawPauseMenu } from './pauseMenu.js';
 import { CAMPAIGN } from '../../missions/campaign.js';
-import { missionScore } from '../../missions/scoring.js';
+import { missionScore, missionSeals } from '../../missions/scoring.js';
 import { recordMissionResult, writeSave } from '../../progression/saveStore.js';
 import { playFx, playGuardStep } from '../../audio/sfx.js';
 import { setVolume } from '../../audio/synth.js';
@@ -55,13 +55,14 @@ export function createPlayScreen(app, { index }) {
     const won = m.status === 'extracted';
     const score = won ? missionScore(stats) : 0;
     let newBest = false;
+    const seals = won ? missionSeals(stats, level) : [];
     if (won) {
       const prev = app.save.best[level.id];
       newBest = !prev || score > prev.score;
-      app.save = recordMissionResult(app.save, index, level.id, { rank: m.rank, score, relics: stats.relics }, CAMPAIGN.length);
+      app.save = recordMissionResult(app.save, index, level.id, { rank: m.rank, score, relics: stats.relics, seals }, CAMPAIGN.length);
       writeSave(app.storage, app.save);
     }
-    app.go('results', { index, outcome: m.status, stats, rank: m.rank, score, caughtBy: m.caughtBy, newBest, runLog });
+    app.go('results', { index, outcome: m.status, stats, rank: m.rank, score, caughtBy: m.caughtBy, newBest, runLog, seals });
   }
 
   return {

@@ -26,7 +26,7 @@ for (const level of CAMPAIGN) {
     assert.equal(all.split('P').length - 1, 1, 'exactly one start');
     assert.ok(all.includes('K'), 'has a light-core');
     assert.ok(all.includes('X'), 'has an exit');
-    for (const k of ['name', 'district', 'objective', 'teaches', 'brief', 'palette']) assert.ok(level[k], `has ${k}`);
+    for (const k of ['name', 'district', 'objective', 'teaches', 'brief', 'palette', 'par']) assert.ok(level[k], `has ${k}`);
   });
 
   test(`${level.id}: everything reachable from the start`, () => {

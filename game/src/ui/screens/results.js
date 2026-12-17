@@ -3,11 +3,12 @@
 import { COLORS, FONT, drawPanel } from '../theme.js';
 import { drawBackdrop, centerText, makeButton, drawButton, navigateButtons } from './menuKit.js';
 import { CAMPAIGN } from '../../missions/campaign.js';
-import { RANK_RULES } from '../../missions/scoring.js';
+import { RANK_RULES, relicCount, clock } from '../../missions/scoring.js';
+import { drawSeals } from '../seals.js';
 import { RANK_COLOR } from '../campaignPanel.js';
 import { drawRunMap } from '../../render/runMap.js';
 
-export function createResultsScreen(app, { index, outcome, stats, rank, score, caughtBy, newBest, runLog }) {
+export function createResultsScreen(app, { index, outcome, stats, rank, score, caughtBy, newBest, runLog, seals = [] }) {
   const state = { focus: 0, time: 0 };
   const won = outcome === 'extracted';
   const last = index === CAMPAIGN.length - 1;
@@ -48,22 +49,21 @@ export function createResultsScreen(app, { index, outcome, stats, rank, score, c
       };
       ctx.save();
       if (won) {
-        say('EXTRACTED UNSEEN', 120, FONT.title, COLORS.weave);
-        say(rank, 180, FONT.huge, RANK_COLOR[rank]);
-        say(RANK_RULES[rank], 228, FONT.ui, COLORS.text);
-        if (newBest) say('NEW BEST', 252, FONT.label, COLORS.sun);
+        say(newBest ? 'EXTRACTED · NEW BEST' : 'EXTRACTED', 120, FONT.title, COLORS.weave);
+        say(rank, 176, FONT.huge, RANK_COLOR[rank]);
+        say(RANK_RULES[rank], 220, FONT.ui, COLORS.text);
+        drawSeals(ctx, seals, cx, 250, { labels: true, center: true });
       } else {
         say('CAUGHT', 180, FONT.huge, COLORS.alarm);
         say(`${caughtBy ?? 'A guard'} laid a hand on your cloak.`, 232, FONT.ui, COLORS.text);
         say('Run for shade, break their sight, then hide.', 254, FONT.ui, COLORS.textDim);
       }
       ctx.restore();
-      const t = Math.floor(stats.time);
       const rows = [
-        ['Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`],
+        ['Time (par)', `${clock(stats.time)} (${clock(level.par)})`],
         ['Times spotted', String(stats.spotted)],
         ['Near misses', String(stats.nearMisses)],
-        ['Star relics', `${stats.relics} / ${level.map.join('').split('r').length - 1}`],
+        ['Star relics', `${stats.relics} / ${relicCount(level)}`],
         ['Screens · mirrors turned', `${stats.screensTurned} · ${stats.mirrorsTurned ?? 0}`],
         ['Weaves', String(stats.weaves ?? 0)],
         ['Dazzles (guards blinded)', `${stats.dazzles ?? 0} (${stats.guardsDazzled ?? 0})`],
