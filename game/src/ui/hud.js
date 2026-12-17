@@ -4,6 +4,7 @@ import { VIEW_W, FIELD_X, FIELD_W, BOTTOM_Y } from '../render/layout.js';
 import { COLORS, FONT, drawPanel, drawMeter } from './theme.js';
 import { objectiveText, relicsTaken } from '../missions/objectives.js';
 import { TOOLS } from '../tools/toolbelt.js';
+import { clock } from '../missions/scoring.js';
 
 export function alarmSummary(m) {
   let max = 0;
@@ -72,8 +73,11 @@ export function drawTopBar(ctx, m, missionNo, missionCount) {
   const rx = 840;
   ctx.font = FONT.uiBold;
   ctx.fillStyle = COLORS.text;
-  const t = Math.floor(m.time);
-  ctx.fillText(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, rx, 25);
+  ctx.fillText(clock(m.time), rx, 25);
+  ctx.font = FONT.uiSmall;
+  ctx.fillStyle = m.time > m.level.par ? COLORS.textDim : COLORS.sun;
+  ctx.fillText(m.time > m.level.par ? 'past par' : `par ${clock(m.level.par)}`, rx, 39);
+  ctx.font = FONT.uiBold;
   ctx.fillStyle = COLORS.sun;
   ctx.fillText(`★ ${relicsTaken(m.objectives)}/${m.objectives.relics.length}`, rx + 62, 25);
   ctx.fillStyle = m.stats.spotted ? COLORS.alarm : COLORS.calm;
