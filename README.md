@@ -42,6 +42,9 @@ weave hide you, but the gears grind loud enough to be heard and a beam lights yo
   spear and plume, the listener's brass ear-horns. A dazzled guard throws an arm across his eyes.
 - **Ranks:** GHOST (never spotted), SHADOW (spotted once at most), INFILTRATOR and SURVIVOR. The results card
   maps the route you took and marks where you wove, worked a device, threw a tool, dazzled a guard or were seen.
+- **Mastery seals:** beside the rank, each mission keeps three seals across runs: UNSEEN, ALL RELICS and
+  UNDER PAR (its par time shows under the clock). Relics sit off the direct route (the conservatory's is on a
+  shaded island between sweeping beams: time the sweep or weave in), so speed and a full sweep pull apart.
 
 ## Controls
 
