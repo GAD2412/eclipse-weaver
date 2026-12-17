@@ -60,7 +60,11 @@ export function updateGuardBrain(guard, ctx, dt) {
 
   const seen = evaluateGuardVision(guard, ctx.player, ctx.segments, ctx.exposure);
   guard.seesPlayer = seen.visible;
-  if (seen.visible) guard.lastSeen = { x: ctx.player.x, y: ctx.player.y };
+  // Any sighting is a clue for a guard still on his round, but once he is investigating, searching
+  // or chasing, only a clear sighting gives him a fix: a glimpse in shade raises suspicion and
+  // nothing more, so slipping into deep shade throws off the chase.
+  const committed = guard.state === 'investigate' || guard.state === 'search' || guard.state === 'alert';
+  if (seen.clear || (seen.visible && !committed)) guard.lastSeen = { x: ctx.player.x, y: ctx.player.y };
   const ev = updateSuspicion(guard, seen, dt);
 
   if (ev === 'spotted' && guard.state !== 'alert') {
@@ -103,7 +107,7 @@ function decide(guard, ctx, seen) {
       break;
     case 'investigate':
     case 'search':
-      if (seen.visible && s >= SUSPICION.investigateAt && guard.lastSeen) guard.target = { ...guard.lastSeen };
+      if (seen.clear && s >= SUSPICION.investigateAt && guard.lastSeen) guard.target = { ...guard.lastSeen };
       break;
     default:
       break;
@@ -129,7 +133,7 @@ function act(guard, ctx, dt, seen) {
       }
       break;
     case 'alert':
-      if (updatePursue(guard, ctx, dt, seen.visible) === 'lost') {
+      if (updatePursue(guard, ctx, dt, seen.clear) === 'lost') {
         guard.suspicion = 0.75;
         guard.target = guard.lastSeen;
         setState(guard, 'search', ctx, { duration: 12 });

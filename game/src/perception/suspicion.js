@@ -11,7 +11,9 @@ export const SUSPICION = {
 
 /**
  * Applies one step of vision to the meter. Returns 'spotted' when it crosses 1 this step,
- * 'nearMiss' when a high meter (>= 0.55) drains back below 0.15, else null.
+ * 'nearMiss' when a high meter (>= 0.55) drains back below 0.15 without the guard having spotted
+ * you in between (shaking off a guard who already raised the alarm is an escape, not a near miss),
+ * else null.
  */
 export function updateSuspicion(guard, seen, dt) {
   const before = guard.suspicion;
@@ -24,11 +26,14 @@ export function updateSuspicion(guard, seen, dt) {
   }
   if (before < SUSPICION.spottedAt && guard.suspicion >= SUSPICION.spottedAt) {
     guard.peak = 0;
+    guard.spottedEpisode = true;
     return 'spotted';
   }
-  if ((guard.peak ?? 0) >= 0.55 && guard.suspicion < 0.15 && guard.state !== 'alert') {
+  if (guard.suspicion < 0.15 && guard.state !== 'alert') {
+    const near = (guard.peak ?? 0) >= 0.55 && !guard.spottedEpisode;
     guard.peak = 0;
-    return 'nearMiss';
+    guard.spottedEpisode = false;
+    if (near) return 'nearMiss';
   }
   return null;
 }

@@ -43,6 +43,7 @@ export function createGuard(def, index) {
     moving: false,
     repathTimer: 0,
     dazzle: 0, // seconds left blinded by a mirror beam
+    everDazzled: false,
     shading: 0, // seconds left shading his eyes after a dazzle
   };
 }

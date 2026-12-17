@@ -7,6 +7,7 @@ export const VISION = {
   baseRate: 1.35, // suspicion per second at point-blank in full light, walking
   closeRange: 50, // inside this, light no longer matters
   peripheral: 30, // inside this, any facing sees you
+  clearLight: 0.4, // below this a distant figure is only a glimpse: it raises suspicion but gives no fix on you
 };
 
 const MOVEMENT = { still: 0.5, sneak: 0.68, walk: 1.0, sprint: 1.5 };
@@ -18,11 +19,12 @@ export function viewCone(guard) {
 }
 
 /**
- * Returns { visible, rate, close, dist } for the player as seen by `guard`.
+ * Returns { visible, clear, rate, close, dist } for the player as seen by `guard`. `clear` means the
+ * guard can tell where you are (close, or you stand in enough light); a glimpse in shade is not clear.
  * `exposure` is the player's light exposure (0..1) from computeLightExposure.
  */
 export function evaluateGuardVision(guard, player, segments, exposure) {
-  const none = { visible: false, rate: 0, close: false, dist: Infinity };
+  const none = { visible: false, clear: false, rate: 0, close: false, dist: Infinity };
   if (guard.dazzle > 0) return none;
   const cone = viewCone(guard);
   const dx = player.x - cone.x;
@@ -40,11 +42,11 @@ export function evaluateGuardVision(guard, player, segments, exposure) {
   if (close) light = 1;
   else if (guard.def.needsLight) light = exposure < 0.3 ? 0 : exposure;
   else light = 0.1 + 0.9 * exposure;
-  if (light <= 0) return { visible: false, rate: 0, close, dist };
+  if (light <= 0) return { visible: false, clear: false, rate: 0, close, dist };
 
   const distance = 1 - 0.6 * (dist / cone.range);
   const movement = MOVEMENT[player.pace] ?? 1;
   const alert = ALERTNESS[guard.state] ?? 1;
   const rate = VISION.baseRate * guard.def.sightGain * distance * light * movement * alert;
-  return { visible: true, rate, close, dist };
+  return { visible: true, clear: close || light >= VISION.clearLight, rate, close, dist };
 }

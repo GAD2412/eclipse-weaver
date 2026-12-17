@@ -18,5 +18,8 @@ for (const level of CAMPAIGN) {
     assert.equal(m.status, 'extracted', `ended ${m.status} at (${(m.player.x / 32).toFixed(1)}, ${(m.player.y / 32).toFixed(1)})${m.caughtBy ? ` caught by ${m.caughtBy}` : ''}`);
     assert.equal(m.rank, 'GHOST');
     assert.equal(m.stats.cores, m.objectives.cores.length);
+    // Dazzle events repeat on every lap through a beam; the guards blinded are counted once each.
+    assert.ok(m.stats.guardsDazzled <= Math.min(m.stats.dazzles, m.guards.length));
+    if (level.id === 'heliograph-terrace') assert.ok(m.stats.guardsDazzled >= 1 && m.stats.dazzles > m.stats.guardsDazzled);
   });
 }

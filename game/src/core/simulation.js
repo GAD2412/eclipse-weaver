@@ -50,7 +50,7 @@ export function createMissionState(level, seed = 1) {
     fx: [],
     prompt: null,
     caughtBy: null,
-    stats: { spotted: 0, alarms: 0, nearMisses: 0, time: 0, relics: 0, toolsUsed: 0, screensTurned: 0, mirrorsTurned: 0, weaves: 0, dazzles: 0, cores: 0 },
+    stats: { spotted: 0, alarms: 0, nearMisses: 0, time: 0, relics: 0, toolsUsed: 0, screensTurned: 0, mirrorsTurned: 0, weaves: 0, dazzles: 0, guardsDazzled: 0, cores: 0 },
   };
 }
 
@@ -129,6 +129,10 @@ export function stepSimulation(m, input, dt) {
   applyGlare(m.guards, m.beams, dt, (g) => {
     say(g, 'Agh! The glare!');
     m.stats.dazzles++;
+    if (!g.everDazzled) {
+      g.everDazzled = true;
+      m.stats.guardsDazzled++;
+    }
     m.fx.push({ type: 'dazzle', x: g.x, y: g.y, name: g.name });
   });
 
