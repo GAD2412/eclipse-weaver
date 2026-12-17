@@ -29,7 +29,7 @@ export function createResultsScreen(app, { index, outcome, stats, rank, score, c
       if (choice === 'MISSION SELECT') app.go('missionSelect');
     },
     draw(ctx) {
-      drawBackdrop(ctx, state.time);
+      drawBackdrop(ctx, state.time, false);
       const level = CAMPAIGN[index];
       centerText(ctx, `MISSION ${index + 1} · ${level.name.toUpperCase()}`, 70, FONT.uiBold, COLORS.amber);
       if (won) {

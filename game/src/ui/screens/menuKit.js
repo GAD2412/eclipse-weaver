@@ -3,12 +3,14 @@
 import { VIEW_W, VIEW_H } from '../../render/layout.js';
 import { COLORS, FONT, roundRect } from '../theme.js';
 
-export function drawBackdrop(ctx, time) {
+/** Night sky with the orrery; `withOrrery` false leaves only the sky behind busy screens. */
+export function drawBackdrop(ctx, time, withOrrery = true) {
   const g = ctx.createRadialGradient(VIEW_W / 2, VIEW_H * 0.42, 40, VIEW_W / 2, VIEW_H * 0.42, VIEW_W * 0.7);
   g.addColorStop(0, '#3a2f6b');
   g.addColorStop(1, '#120f26');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  if (!withOrrery) return;
   // Orrery rings with brass planets, each on its own slow orbit.
   ctx.save();
   ctx.translate(VIEW_W / 2, VIEW_H * 0.42);
