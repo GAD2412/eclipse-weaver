@@ -1,0 +1,118 @@
+// Draws one frame of the level in a fixed order so the important things are always on top:
+// floor and walls, light and shade, devices, cones, sounds, actors, then words.
+import { FIELD_X, FIELD_Y, FIELD_W, FIELD_H } from './layout.js';
+import { drawFloor } from './floor.js';
+import { drawWallsAndProps } from './walls.js';
+import { createLightLayer, drawLighting } from './lightLayer.js';
+import { drawVisionCones } from './visionCones.js';
+import { drawPlayer, drawGuard } from './actors.js';
+import { drawScreens, drawShutters, drawLampFixtures, drawMachines } from './devices.js';
+import { drawObjectives } from './objectiveArt.js';
+import { drawRoomLabels, drawHints, drawSpeechBubbles, drawLastSeenMarkers } from './labels.js';
+import { drawPatrolRoutes } from './patrolRoutes.js';
+import { drawNoiseRings, createFootprints, updateFootprints, drawFootprints } from './noiseRings.js';
+import { createParticles, particlesFromFx, updateParticles, drawParticles, drawDustInLight } from './fx/particles.js';
+import { createCallouts, calloutFromFx, updateCallouts, drawCallouts } from '../ui/callouts.js';
+import { allLights } from '../core/simulation.js';
+import { THROW_RANGE } from '../tools/thrownObject.js';
+import { flightPosition } from '../tools/thrownObject.js';
+
+export function createSceneRenderer(m) {
+  const base = document.createElement('canvas');
+  base.width = FIELD_W;
+  base.height = FIELD_H;
+  const b = base.getContext('2d');
+  drawFloor(b, m.map);
+  drawWallsAndProps(b, m.map);
+  return { base, light: createLightLayer(FIELD_W, FIELD_H), footprints: createFootprints(), particles: createParticles(), callouts: createCallouts() };
+}
+
+/** Feed this frame's simulation events to the visual effects. */
+export function consumeFx(sr, fxList, time) {
+  for (const fx of fxList) {
+    particlesFromFx(sr.particles, fx);
+    calloutFromFx(sr.callouts, fx, time);
+  }
+}
+
+export function renderScene(ctx, sr, m, opts) {
+  const dt = opts.dt;
+  updateFootprints(sr.footprints, m.guards, dt);
+  updateParticles(sr.particles, dt);
+  updateCallouts(sr.callouts, dt);
+
+  ctx.save();
+  ctx.translate(FIELD_X + (opts.shake ?? 0) * (Math.random() - 0.5), FIELD_Y + (opts.shake ?? 0) * (Math.random() - 0.5));
+  ctx.beginPath();
+  ctx.rect(0, 0, FIELD_W, FIELD_H);
+  ctx.clip();
+  ctx.drawImage(sr.base, 0, 0);
+  drawFootprints(ctx, sr.footprints);
+  const polys = drawLighting(ctx, sr.light, m, allLights(m), m.tools.veils);
+  drawDustInLight(ctx, polys, m.time, opts.reducedFx);
+  drawMachines(ctx, m.machines, m.time);
+  drawPatrolRoutes(ctx, m.guards, opts.showRoutes);
+  drawObjectives(ctx, m.objectives, m.time);
+  drawShutters(ctx, m.shutters);
+  drawScreens(ctx, m.screens, m.player);
+  drawLampFixtures(ctx, m.lamps, m.time);
+  drawVisionCones(ctx, m);
+  drawNoiseRings(ctx, m.sounds);
+  drawThrownTools(ctx, m.tools);
+  for (const g of m.guards) drawGuard(ctx, g, m.time);
+  drawPlayer(ctx, m.player, m.exposure, m.time);
+  drawLastSeenMarkers(ctx, m.guards, m.time);
+  drawRoomLabels(ctx, m.level);
+  drawHints(ctx, m.level);
+  drawSpeechBubbles(ctx, m.guards);
+  drawParticles(ctx, sr.particles);
+  drawCallouts(ctx, sr.callouts);
+  if (opts.aim) drawAim(ctx, m, opts.aim);
+  ctx.restore();
+}
+
+function drawThrownTools(ctx, belt) {
+  ctx.save();
+  for (const item of belt.inFlight) {
+    const p = flightPosition(item.flight);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = item.kind === 'veil' ? '#6d3f99' : item.kind === 'chime' ? '#ffd77a' : '#e8e0d0';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y - p.lift, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (const c of belt.chimes) {
+    ctx.fillStyle = '#ffd77a';
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawAim(ctx, m, aim) {
+  const p = m.player;
+  if ((m.tools.counts[m.tools.selected] ?? 0) <= 0) return;
+  const dx = aim.x - p.x;
+  const dy = aim.y - p.y;
+  const d = Math.hypot(dx, dy);
+  if (d < 1) return;
+  const r = Math.min(d, THROW_RANGE);
+  const x = p.x + (dx / d) * r;
+  const y = p.y + (dy / d) * r;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(62, 224, 208, 0.7)';
+  ctx.setLineDash([4, 5]);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(x, y, 7, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}

@@ -1,0 +1,22 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0d0b1d;
+  overflow: hidden;
+}
+
+main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+/* The canvas keeps its 16:10 shape and scales to the window. */
+#game {
+  width: min(100vw, 160vh);
+  height: min(62.5vw, 100vh);
+  outline: none;
+  cursor: crosshair;
+  image-rendering: auto;
+}

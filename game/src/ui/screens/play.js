@@ -1,0 +1,141 @@
+// The mission screen: reads input, steps the simulation at a fixed rate, plays sounds for what
+// happened, draws the level with the HUD around it, and hands off to the results card.
+import { createMissionState, stepSimulation } from '../../core/simulation.js';
+import { readMovement, isHeld } from '../../core/input.js';
+import { FIELD_X, FIELD_Y, FIELD_H, VIEW_W, VIEW_H, PANEL_X } from '../../render/layout.js';
+import { createSceneRenderer, consumeFx, renderScene } from '../../render/sceneRenderer.js';
+import { drawTopBar, drawToolbelt } from '../hud.js';
+import { drawWardenRoster } from '../wardenRoster.js';
+import { drawWeaverStatus } from '../exposureMeter.js';
+import { drawLegend } from '../legend.js';
+import { drawCampaignPanel } from '../campaignPanel.js';
+import { createPauseMenu, updatePauseMenu, drawPauseMenu } from './pauseMenu.js';
+import { CAMPAIGN } from '../../missions/campaign.js';
+import { missionScore } from '../../missions/scoring.js';
+import { recordMissionResult, writeSave } from '../../progression/saveStore.js';
+import { playFx, playGuardStep } from '../../audio/sfx.js';
+import { setVolume } from '../../audio/synth.js';
+
+const TOOL_KEYS = { Digit1: 'pebble', Digit2: 'chime', Digit3: 'veil' };
+const END_DELAY = { caught: 1.4, extracted: 0.9 };
+
+export function createPlayScreen(app, { index }) {
+  const level = CAMPAIGN[index];
+  let m = createMissionState(level, 1000 + index);
+  let sr = createSceneRenderer(m);
+  const pause = createPauseMenu();
+  const guardStride = new Map();
+  let endTimer = 0;
+  let shake = 0;
+  let pending = { interact: false, selectTool: null, useTool: false, aimX: 0, aimY: 0 };
+  let routesHeld = false;
+
+  function restart() {
+    m = createMissionState(level, 1000 + index);
+    sr = createSceneRenderer(m);
+    endTimer = 0;
+    guardStride.clear();
+  }
+
+  function finish() {
+    const stats = { ...m.stats };
+    const won = m.status === 'extracted';
+    const score = won ? missionScore(stats) : 0;
+    let newBest = false;
+    if (won) {
+      const prev = app.save.best[level.id];
+      newBest = !prev || score > prev.score;
+      app.save = recordMissionResult(app.save, index, level.id, { rank: m.rank, score, relics: stats.relics }, CAMPAIGN.length);
+      writeSave(app.storage, app.save);
+    }
+    app.go('results', { index, outcome: m.status, stats, rank: m.rank, score, caughtBy: m.caughtBy, newBest });
+  }
+
+  return {
+    update(dt, events) {
+      const settings = app.save.settings;
+      if (pause.open) {
+        const r = updatePauseMenu(pause, events, app.input.mouse, settings);
+        if (r === 'resume') pause.open = false;
+        if (r === 'retry') {
+          pause.open = false;
+          restart();
+        }
+        if (r === 'quit') app.go('missionSelect');
+        if (r === 'changed') {
+          setVolume(settings.volume);
+          writeSave(app.storage, app.save);
+        }
+        return;
+      }
+      for (const code of events.pressed) {
+        if (code === 'Escape') pause.open = true;
+        if (code === 'KeyR') restart();
+        if (code === 'KeyE') pending.interact = true;
+        if (TOOL_KEYS[code]) pending.selectTool = TOOL_KEYS[code];
+      }
+      for (const c of events.clicks) {
+        if (c.x >= FIELD_X && c.x < PANEL_X && c.y >= FIELD_Y && c.y < FIELD_Y + FIELD_H) {
+          pending.useTool = true;
+          pending.aimX = c.x - FIELD_X;
+          pending.aimY = c.y - FIELD_Y;
+        }
+      }
+      routesHeld = isHeld(app.input, 'Tab');
+
+      if (m.status !== 'playing') {
+        endTimer += dt;
+        if (endTimer >= END_DELAY[m.status]) finish();
+        return;
+      }
+      stepSimulation(m, { ...readMovement(app.input), ...pending }, dt);
+      pending = { interact: false, selectTool: null, useTool: false, aimX: 0, aimY: 0 };
+      for (const fx of m.fx) {
+        playFx(fx);
+        if ((fx.type === 'spotted' || fx.type === 'caught') && !settings.reducedFx) shake = 8;
+      }
+      consumeFx(sr, m.fx, m.time);
+      m.fx = [];
+      for (const g of m.guards) {
+        const prev = guardStride.get(g.id) ?? { x: g.x, y: g.y, acc: 0 };
+        prev.acc += Math.hypot(g.x - prev.x, g.y - prev.y);
+        prev.x = g.x;
+        prev.y = g.y;
+        if (prev.acc > 34) {
+          prev.acc = 0;
+          playGuardStep(Math.hypot(g.x - m.player.x, g.y - m.player.y));
+        }
+        guardStride.set(g.id, prev);
+      }
+    },
+    draw(ctx, dt) {
+      const settings = app.save.settings;
+      shake = Math.max(0, shake - dt * 30);
+      ctx.fillStyle = '#120f26';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      const mouse = app.input.mouse;
+      const inField = mouse.x >= FIELD_X && mouse.x < PANEL_X && mouse.y >= FIELD_Y && mouse.y < FIELD_Y + FIELD_H;
+      const aim = inField ? { x: mouse.x - FIELD_X, y: mouse.y - FIELD_Y } : null;
+      renderScene(ctx, sr, m, { dt: pause.open ? 0 : dt, shake, showRoutes: routesHeld || settings.showRoutes, reducedFx: settings.reducedFx, aim });
+      drawTopBar(ctx, m, index + 1, CAMPAIGN.length);
+      drawToolbelt(ctx, m);
+      let y = FIELD_Y;
+      y = drawWardenRoster(ctx, m, y) + 8;
+      y = drawWeaverStatus(ctx, m, y) + 8;
+      y = drawLegend(ctx, y) + 8;
+      drawCampaignPanel(ctx, y, index, app.save, VIEW_H - 8);
+      if (m.status === 'caught') drawOutcomeFlash(ctx, 'rgba(255, 40, 40, 0.18)');
+      if (m.status === 'extracted') drawOutcomeFlash(ctx, 'rgba(62, 224, 208, 0.16)');
+      if (pause.open) drawPauseMenu(ctx, pause, settings);
+    },
+    /** For automated tests and screenshots: the live mission. */
+    get mission() {
+      return m;
+    },
+  };
+}
+
+function drawOutcomeFlash(ctx, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+}

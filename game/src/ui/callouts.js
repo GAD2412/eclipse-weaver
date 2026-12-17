@@ -1,0 +1,53 @@
+// Floating callouts for the moments that matter: NEAR MISS, SPOTTED, LOST THEM, core and relic
+// pickups, a locked exit. Each rises and fades where it happened.
+const STYLE = {
+  nearMiss: { text: 'NEAR MISS', color: '#ffd04a', size: 20 },
+  lostSight: { text: 'LOST YOU · STAY IN SHADE', color: '#ff9b3d', size: 14 },
+  core: { text: 'LIGHT-CORE TAKEN · EXIT OPEN', color: '#bffcf6', size: 16 },
+  relic: { text: '+ STAR RELIC', color: '#ffd77a', size: 15 },
+  exitLocked: { text: 'EXIT LOCKED · TAKE THE CORE', color: '#ff8080', size: 14 },
+  hid: { text: 'HIDDEN', color: '#3ee0d0', size: 14 },
+};
+
+export function createCallouts() {
+  return { list: [], lastExitLocked: -10 };
+}
+
+export function calloutFromFx(cs, fx, time) {
+  if (fx.type === 'spotted') {
+    cs.list.push({ x: fx.x, y: fx.y - 44, text: `SPOTTED BY ${fx.name.toUpperCase()}!`, color: '#ff4a4a', size: 17, life: 1.8, max: 1.8 });
+    return;
+  }
+  if (fx.type === 'exitLocked') {
+    if (time - cs.lastExitLocked < 2) return;
+    cs.lastExitLocked = time;
+  }
+  const s = STYLE[fx.type];
+  if (!s) return;
+  cs.list.push({ x: fx.x, y: fx.y - 26, text: s.text, color: s.color, size: s.size, life: 1.6, max: 1.6 });
+}
+
+export function updateCallouts(cs, dt) {
+  for (const c of cs.list) {
+    c.life -= dt;
+    c.y -= 16 * dt;
+  }
+  cs.list = cs.list.filter((c) => c.life > 0);
+}
+
+export function drawCallouts(ctx, cs) {
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const c of cs.list) {
+    ctx.globalAlpha = Math.min(1, c.life / 0.4);
+    ctx.font = `800 ${c.size}px "Avenir Next", Arial, sans-serif`;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#1a1026';
+    const x = Math.max(120, Math.min(904, c.x));
+    ctx.strokeText(c.text, x, c.y);
+    ctx.fillStyle = c.color;
+    ctx.fillText(c.text, x, c.y);
+  }
+  ctx.restore();
+}

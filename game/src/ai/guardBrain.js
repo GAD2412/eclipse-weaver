@@ -1,0 +1,150 @@
+// The guard state machine. Perception (vision, hearing, suspicion) feeds transitions; each state
+// file moves the body. PATROL -> SUSPICIOUS -> INVESTIGATE -> SEARCH -> RETURN, and ALERT when spotted.
+import { evaluateGuardVision } from '../perception/vision.js';
+import { updateSuspicion, addHeardSuspicion, SUSPICION } from '../perception/suspicion.js';
+import { say, turnToward } from '../entities/guard.js';
+import { enterPatrol, updatePatrol } from './states/patrol.js';
+import { enterInvestigate, updateInvestigate } from './states/investigate.js';
+import { enterSearch, updateSearch } from './states/search.js';
+import { enterPursue, updatePursue } from './states/pursue.js';
+import { enterReturn, updateReturn } from './states/returnToPost.js';
+import { raiseLocalAlarm } from './alertNetwork.js';
+
+export const STATE_LABELS = {
+  patrol: 'ON ROUNDS',
+  suspicious: 'SUSPICIOUS',
+  investigate: 'INVESTIGATING',
+  search: 'SEARCHING',
+  alert: 'ALARM · HUNTING',
+  return: 'RETURNING',
+};
+
+const HEARD_LINES = {
+  footstep: 'Footsteps? Who walks there?',
+  grind: "Who's turning the screens?",
+  rattle: 'That shutter just moved...',
+  pebble: 'What was that clatter?',
+  chime: 'A chime? Over there...',
+};
+
+export function setState(guard, state, ctx, data) {
+  guard.state = state;
+  guard.stateTime = 0;
+  if (state === 'patrol') enterPatrol(guard);
+  else if (state === 'investigate') enterInvestigate(guard, data.x, data.y);
+  else if (state === 'search') enterSearch(guard, ctx, data?.duration ?? 9);
+  else if (state === 'alert') enterPursue(guard);
+  else if (state === 'return') enterReturn(guard);
+}
+
+/**
+ * One simulation step for one guard. ctx: { nav, rng, time, player, exposure, segments, guards, emit }.
+ * emit(type, payload) reports 'spotted', 'nearMiss', 'caught', 'alarm' to the mission.
+ */
+export function updateGuardBrain(guard, ctx, dt) {
+  guard.stateTime += dt;
+  if (guard.bubble && (guard.bubble.time -= dt) <= 0) guard.bubble = null;
+
+  const seen = evaluateGuardVision(guard, ctx.player, ctx.segments, ctx.exposure);
+  guard.seesPlayer = seen.visible;
+  if (seen.visible) guard.lastSeen = { x: ctx.player.x, y: ctx.player.y };
+  const ev = updateSuspicion(guard, seen, dt);
+
+  if (ev === 'spotted' && guard.state !== 'alert') {
+    setState(guard, 'alert', ctx);
+    say(guard, 'There! An intruder in the light!');
+    ctx.emit('spotted', guard);
+    const answered = raiseLocalAlarm(guard, ctx.guards, (g, at) => {
+      g.suspicion = Math.max(g.suspicion, 0.7);
+      setState(g, 'investigate', ctx, at);
+    });
+    ctx.emit('alarm', { guard, answered });
+  } else if (ev === 'nearMiss') {
+    ctx.emit('nearMiss', guard);
+  }
+
+  decide(guard, ctx, seen);
+  act(guard, ctx, dt, seen);
+
+  if (guard.state === 'alert' && seen.visible && seen.dist < 24) ctx.emit('caught', guard);
+}
+
+function decide(guard, ctx, seen) {
+  const s = guard.suspicion;
+  switch (guard.state) {
+    case 'patrol':
+    case 'return':
+      if (seen.visible && s >= SUSPICION.suspiciousAt) {
+        setState(guard, 'suspicious', ctx);
+        say(guard, 'Hm? Something in the shade...');
+      }
+      break;
+    case 'suspicious':
+      if (s >= SUSPICION.investigateAt) {
+        setState(guard, 'investigate', ctx, guard.lastSeen);
+        say(guard, "Who's there? Show yourself.");
+      } else if (s < 0.06) {
+        setState(guard, guard.post || guard.route.length ? 'return' : 'patrol', ctx);
+        say(guard, 'Just the light playing tricks.');
+      }
+      break;
+    case 'investigate':
+    case 'search':
+      if (seen.visible && s >= SUSPICION.investigateAt && guard.lastSeen) guard.target = { ...guard.lastSeen };
+      break;
+    default:
+      break;
+  }
+}
+
+function act(guard, ctx, dt, seen) {
+  switch (guard.state) {
+    case 'patrol':
+      updatePatrol(guard, ctx, dt);
+      break;
+    case 'suspicious':
+      guard.moving = false;
+      if (guard.lastSeen) turnToward(guard, Math.atan2(guard.lastSeen.y - guard.y, guard.lastSeen.x - guard.x), dt);
+      break;
+    case 'investigate':
+      if (updateInvestigate(guard, ctx, dt)) setState(guard, 'search', ctx, { duration: 8 });
+      break;
+    case 'search':
+      if (updateSearch(guard, ctx, dt)) {
+        setState(guard, 'return', ctx);
+        say(guard, 'Nothing. Back to my round.');
+      }
+      break;
+    case 'alert':
+      if (updatePursue(guard, ctx, dt, seen.visible) === 'lost') {
+        guard.suspicion = 0.75;
+        guard.target = guard.lastSeen;
+        setState(guard, 'search', ctx, { duration: 12 });
+        say(guard, 'Lost them... they must be close.');
+        ctx.emit('lostSight', guard);
+      }
+      break;
+    case 'return':
+      if (updateReturn(guard, ctx, dt)) setState(guard, 'patrol', ctx);
+      break;
+    default:
+      break;
+  }
+}
+
+/** A guard heard something: walk over to check, unless already hunting you. */
+export function onGuardHeard(guard, sound, strength, ctx) {
+  if (guard.state === 'alert') {
+    if (sound.source === 'player' && strength > 0.35) guard.lastSeen = { x: sound.x, y: sound.y };
+    return;
+  }
+  const bump = sound.kind === 'footstep' ? 0.22 * strength : 0.12 * strength;
+  addHeardSuspicion(guard, bump);
+  if (guard.state === 'investigate' || guard.state === 'search') {
+    guard.target = { x: sound.x, y: sound.y };
+    if (guard.state === 'search') setState(guard, 'investigate', ctx, guard.target);
+    return;
+  }
+  setState(guard, 'investigate', ctx, { x: sound.x, y: sound.y });
+  say(guard, HEARD_LINES[sound.kind] ?? 'What was that?');
+}

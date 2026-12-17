@@ -1,0 +1,100 @@
+// The mission bar on top (mission, objective, alarm meter with its recovery hint, clock, relics)
+// and the toolbelt along the bottom (tools, keys, and the context prompt for E).
+import { VIEW_W, FIELD_X, FIELD_W, BOTTOM_Y } from '../render/layout.js';
+import { COLORS, FONT, drawPanel, drawMeter } from './theme.js';
+import { objectiveText, relicsTaken } from '../missions/objectives.js';
+import { TOOLS } from '../tools/toolbelt.js';
+
+export function alarmSummary(m) {
+  let max = 0;
+  let worst = 'patrol';
+  const order = ['patrol', 'return', 'suspicious', 'investigate', 'search', 'alert'];
+  for (const g of m.guards) {
+    max = Math.max(max, g.suspicion);
+    if (order.indexOf(g.state) > order.indexOf(worst)) worst = g.state;
+  }
+  if (worst === 'alert') return { label: 'ALARM · YOU ARE HUNTED', color: COLORS.alarm, value: 1, hint: 'Break line of sight, then hide: they search your LAST SEEN spot' };
+  if (worst === 'search' || worst === 'investigate') return { label: 'SEARCHING', color: COLORS.warn, value: max, hint: 'Stay out of their cones until they give up' };
+  if (worst === 'suspicious') return { label: 'SUSPICIOUS', color: '#ffd04a', value: max, hint: 'Step into shade or out of the cone to recover' };
+  return { label: 'CALM', color: COLORS.calm, value: max, hint: 'Shade hides you · up close, nothing does' };
+}
+
+export function drawTopBar(ctx, m, missionNo, missionCount) {
+  drawPanel(ctx, FIELD_X, 4, VIEW_W - 16, 42);
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  // Mission badge.
+  ctx.fillStyle = COLORS.amber;
+  ctx.beginPath();
+  ctx.arc(FIELD_X + 24, 25, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = FONT.uiBold;
+  ctx.textAlign = 'center';
+  ctx.fillText(String(missionNo), FIELD_X + 24, 26);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = COLORS.text;
+  ctx.font = FONT.title;
+  ctx.fillText(m.level.name, FIELD_X + 46, 19);
+  ctx.font = FONT.uiSmall;
+  ctx.fillStyle = COLORS.textDim;
+  ctx.fillText(`${m.level.district.toUpperCase()} · MISSION ${missionNo}/${missionCount}  ▸ ${objectiveText(m.objectives, m.level)}`, FIELD_X + 46, 36);
+
+  // Alarm meter.
+  const a = alarmSummary(m);
+  const ax = 520;
+  ctx.font = FONT.label;
+  ctx.fillStyle = a.color;
+  ctx.fillText(a.label, ax, 16);
+  drawMeter(ctx, ax, 24, 250, 8, a.value, a.color);
+  ctx.fillStyle = COLORS.textDim;
+  ctx.font = FONT.uiSmall;
+  ctx.fillText(a.hint, ax, 39);
+  ctx.fillText(`${Math.round(a.value * 100)}%`, ax + 256, 28);
+
+  // Clock, relics, spotted.
+  const rx = 840;
+  ctx.font = FONT.uiBold;
+  ctx.fillStyle = COLORS.text;
+  const t = Math.floor(m.time);
+  ctx.fillText(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, rx, 25);
+  ctx.fillStyle = COLORS.sun;
+  ctx.fillText(`★ ${relicsTaken(m.objectives)}/${m.objectives.relics.length}`, rx + 62, 25);
+  ctx.fillStyle = m.stats.spotted ? COLORS.alarm : COLORS.calm;
+  ctx.fillText(`SPOTTED ${m.stats.spotted}`, rx + 120, 25);
+  ctx.fillStyle = COLORS.weave;
+  ctx.fillText(`NEAR MISS ${m.stats.nearMisses}`, rx + 230, 25);
+  ctx.restore();
+}
+
+export function drawToolbelt(ctx, m) {
+  const y = BOTTOM_Y;
+  drawPanel(ctx, FIELD_X, y, FIELD_W, 36);
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  let x = FIELD_X + 8;
+  for (const [name, t] of Object.entries(TOOLS)) {
+    const count = m.tools.counts[name] ?? 0;
+    const sel = m.tools.selected === name;
+    ctx.fillStyle = sel ? 'rgba(62, 224, 208, 0.22)' : 'rgba(255,255,255,0.05)';
+    ctx.fillRect(x, y + 5, 150, 26);
+    ctx.strokeStyle = sel ? COLORS.weave : COLORS.panelEdgeDim;
+    ctx.strokeRect(x + 0.5, y + 5.5, 149, 25);
+    ctx.font = FONT.label;
+    ctx.fillStyle = COLORS.amber;
+    ctx.fillText(t.key, x + 8, y + 18);
+    ctx.font = FONT.ui;
+    ctx.fillStyle = count > 0 ? COLORS.text : COLORS.textDim;
+    ctx.fillText(t.name, x + 22, y + 18);
+    ctx.fillStyle = count > 0 ? COLORS.weave : COLORS.textDim;
+    ctx.fillText(`×${count}`, x + 124, y + 18);
+    x += 158;
+  }
+  ctx.font = FONT.uiSmall;
+  ctx.fillStyle = m.prompt ? COLORS.weave : COLORS.textDim;
+  const text = m.prompt ?? `${TOOLS[m.tools.selected].hint} · click to throw`;
+  ctx.fillText(text, x + 6, y + 13);
+  ctx.fillStyle = COLORS.textDim;
+  ctx.fillText('WASD move · Shift sneak · Space sprint · E use · Tab routes · R retry · Esc pause', x + 6, y + 27);
+  ctx.restore();
+}

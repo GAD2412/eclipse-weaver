@@ -1,0 +1,135 @@
+// Bronze sun-screens, shutters, sun-lamp fixtures and the humming orrery machines. The screen hub
+// glows turquoise when the weaver stands close enough to turn it.
+import { sunScreenSegment } from '../world/devices/sunScreen.js';
+import { COLORS } from '../ui/theme.js';
+import { MASK_RADIUS } from '../perception/hearing.js';
+
+export function drawScreens(ctx, screens, player) {
+  for (const s of screens) {
+    const seg = sunScreenSegment(s);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#2a1a08';
+    ctx.lineWidth = 11;
+    line(ctx, seg);
+    ctx.strokeStyle = s.turning ? '#f0b54a' : '#c98a2e';
+    ctx.lineWidth = 7;
+    line(ctx, seg);
+    ctx.fillStyle = '#ffe3a1';
+    const n = Math.floor(s.length / 14);
+    for (let i = 1; i <= n; i++) {
+      const t = i / (n + 1);
+      ctx.beginPath();
+      ctx.arc(seg.ax + (seg.bx - seg.ax) * t, seg.ay + (seg.by - seg.ay) * t, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const near = Math.hypot(player.x - s.x, player.y - s.y) < 46;
+    drawGear(ctx, s.x, s.y, 9, s.angle * 3, near ? COLORS.weave : '#d9a441');
+    if (s.turning) {
+      ctx.fillStyle = 'rgba(255, 210, 120, 0.9)';
+      for (let i = 0; i < 4; i++) {
+        const a = Math.random() * Math.PI * 2;
+        ctx.fillRect(s.x + Math.cos(a) * 12, s.y + Math.sin(a) * 12, 2, 2);
+      }
+    }
+    ctx.restore();
+  }
+}
+
+export function drawShutters(ctx, shutters) {
+  for (const s of shutters) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(40, 26, 8, 0.6)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 3]);
+    line(ctx, s);
+    ctx.setLineDash([]);
+    if (s.closed > 0.02) {
+      const seg = { ax: s.ax, ay: s.ay, bx: s.ax + (s.bx - s.ax) * s.closed, by: s.ay + (s.by - s.ay) * s.closed };
+      ctx.lineCap = 'butt';
+      ctx.strokeStyle = '#2a1a08';
+      ctx.lineWidth = 10;
+      line(ctx, seg);
+      ctx.strokeStyle = '#a8742a';
+      ctx.lineWidth = 6;
+      ctx.setLineDash([5, 2]);
+      line(ctx, seg);
+      ctx.setLineDash([]);
+    }
+    drawGear(ctx, (s.ax + s.bx) / 2, (s.ay + s.by) / 2, 5, s.closed * 6, '#d9a441');
+    ctx.restore();
+  }
+}
+
+export function drawLampFixtures(ctx, lamps, time) {
+  for (const l of lamps) {
+    ctx.save();
+    ctx.translate(l.x, l.y);
+    if (l.kind === 'beam') {
+      ctx.rotate(l.dir);
+      ctx.fillStyle = '#5b4524';
+      ctx.fillRect(-9, -9, 18, 18);
+      ctx.fillStyle = '#ffd77a';
+      ctx.fillRect(4, -6, 10, 12);
+    } else {
+      ctx.rotate(time * 0.3);
+      ctx.strokeStyle = '#ffd77a';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 8, Math.sin(a) * 8);
+        ctx.lineTo(Math.cos(a) * 13, Math.sin(a) * 13);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#fff3c4';
+      ctx.shadowColor = '#ffbf4d';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+export function drawMachines(ctx, machines, time) {
+  for (const m of machines) {
+    drawGear(ctx, m.x, m.y, 11, time * 1.5, '#d9a441');
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 215, 122, 0.16)';
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, MASK_RADIUS * (0.92 + 0.08 * Math.sin(time * 3)), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+export function drawGear(ctx, x, y, r, angle, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  const teeth = 8;
+  for (let i = 0; i < teeth * 2; i++) {
+    const a = (i / (teeth * 2)) * Math.PI * 2;
+    const rr = i % 2 === 0 ? r : r * 0.72;
+    ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2a1a08';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function line(ctx, s) {
+  ctx.beginPath();
+  ctx.moveTo(s.ax, s.ay);
+  ctx.lineTo(s.bx, s.by);
+  ctx.stroke();
+}

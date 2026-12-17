@@ -1,0 +1,103 @@
+// Walls and solid props seen from above: dark violet stone with a lit rim, a front face where a
+// wall meets the floor below it, and crates, shelves and urns as clear, chunky cover shapes.
+import { TILE, cellAt } from '../world/tilemap.js';
+import { hash2 } from './floor.js';
+
+export function drawWallsAndProps(ctx, map) {
+  for (let ty = 0; ty < map.height; ty++) {
+    for (let tx = 0; tx < map.width; tx++) {
+      const c = cellAt(map, tx, ty);
+      if (!c.solid) continue;
+      const x = tx * TILE;
+      const y = ty * TILE;
+      if (c.kind === 'wall') drawWall(ctx, map, tx, ty, x, y);
+      else drawFloorUnder(ctx, x, y);
+      if (c.kind === 'crate') drawCrate(ctx, x, y, hash2(tx, ty));
+      if (c.kind === 'shelf') drawShelf(ctx, x, y, tx, ty);
+      if (c.kind === 'urn') drawUrn(ctx, x, y);
+      if (c.kind === 'machine') drawMachineBase(ctx, x, y);
+    }
+  }
+}
+
+function drawWall(ctx, map, tx, ty, x, y) {
+  const open = (dx, dy) => {
+    const n = cellAt(map, tx + dx, ty + dy);
+    return n && !n.solid;
+  };
+  ctx.fillStyle = '#3a325f';
+  ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = '#463d73';
+  ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
+  ctx.fillStyle = '#7b6bb8';
+  if (open(0, -1)) ctx.fillRect(x, y, TILE, 3);
+  if (open(-1, 0)) ctx.fillRect(x, y, 3, TILE);
+  if (open(1, 0)) ctx.fillRect(x + TILE - 3, y, 3, TILE);
+  if (open(0, 1)) {
+    ctx.fillStyle = '#251f45';
+    ctx.fillRect(x, y + TILE - 9, TILE, 9);
+    ctx.fillStyle = 'rgba(20, 14, 40, 0.35)';
+    ctx.fillRect(x, y + TILE, TILE, 6);
+  }
+}
+
+function drawFloorUnder(ctx, x, y) {
+  ctx.fillStyle = '#cdb68a';
+  ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = 'rgba(20, 14, 40, 0.3)';
+  ctx.fillRect(x + 4, y + 6, TILE - 2, TILE - 2);
+}
+
+function drawCrate(ctx, x, y, r) {
+  ctx.fillStyle = r > 0.5 ? '#8a5a2b' : '#7d5226';
+  ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+  ctx.strokeStyle = '#4e3013';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
+  ctx.beginPath();
+  ctx.moveTo(x + 4, y + 4);
+  ctx.lineTo(x + TILE - 4, y + TILE - 4);
+  ctx.moveTo(x + TILE - 4, y + 4);
+  ctx.lineTo(x + 4, y + TILE - 4);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 220, 160, 0.25)';
+  ctx.fillRect(x + 3, y + 3, TILE - 6, 3);
+}
+
+function drawShelf(ctx, x, y, tx, ty) {
+  ctx.fillStyle = '#4b2e1a';
+  ctx.fillRect(x + 1, y + 4, TILE - 2, TILE - 8);
+  const colors = ['#c0392b', '#2e86ab', '#e0b04a', '#6c5b7b', '#3ee0d0'];
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = colors[Math.floor(hash2(tx * 5 + i, ty) * colors.length)];
+    ctx.fillRect(x + 3 + i * 4.5, y + 7, 3.5, TILE - 14);
+  }
+  ctx.strokeStyle = '#e0b04a';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 1.5, y + 4.5, TILE - 3, TILE - 9);
+}
+
+function drawUrn(ctx, x, y) {
+  const cx = x + TILE / 2;
+  const cy = y + TILE / 2;
+  ctx.fillStyle = '#9b6a2f';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d9a441';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#3a6b3a';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawMachineBase(ctx, x, y) {
+  ctx.fillStyle = '#5b4524';
+  ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
+  ctx.strokeStyle = '#d9a441';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 2.5, y + 2.5, TILE - 5, TILE - 5);
+}
