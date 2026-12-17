@@ -1,7 +1,8 @@
 // Mission select: the districts of Orrery as cards, locked until the one before is cleared,
 // each showing its new idea and your best rank.
 import { COLORS, FONT, drawPanel } from '../theme.js';
-import { drawBackdrop, centerText, makeButton, drawButton, navigateButtons } from './menuKit.js';
+import { drawBackdrop, centerText, wrapText, makeButton, drawButton, navigateButtons } from './menuKit.js';
+import { drawLevelThumbnail } from '../../render/levelThumbnail.js';
 import { CAMPAIGN } from '../../missions/campaign.js';
 import { RANK_COLOR } from '../campaignPanel.js';
 
@@ -39,16 +40,24 @@ export function createMissionSelectScreen(app) {
         }
         ctx.font = FONT.title;
         ctx.fillStyle = locked ? COLORS.textDim : COLORS.text;
-        ctx.fillText(l.name, c.x + 14, c.y + 56);
-        ctx.font = FONT.ui;
+        ctx.fillText(l.name, c.x + 14, c.y + 52);
+        drawLevelThumbnail(ctx, l, c.x + 168, c.y + 66, 160, 132);
+        if (locked) {
+          ctx.fillStyle = 'rgba(18, 15, 38, 0.6)';
+          ctx.fillRect(c.x + 168, c.y + 76, 160, 112);
+        }
+        ctx.font = FONT.uiSmall;
         ctx.fillStyle = locked ? COLORS.textDim : COLORS.weave;
-        ctx.fillText(locked ? 'LOCKED · clear the mission before' : `New: ${l.teaches}`, c.x + 14, c.y + 90);
+        const lines = locked ? ['LOCKED', 'clear the mission', 'before this one'] : wrapText(ctx, `New: ${l.teaches}`, 145);
+        lines.forEach((line, k) => ctx.fillText(line, c.x + 14, c.y + 84 + k * 16));
         ctx.fillStyle = COLORS.textDim;
-        ctx.fillText(`${l.guards.length} guards · ${countRelics(l)} star relics`, c.x + 14, c.y + 116);
+        ctx.fillText(`${l.guards.length} guards · ${countRelics(l)} relics`, c.x + 14, c.y + 150);
         if (best) {
           ctx.font = FONT.uiBold;
           ctx.fillStyle = RANK_COLOR[best.rank];
-          ctx.fillText(`BEST: ${best.rank} · ${best.score} pts`, c.x + 14, c.y + 180);
+          ctx.fillText(best.rank, c.x + 14, c.y + 176);
+          ctx.font = FONT.uiSmall;
+          ctx.fillText(`${best.score} pts`, c.x + 14, c.y + 194);
         }
         ctx.restore();
       });

@@ -3,11 +3,12 @@ import { COLORS, FONT, drawPanel } from '../theme.js';
 import { drawBackdrop, centerText, wrapText, makeButton, drawButton, navigateButtons } from './menuKit.js';
 import { CAMPAIGN } from '../../missions/campaign.js';
 import { GUARD_KINDS } from '../../ai/guardKinds.js';
+import { drawLevelThumbnail } from '../../render/levelThumbnail.js';
 
 export function createBriefingScreen(app, { index }) {
   const level = CAMPAIGN[index];
   const state = { focus: 0, time: 0 };
-  const buttons = [makeButton('BEGIN THE MISSION', 380, 690), makeButton('BACK', 660, 690, 240)];
+  const buttons = [makeButton('BEGIN THE MISSION', 380, 700), makeButton('BACK', 660, 700, 240)];
   const kinds = [...new Set(level.guards.map((g) => g.kind))];
   return {
     update(dt, events) {
@@ -25,7 +26,7 @@ export function createBriefingScreen(app, { index }) {
       drawBackdrop(ctx, state.time);
       centerText(ctx, `MISSION ${index + 1} OF ${CAMPAIGN.length} · ${level.district.toUpperCase()}`, 60, FONT.uiBold, COLORS.amber);
       centerText(ctx, level.name, 108, FONT.big, COLORS.sun);
-      drawPanel(ctx, 140, 150, 500, 330, 'THE JOB');
+      drawPanel(ctx, 140, 150, 500, 520, 'THE JOB');
       ctx.save();
       ctx.font = FONT.ui;
       ctx.fillStyle = COLORS.text;
@@ -45,8 +46,9 @@ export function createBriefingScreen(app, { index }) {
       const tools = Object.entries(level.tools ?? {}).filter(([, n]) => n > 0).map(([k, n]) => `${k} ×${n}`).join(' · ');
       ctx.fillText(`Tools: ${tools || 'none'}`, 160, y + 52);
       ctx.restore();
+      drawLevelThumbnail(ctx, level, 160, y + 72, 460, 590 - y);
 
-      drawPanel(ctx, 660, 150, 480, 330, `ON WATCH · ${level.guards.length} GUARDS`);
+      drawPanel(ctx, 660, 150, 480, 520, `ON WATCH · ${level.guards.length} GUARDS`);
       ctx.save();
       y = 194;
       for (const k of kinds) {
@@ -64,7 +66,34 @@ export function createBriefingScreen(app, { index }) {
         y += 32;
       }
       ctx.restore();
+      drawControls(ctx, 680, Math.max(470, y));
       buttons.forEach((b, i) => drawButton(ctx, b, i === state.focus));
     },
   };
+}
+
+const CONTROLS = [
+  ['WASD', 'move'],
+  ['Shift', 'sneak, quiet'],
+  ['Space', 'sprint, loud'],
+  ['E', 'screen · shutter · hide'],
+  ['1 2 3 + click', 'throw a tool'],
+  ['Tab', 'patrol routes'],
+];
+
+function drawControls(ctx, x, y) {
+  ctx.save();
+  ctx.font = FONT.label;
+  ctx.fillStyle = COLORS.amber;
+  ctx.fillText('CONTROLS', x, y);
+  CONTROLS.forEach(([k, v], i) => {
+    const ry = y + 26 + i * 26;
+    ctx.font = FONT.uiBold;
+    ctx.fillStyle = COLORS.text;
+    ctx.fillText(k, x, ry);
+    ctx.font = FONT.ui;
+    ctx.fillStyle = COLORS.textDim;
+    ctx.fillText(v, x + 130, ry);
+  });
+  ctx.restore();
 }
