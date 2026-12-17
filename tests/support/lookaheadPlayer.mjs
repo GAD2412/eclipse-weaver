@@ -70,8 +70,10 @@ function actionInput(a) {
 
 /** Play one mission; `waypoints` are tile coordinates to pass through first. */
 /** `onStep(m)`, if given, sees the real mission after every step (for measuring a run, never steering it). */
-export function playMission(level, waypoints = [], maxSeconds = 300, onStep = null) {
-  const m = createMissionState(level, 1);
+/** `drive`, if given, is { mission, step(input) }: the player then plays that mission (the browser QA
+ * harness passes the live play screen's mission and a step that presses the matching keys). */
+export function playMission(level, waypoints = [], maxSeconds = 300, onStep = null, drive = null) {
+  const m = drive?.mission ?? createMissionState(level, 1);
   const wps = waypoints.map(([x, y, kind, tx, ty, tool]) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE, action: kind ? { kind, tx, ty, tool } : null }));
   let wi = 0;
   let safe = { x: m.player.x, y: m.player.y };
@@ -105,10 +107,11 @@ export function playMission(level, waypoints = [], maxSeconds = 300, onStep = nu
       else if (risk(m, hold) <= risk(m, (c, i) => (i < 60 ? retreat(c) : hold()))) act = hold;
       else act = retreat;
     }
-    stepSimulation(m, { ...act(m), ...pending }, DT);
-    onStep?.(m);
+    if (drive) drive.step({ ...act(m), ...pending });
+    else stepSimulation(m, { ...act(m), ...pending }, DT);
+    if (onStep?.(m) === 'stop') break;
     pending = null;
-    m.fx.length = 0;
+    if (!drive) m.fx.length = 0;
   }
   return m;
 }

@@ -54,7 +54,7 @@ export function renderScene(ctx, sr, m, opts) {
   drawFootprints(ctx, sr.footprints);
   const polys = drawLighting(ctx, sr.light, m, allLights(m), m.tools.veils);
   drawDustInLight(ctx, polys, m.time, opts.reducedFx);
-  drawMachines(ctx, m.machines, m.time);
+  drawMachines(ctx, m.machines, m.time, m.level.palette);
   drawPatrolRoutes(ctx, m.guards, opts.showRoutes);
   drawObjectives(ctx, m.objectives, m.time);
   drawItems(ctx, m.objectives.items, m.time);
@@ -64,7 +64,7 @@ export function renderScene(ctx, sr, m, opts) {
   drawScreens(ctx, m.screens, m.player);
   drawMirrors(ctx, m.mirrors, m.player, m.time);
   drawGates(ctx, m.gates, m.time);
-  drawLampFixtures(ctx, m.lamps, m.time);
+  drawLampFixtures(ctx, m.lamps, m.time, m.level.palette);
   drawVisionCones(ctx, m);
   drawNoiseRings(ctx, m.sounds);
   drawThrownTools(ctx, m.tools);

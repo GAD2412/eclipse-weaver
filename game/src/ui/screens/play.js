@@ -1,6 +1,6 @@
 // The mission screen: reads input, steps the simulation at a fixed rate, plays sounds for what
 // happened, draws the level with the HUD around it, and hands off to the results card.
-import { createMissionState, stepSimulation, exposureAt } from '../../core/simulation.js';
+import { createMissionState, stepSimulation, shadeAt } from '../../core/simulation.js';
 import { planWeave } from '../../abilities/shadowWeave.js';
 import { readMovement, isHeld } from '../../core/input.js';
 import { FIELD_X, FIELD_Y, FIELD_H, VIEW_W, VIEW_H, PANEL_X } from '../../render/layout.js';
@@ -139,7 +139,7 @@ export function createPlayScreen(app, { index }) {
       const aim = inField ? { x: mouse.x - FIELD_X, y: mouse.y - FIELD_Y } : null;
       const weavePlan = weaveHeld && m.status === 'playing' ? (() => {
         const w = weaveAim();
-        return planWeave(m, w.x, w.y, (x, y) => exposureAt(m, x, y));
+        return planWeave(m, w.x, w.y, (x, y) => shadeAt(m, x, y));
       })() : null;
       renderScene(ctx, sr, m, { dt: pause.open ? 0 : dt, shake, showRoutes: routesHeld || settings.showRoutes, reducedFx: settings.reducedFx, aim, weavePlan });
       drawTopBar(ctx, m, index + 1, CAMPAIGN.length);

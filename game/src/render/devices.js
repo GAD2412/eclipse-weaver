@@ -85,7 +85,7 @@ export function drawShutters(ctx, shutters) {
   }
 }
 
-export function drawLampFixtures(ctx, lamps, time) {
+export function drawLampFixtures(ctx, lamps, time, palette) {
   for (const l of lamps) {
     ctx.save();
     ctx.translate(l.x, l.y);
@@ -95,6 +95,10 @@ export function drawLampFixtures(ctx, lamps, time) {
       ctx.fillRect(-9, -9, 18, 18);
       ctx.fillStyle = '#ffd77a';
       ctx.fillRect(4, -6, 10, 12);
+    } else if (!l.dead && palette === 'sandstone') {
+      drawChandelier(ctx, time);
+    } else if (!l.dead && palette === 'foundry') {
+      drawFurnaceMouth(ctx, time);
     } else if (l.dead) {
       ctx.strokeStyle = '#5b4524';
       ctx.lineWidth = 3;
@@ -125,9 +129,10 @@ export function drawLampFixtures(ctx, lamps, time) {
   }
 }
 
-export function drawMachines(ctx, machines, time) {
+export function drawMachines(ctx, machines, time, palette) {
   for (const m of machines) {
-    drawGear(ctx, m.x, m.y, 11, time * 1.5, '#d9a441');
+    // Under the observatory dome the machines are the great orrery itself (drawn as a landmark).
+    if (palette !== 'observatory') drawGear(ctx, m.x, m.y, 11, time * 1.5, '#d9a441');
     ctx.save();
     ctx.strokeStyle = 'rgba(255, 215, 122, 0.16)';
     ctx.setLineDash([4, 6]);
@@ -164,4 +169,45 @@ function line(ctx, s) {
   ctx.moveTo(s.ax, s.ay);
   ctx.lineTo(s.bx, s.by);
   ctx.stroke();
+}
+
+// The ballroom's lamps hang as crystal chandeliers; the foundry's glow from furnace mouths.
+function drawChandelier(ctx, time) {
+  ctx.strokeStyle = '#d9a441';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 13, 0, Math.PI * 2);
+  ctx.stroke();
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 + time * 0.2;
+    ctx.fillStyle = i % 2 ? '#fffbe6' : '#bfe8ff';
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * 13, Math.sin(a) * 13, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#fff3c4';
+  ctx.shadowColor = '#ffbf4d';
+  ctx.shadowBlur = 18;
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+function drawFurnaceMouth(ctx, time) {
+  ctx.fillStyle = '#2c1817';
+  ctx.fillRect(-14, -14, 28, 28);
+  ctx.fillStyle = `rgb(255, ${150 + Math.round(40 * Math.sin(time * 5))}, 60)`;
+  ctx.shadowColor = '#ff7a2a';
+  ctx.shadowBlur = 20;
+  ctx.fillRect(-10, -8, 20, 16);
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#2c1817';
+  ctx.lineWidth = 2;
+  for (let i = -6; i <= 6; i += 4) {
+    ctx.beginPath();
+    ctx.moveTo(i, -8);
+    ctx.lineTo(i, 8);
+    ctx.stroke();
+  }
 }

@@ -7,7 +7,7 @@ const FONT = '800 10px "Avenir Next", Arial, sans-serif';
 const KEY_TAG = { pass: 'STAFF PASS', receiver: 'SUN-EYE', lever: 'LEVER' };
 
 export function drawGates(ctx, gates, time) {
-  for (const g of gates) {
+  gates.forEach((g, i) => {
     const len = Math.hypot(g.bx - g.ax, g.by - g.ay);
     const ux = (g.bx - g.ax) / len;
     const uy = (g.by - g.ay) / len;
@@ -36,6 +36,12 @@ export function drawGates(ctx, gates, time) {
       }
     }
     const mid = gateMid(g);
+    // One tag for a pair of neighbouring gates on the same key, so labels never pile up.
+    const twin = gates.slice(0, i).some((o) => o.opens === g.opens && Math.hypot(gateMid(o).x - mid.x, gateMid(o).y - mid.y) < 4 * 32);
+    if (twin) {
+      ctx.restore();
+      return;
+    }
     const kind = g.opens.split(':')[0];
     const moving = g.open > 0 && g.open < 1;
     const text = g.open >= 1 ? 'GATE OPEN' : moving ? (g.wantOpen ? 'GATE OPENING' : 'GATE CLOSING') : `GATE · ${KEY_TAG[kind]}`;
@@ -50,7 +56,7 @@ export function drawGates(ctx, gates, time) {
     ctx.fillStyle = g.open >= 1 ? '#3ee0d0' : '#ffd77a';
     ctx.fillText(text, mid.x, ty);
     ctx.restore();
-  }
+  });
 }
 
 export function drawReceivers(ctx, receivers, time) {

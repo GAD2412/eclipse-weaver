@@ -46,7 +46,9 @@ export function calloutFromFx(cs, fx, time) {
   if (!s) return;
   const lift = { lampsDie: 6, bellSwing: -58 }[fx.type] ?? -26;
   const life = fx.type === 'core' || fx.type === 'lampsDie' || fx.type === 'bellSwing' ? 2.6 : 1.6;
-  cs.list.push({ x: fx.x, y: fx.y + lift, text: s.text, color: s.color, size: s.size, life, max: life });
+  let y = fx.y + lift;
+  while (cs.list.some((c) => Math.abs(c.y - y) < 18 && Math.abs(c.x - fx.x) < 240)) y -= 20; // stack, never overlap
+  cs.list.push({ x: fx.x, y, text: s.text, color: s.color, size: s.size, life, max: life });
 }
 
 export function updateCallouts(cs, dt) {
