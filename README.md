@@ -33,8 +33,9 @@ wrap it.
   thread re-spins after six seconds of rest in deep shadow.
 - **Shadow Forecast.** While you hold Q, the game runs the world three seconds ahead on a copy, the weave
   taken and you standing still where it lands: each guard's next three seconds show as a dotted trail with a
-  ghost where it ends, and the aim reads DARK 3s+ or SEEN IN 0.8s. Patrols are fixed, so the trails are sure;
-  a guard's reaction to you is the simulation's own best guess.
+  dot for every second and a see-through double of the guard where it ends, and the aim reads SAFE 3s+ or
+  SEEN IN 0.8s. The guard who would notice you is drawn in red and tagged SEES YOU. Patrols are fixed, so the
+  trails are sure; a guard's reaction to you is the simulation's own best guess.
 - **Heliograph mirrors (E).** Tilting a mirror swings its sunbeam. The beam stops at walls and screens, lights the
   floor it crosses, keys any brass sun-eye it rests on, and dazzles any guard in it: blind for 4.5 seconds, then shading his eyes for six. A guard
   whose round crosses a beam is blinded on every lap, a rhythm you can learn.
