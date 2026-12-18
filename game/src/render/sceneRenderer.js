@@ -71,8 +71,8 @@ export function renderScene(ctx, sr, m, opts) {
   drawNoiseRings(ctx, m.sounds);
   drawThrownTools(ctx, m.tools);
   drawWeaveTrails(ctx, sr.trails, m.time);
-  for (const g of m.guards) drawGuard(ctx, g, m.time);
-  drawPlayer(ctx, m.player, m.exposure, m.time, m.sun);
+  for (const g of m.guards) drawLarge(ctx, g, () => drawGuard(ctx, g, m.time));
+  drawLarge(ctx, m.player, () => drawPlayer(ctx, m.player, m.exposure, m.time, m.sun));
   drawLastSeenMarkers(ctx, m.guards, m.time);
   drawRoomLabels(ctx, m.level);
   drawHints(ctx, m.level, m.player);
@@ -81,6 +81,18 @@ export function renderScene(ctx, sr, m, opts) {
   drawCallouts(ctx, sr.callouts);
   if (opts.weavePlan) drawWeavePreview(ctx, m.player, opts.weavePlan, m.weave.threads, m.time, m.guards);
   else if (opts.aim) drawAim(ctx, m, opts.aim);
+  ctx.restore();
+}
+
+// Actors and their tags are drawn a third larger than the figures' own scale, so guards and the
+// weaver stay readable when the whole level is seen at once.
+const ACTOR_SCALE = 1.3;
+function drawLarge(ctx, o, draw) {
+  ctx.save();
+  ctx.translate(o.x, o.y);
+  ctx.scale(ACTOR_SCALE, ACTOR_SCALE);
+  ctx.translate(-o.x, -o.y);
+  draw();
   ctx.restore();
 }
 

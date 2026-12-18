@@ -18,11 +18,11 @@ export const COLORS = {
 };
 
 export const STATE_COLORS = {
-  patrol: '#ffbf5e',
-  return: '#ffbf5e',
-  suspicious: '#ff9a3c',
-  investigate: '#ff6f2e',
-  search: '#ff6f2e',
+  patrol: '#ff8f3a',
+  return: '#ff8f3a',
+  suspicious: '#ffc21a',
+  investigate: '#ff5a2e',
+  search: '#ff5a2e',
   alert: '#ff2e4d',
 };
 

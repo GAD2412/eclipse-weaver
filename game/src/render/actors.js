@@ -69,7 +69,7 @@ export function drawGuardGhost(ctx, g, x, y, dir, time, alpha) {
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
   ctx.rotate(dir);
-  ctx.scale(1.5, 1.5);
+  ctx.scale(1.95, 1.95); // the scene draws actors 1.3x their figures' 1.5 scale; the forecast double matches
   drawGuardFigure(ctx, { ...g, suspicion: 0, moving: false }, time);
   ctx.restore();
 }

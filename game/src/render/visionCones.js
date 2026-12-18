@@ -5,7 +5,7 @@ import { computeVisibilityPolygon } from '../geometry/visibilityPolygon.js';
 import { viewCone, VISION } from '../perception/vision.js';
 import { STATE_COLORS } from '../ui/theme.js';
 
-const FILL_ALPHA = { patrol: 0.3, return: 0.3, suspicious: 0.34, investigate: 0.36, search: 0.36, alert: 0.42 };
+const FILL_ALPHA = { patrol: 0.42, return: 0.42, suspicious: 0.46, investigate: 0.48, search: 0.48, alert: 0.55 };
 
 export function drawVisionCones(ctx, m) {
   for (const g of m.guards) {
@@ -20,11 +20,16 @@ export function drawVisionCones(ctx, m) {
     ctx.closePath();
     const grad = ctx.createRadialGradient(cone.x, cone.y, 8, cone.x, cone.y, cone.range);
     const a = FILL_ALPHA[g.state] ?? 0.2;
-    grad.addColorStop(0, hexAlpha(color, a + 0.12));
-    grad.addColorStop(1, hexAlpha(color, a * 0.45));
+    grad.addColorStop(0, hexAlpha(color, a + 0.1));
+    grad.addColorStop(1, hexAlpha(color, a * 0.8));
     ctx.fillStyle = grad;
     ctx.fill();
-    ctx.lineWidth = g.state === 'alert' ? 3 : 2;
+    // A dark edge under the coloured one, so the cone holds its shape on pale floors as on dark ones.
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(24, 8, 30, 0.55)';
+    if (g.def.needsLight) ctx.setLineDash([7, 5]);
+    ctx.stroke();
+    ctx.lineWidth = g.state === 'alert' ? 3 : 2.5;
     ctx.strokeStyle = hexAlpha(color, 0.95);
     if (g.def.needsLight) ctx.setLineDash([7, 5]);
     ctx.stroke();

@@ -38,7 +38,7 @@ export function drawWallsAndProps(ctx, map, palette = 'sandstone') {
 
 // Walls stand WALL_H pixels tall, seen slightly from the south: the top slab is lifted by that much and
 // a south face fills the gap down to the floor. Rows draw north to south, so a nearer wall covers the face behind it.
-const WALL_H = 12;
+const WALL_H = 20;
 function drawWall(ctx, map, tx, ty, x, y, [body, face, rim, front]) {
   const open = (dx, dy) => {
     const n = cellAt(map, tx + dx, ty + dy);
