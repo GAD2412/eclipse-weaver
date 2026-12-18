@@ -1,6 +1,7 @@
 // The mission screen: reads input, steps the simulation at a fixed rate, plays sounds for what
 // happened, draws the level with the HUD around it, and hands off to the results card.
 import { createMissionState, stepSimulation, shadeAt } from '../../core/simulation.js';
+import { forecastWeave } from '../../abilities/shadowForecast.js';
 import { planWeave } from '../../abilities/shadowWeave.js';
 import { readMovement, isHeld } from '../../core/input.js';
 import { FIELD_X, FIELD_Y, FIELD_H, VIEW_W, VIEW_H, PANEL_X } from '../../render/layout.js';
@@ -35,6 +36,7 @@ export function createPlayScreen(app, { index }) {
   let pending = idle();
   let routesHeld = false;
   let weaveHeld = false;
+  let forecast = null; // the Shadow Forecast for the current weave aim, refreshed as aim or time moves
 
   /** Where the weave aims: the mouse in the field, else straight ahead at full reach. */
   function weaveAim() {
@@ -140,7 +142,13 @@ export function createPlayScreen(app, { index }) {
       const aim = inField ? { x: mouse.x - FIELD_X, y: mouse.y - FIELD_Y } : null;
       const weavePlan = weaveHeld && m.status === 'playing' ? (() => {
         const w = weaveAim();
-        return planWeave(m, w.x, w.y, (x, y) => shadeAt(m, x, y));
+        const plan = planWeave(m, w.x, w.y, (x, y) => shadeAt(m, x, y));
+        if (plan.ok && m.weave.threads > 0 && !m.sun.wrapped) {
+          const stale = !forecast || Math.hypot(forecast.x - plan.x, forecast.y - plan.y) > 6 || m.time - forecast.time > 0.25;
+          if (stale) forecast = { x: plan.x, y: plan.y, time: m.time, ...forecastWeave(m, w.x, w.y) };
+          plan.forecast = forecast;
+        }
+        return plan;
       })() : null;
       renderScene(ctx, sr, m, { dt: pause.open ? 0 : dt, shake, showRoutes: routesHeld || settings.showRoutes, reducedFx: settings.reducedFx, aim, weavePlan });
       drawHeadline(ctx, m);

@@ -6,8 +6,8 @@
 // A waypoint may carry an action done on arrival: [x, y, 'E'] works the device there,
 // [x, y, 'Q', tx, ty] weaves toward tile (tx, ty), [x, y, 'W', seconds] waits there (core wrapped), [x, y, 'T', tx, ty, tool] throws a tool at tile (tx, ty).
 import { createMissionState, stepSimulation } from '../../game/src/core/simulation.js';
+import { cloneWorld } from '../../game/src/abilities/shadowForecast.js';
 import { findPath } from '../../game/src/navigation/astar.js';
-import { createRng } from '../../game/src/core/rng.js';
 import { TILE } from '../../game/src/world/tilemap.js';
 import { updateNavForScreens } from '../../game/src/navigation/navGrid.js';
 
@@ -16,14 +16,7 @@ const DECIDE_EVERY = 8;
 const HORIZON = 110;
 const SAFE_ENOUGH = 0.35;
 
-function cloneMission(m) {
-  const { rng, shadowCache } = m;
-  m.rng = null;
-  m.shadowCache = null;
-  const c = structuredClone(m);
-  Object.assign(m, { rng, shadowCache });
-  return Object.assign(c, { rng: createRng(Math.floor(m.time * 1000) + 17), shadowCache });
-}
+const cloneMission = cloneWorld;
 
 function steer(m, p) {
   const dx = p.x - m.player.x;

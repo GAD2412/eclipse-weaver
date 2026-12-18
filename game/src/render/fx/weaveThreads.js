@@ -51,9 +51,40 @@ export function drawWeaveTrails(ctx, trails, time) {
   ctx.restore();
 }
 
-export function drawWeavePreview(ctx, player, plan, threads, time) {
+/** Shadow Forecast: each guard's next three seconds as a fading trail with a ghost where it ends. */
+function drawForecastTrails(ctx, f, guards) {
+  ctx.save();
+  f.trails.forEach((trail, k) => {
+    if (!guards[k] || trail.length < 2) return;
+    ctx.strokeStyle = 'rgba(255, 236, 200, 0.9)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    trail.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const end = trail[trail.length - 1];
+    if (Math.hypot(end.x - guards[k].x, end.y - guards[k].y) < 6) return;
+    ctx.fillStyle = 'rgba(255, 236, 200, 0.35)';
+    ctx.strokeStyle = 'rgba(255, 236, 200, 0.9)';
+    ctx.beginPath();
+    ctx.arc(end.x, end.y, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1a1026';
+    ctx.font = '800 10px "Avenir Next", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('3s', end.x, end.y + 1);
+  });
+  ctx.restore();
+}
+
+export function drawWeavePreview(ctx, player, plan, threads, time, guards = []) {
   if (!plan) return;
-  const color = plan.ok ? COLORS.weave : '#ff6b6b';
+  const f = plan.ok ? plan.forecast : null;
+  if (f) drawForecastTrails(ctx, f, guards);
+  const color = !plan.ok ? '#ff6b6b' : f && f.seenIn !== null ? (f.seenIn < 1.5 ? '#ff6b6b' : '#ffb347') : COLORS.weave;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.strokeStyle = color;
@@ -69,7 +100,8 @@ export function drawWeavePreview(ctx, player, plan, threads, time) {
     ctx.fillStyle = 'rgba(62, 224, 208, 0.25)';
     ctx.fill();
   }
-  const text = plan.ok ? `RELEASE Q · WEAVE (${threads} left)` : plan.reason;
+  const verdict = !f ? '' : f.seenIn === null ? ' · DARK 3s+' : ` · SEEN IN ${f.seenIn.toFixed(1)}s`;
+  const text = plan.ok ? `RELEASE Q · WEAVE${verdict} (${threads} left)` : plan.reason;
   ctx.font = '800 12px "Avenir Next", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

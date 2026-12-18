@@ -39,6 +39,8 @@ export default {
     '#......##################......#',
     '################################',
   ],
+  // Flat floor set pieces (tile units), drawn under light and shade.
+  inlays: [['compass', 16, 11, 3.6], ['stair', 8, 17, 16, 3]],
   rooms: [
     { label: 'STORE', x: 4, y: 1.2 },
     { label: 'GALLERY', x: 16, y: 0.75 },

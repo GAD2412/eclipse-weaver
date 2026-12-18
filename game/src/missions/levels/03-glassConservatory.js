@@ -35,6 +35,8 @@ export default {
     '#......####################XX###',
     '################################',
   ],
+  // Flat floor set pieces (tile units), drawn under light and shade.
+  inlays: [['lattice', 8, 1, 16, 13], ['flowerbed', 12, 3, 7, 6]],
   rooms: [
     { label: 'FERN WALK', x: 4, y: 0.75 },
     { label: 'PALM HOUSE', x: 16, y: 0.75 },

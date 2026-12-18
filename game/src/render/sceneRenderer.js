@@ -18,6 +18,7 @@ import { createCallouts, calloutFromFx, updateCallouts, drawCallouts } from '../
 import { allLights } from '../core/simulation.js';
 import { THROW_RANGE } from '../tools/thrownObject.js';
 import { flightPosition } from '../tools/thrownObject.js';
+import { drawFloorInlays } from './floorInlays.js';
 
 export function createSceneRenderer(m) {
   const base = document.createElement('canvas');
@@ -25,6 +26,7 @@ export function createSceneRenderer(m) {
   base.height = FIELD_H;
   const b = base.getContext('2d');
   drawFloor(b, m.map);
+  drawFloorInlays(b, m.level);
   drawWallsAndProps(b, m.map, m.level.palette);
   return { base, light: createLightLayer(FIELD_W, FIELD_H), footprints: createFootprints(), particles: createParticles(), callouts: createCallouts(), trails: createWeaveTrails() };
 }
@@ -77,7 +79,7 @@ export function renderScene(ctx, sr, m, opts) {
   drawSpeechBubbles(ctx, m.guards, m.player);
   drawParticles(ctx, sr.particles);
   drawCallouts(ctx, sr.callouts);
-  if (opts.weavePlan) drawWeavePreview(ctx, m.player, opts.weavePlan, m.weave.threads, m.time);
+  if (opts.weavePlan) drawWeavePreview(ctx, m.player, opts.weavePlan, m.weave.threads, m.time, m.guards);
   else if (opts.aim) drawAim(ctx, m, opts.aim);
   ctx.restore();
 }
