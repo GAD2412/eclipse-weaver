@@ -2,6 +2,7 @@
 // land (turquoise when it can, red with the reason when it cannot); after a weave, the spent thread
 // lingers and fades along the path that was taken.
 import { COLORS } from '../../ui/theme.js';
+import { drawGuardGhost } from '../actors.js';
 
 export function createWeaveTrails() {
   return { list: [] };
@@ -52,11 +53,21 @@ export function drawWeaveTrails(ctx, trails, time) {
 }
 
 /** Shadow Forecast: each guard's next three seconds as a fading trail with a ghost where it ends. */
-function drawForecastTrails(ctx, f, guards) {
+const SAMPLES_PER_SECOND = 6; // the forecast samples guards every 10 frames
+
+// Each guard's next three seconds: a dotted path with a tick at every second and its ghost where it
+// will stand. The guard that would notice the weaver draws red, with when.
+function drawForecastTrails(ctx, f, guards, time) {
   ctx.save();
+  ctx.font = '800 10px "Avenir Next", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   f.trails.forEach((trail, k) => {
-    if (!guards[k] || trail.length < 2) return;
-    ctx.strokeStyle = 'rgba(255, 236, 200, 0.9)';
+    const g = guards[k];
+    if (!g || trail.length < 2) return;
+    const danger = k === f.by;
+    const ink = danger ? 'rgba(255, 95, 95, 0.95)' : 'rgba(255, 236, 200, 0.9)';
+    ctx.strokeStyle = ink;
     ctx.lineWidth = 3;
     ctx.setLineDash([6, 5]);
     ctx.beginPath();
@@ -64,18 +75,21 @@ function drawForecastTrails(ctx, f, guards) {
     ctx.stroke();
     ctx.setLineDash([]);
     const end = trail[trail.length - 1];
-    if (Math.hypot(end.x - guards[k].x, end.y - guards[k].y) < 6) return;
-    ctx.fillStyle = 'rgba(255, 236, 200, 0.35)';
-    ctx.strokeStyle = 'rgba(255, 236, 200, 0.9)';
-    ctx.beginPath();
-    ctx.arc(end.x, end.y, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    const moved = Math.hypot(end.x - g.x, end.y - g.y) > 6;
+    for (let s = SAMPLES_PER_SECOND; s < trail.length - 1 && moved; s += SAMPLES_PER_SECOND) {
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(trail[s].x, trail[s].y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (moved || Math.abs(end.dir - g.dir) > 0.3) drawGuardGhost(ctx, g, end.x, end.y, end.dir, time, 0.5);
+    const tag = danger ? `SEES YOU ${f.seenIn.toFixed(1)}s` : '+3s';
+    if (!moved && !danger) return;
+    const w = ctx.measureText(tag).width + 8;
+    ctx.fillStyle = danger ? '#ff5f5f' : 'rgba(255, 236, 200, 0.95)';
+    ctx.fillRect(end.x - w / 2, end.y + 18, w, 13);
     ctx.fillStyle = '#1a1026';
-    ctx.font = '800 10px "Avenir Next", Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('3s', end.x, end.y + 1);
+    ctx.fillText(tag, end.x, end.y + 25);
   });
   ctx.restore();
 }
@@ -83,7 +97,7 @@ function drawForecastTrails(ctx, f, guards) {
 export function drawWeavePreview(ctx, player, plan, threads, time, guards = []) {
   if (!plan) return;
   const f = plan.ok ? plan.forecast : null;
-  if (f) drawForecastTrails(ctx, f, guards);
+  if (f) drawForecastTrails(ctx, f, guards, time);
   const color = !plan.ok ? '#ff6b6b' : f && f.seenIn !== null ? (f.seenIn < 1.5 ? '#ff6b6b' : '#ffb347') : COLORS.weave;
   ctx.save();
   ctx.lineCap = 'round';
@@ -100,8 +114,8 @@ export function drawWeavePreview(ctx, player, plan, threads, time, guards = []) 
     ctx.fillStyle = 'rgba(62, 224, 208, 0.25)';
     ctx.fill();
   }
-  const verdict = !f ? '' : f.seenIn === null ? ' · DARK 3s+' : ` · SEEN IN ${f.seenIn.toFixed(1)}s`;
-  const text = plan.ok ? `RELEASE Q · WEAVE${verdict} (${threads} left)` : plan.reason;
+  const verdict = !f ? 'WEAVE' : f.seenIn === null ? 'SAFE 3s+' : `SEEN IN ${f.seenIn.toFixed(1)}s`;
+  const text = plan.ok ? `${verdict} · ${threads} left` : plan.reason;
   ctx.font = '800 12px "Avenir Next", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

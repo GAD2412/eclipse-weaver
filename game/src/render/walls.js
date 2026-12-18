@@ -18,6 +18,7 @@ const WALL_PALETTES = {
 
 export function drawWallsAndProps(ctx, map, palette = 'sandstone') {
   const colors = WALL_PALETTES[palette] ?? WALL_PALETTES.sandstone;
+  drawWallShadows(ctx, map);
   for (let ty = 0; ty < map.height; ty++) {
     for (let tx = 0; tx < map.width; tx++) {
       const c = cellAt(map, tx, ty);
@@ -35,24 +36,62 @@ export function drawWallsAndProps(ctx, map, palette = 'sandstone') {
   }
 }
 
+// Walls stand WALL_H pixels tall, seen slightly from the south: the top slab is lifted by that much and
+// a south face fills the gap down to the floor. Rows draw north to south, so a nearer wall covers the face behind it.
+const WALL_H = 12;
 function drawWall(ctx, map, tx, ty, x, y, [body, face, rim, front]) {
   const open = (dx, dy) => {
     const n = cellAt(map, tx + dx, ty + dy);
     return n && !n.solid;
   };
-  ctx.fillStyle = body;
-  ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = face;
-  ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
-  ctx.fillStyle = rim;
-  if (open(0, -1)) ctx.fillRect(x, y, TILE, 3);
-  if (open(-1, 0)) ctx.fillRect(x, y, 3, TILE);
-  if (open(1, 0)) ctx.fillRect(x + TILE - 3, y, 3, TILE);
+  const top = y - WALL_H;
   if (open(0, 1)) {
-    ctx.fillStyle = front;
-    ctx.fillRect(x, y + TILE - 9, TILE, 9);
-    ctx.fillStyle = 'rgba(20, 14, 40, 0.35)';
-    ctx.fillRect(x, y + TILE, TILE, 6);
+    const g = ctx.createLinearGradient(0, y + TILE - WALL_H, 0, y + TILE);
+    g.addColorStop(0, face);
+    g.addColorStop(1, front);
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y + TILE - WALL_H, TILE, WALL_H);
+  }
+  ctx.fillStyle = body;
+  ctx.fillRect(x, top, TILE, TILE);
+  ctx.fillStyle = face;
+  ctx.fillRect(x + 3, top + 3, TILE - 6, TILE - 6);
+  ctx.fillStyle = rim;
+  if (open(0, -1)) ctx.fillRect(x, top, TILE, 3);
+  if (open(-1, 0)) ctx.fillRect(x, top, 3, TILE);
+  if (open(1, 0)) ctx.fillRect(x + TILE - 3, top, 3, TILE);
+  if (open(0, 1)) {
+    ctx.fillStyle = rim;
+    ctx.fillRect(x, top + TILE - 2, TILE, 2);
+  }
+}
+
+// Walls are tall: each casts a soft shadow onto the floor south and east of it, under everything else.
+function drawWallShadows(ctx, map) {
+  const floorAt = (tx, ty) => {
+    const n = cellAt(map, tx, ty);
+    return n && !n.solid;
+  };
+  for (let ty = 0; ty < map.height; ty++) {
+    for (let tx = 0; tx < map.width; tx++) {
+      if (cellAt(map, tx, ty).kind !== 'wall') continue;
+      const x = tx * TILE;
+      const y = ty * TILE;
+      if (floorAt(tx, ty + 1)) {
+        const g = ctx.createLinearGradient(0, y + TILE, 0, y + TILE + 18);
+        g.addColorStop(0, 'rgba(12, 8, 28, 0.6)');
+        g.addColorStop(1, 'rgba(12, 8, 28, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y + TILE, TILE, 18);
+      }
+      if (floorAt(tx + 1, ty)) {
+        const g = ctx.createLinearGradient(x + TILE, 0, x + TILE + 12, 0);
+        g.addColorStop(0, 'rgba(12, 8, 28, 0.4)');
+        g.addColorStop(1, 'rgba(12, 8, 28, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x + TILE, y, 12, TILE);
+      }
+    }
   }
 }
 

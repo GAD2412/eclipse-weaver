@@ -63,6 +63,17 @@ function drawCarriedSun(ctx, sun, time) {
   ctx.restore();
 }
 
+/** A guard's see-through double where the Shadow Forecast puts it, facing the way it will face. */
+export function drawGuardGhost(ctx, g, x, y, dir, time, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate(dir);
+  ctx.scale(1.5, 1.5);
+  drawGuardFigure(ctx, { ...g, suspicion: 0, moving: false }, time);
+  ctx.restore();
+}
+
 export function drawGuard(ctx, g, time) {
   const bob = g.moving ? Math.sin(time * 10 + g.x * 0.1) * 1.5 : 0;
   ctx.save();

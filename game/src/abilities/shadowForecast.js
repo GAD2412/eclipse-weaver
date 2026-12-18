@@ -20,20 +20,28 @@ export function cloneWorld(m) {
   return Object.assign(c, { rng: createRng(Math.floor(m.time * 1000) + 17), shadowCache });
 }
 
-/** Run the weave to (x, y) ahead: each guard's trail, and when (if ever) a guard would catch on. */
+/** Run the weave to (x, y) ahead: each guard's trail, and when (if ever) and which guard would catch on. */
 export function forecastWeave(m, x, y) {
   const c = cloneWorld(m);
   const calm = c.guards.map((g) => g.suspicion);
   stepSimulation(c, { ...STILL, weave: true, weaveX: x, weaveY: y }, DT);
-  const trails = c.guards.map((g) => [{ x: g.x, y: g.y }]);
+  const trails = c.guards.map((g) => [{ x: g.x, y: g.y, dir: g.dir }]);
   let seenIn = null;
+  let by = -1;
   const steps = Math.round(FORECAST_SECONDS / DT);
   for (let i = 1; i <= steps && c.status === 'playing'; i++) {
     stepSimulation(c, STILL, DT);
     c.fx.length = 0;
-    if (i % SAMPLE_EVERY === 0) c.guards.forEach((g, k) => trails[k].push({ x: g.x, y: g.y }));
-    if (seenIn === null && c.guards.some((g, k) => g.state === 'alert' || g.suspicion > Math.max(0.5, calm[k] + 0.2))) seenIn = i * DT;
+    if (i % SAMPLE_EVERY === 0) c.guards.forEach((g, k) => trails[k].push({ x: g.x, y: g.y, dir: g.dir }));
+    if (seenIn === null) {
+      by = c.guards.findIndex((g, k) => g.state === 'alert' || g.suspicion > Math.max(0.5, calm[k] + 0.2));
+      if (by >= 0) seenIn = i * DT;
+    }
   }
-  if (seenIn === null && c.status === 'caught') seenIn = c.time - m.time;
-  return { trails, seenIn };
+  if (seenIn === null && c.status === 'caught') {
+    seenIn = c.time - m.time;
+    by = c.guards.findIndex((g) => g.name === c.caughtBy);
+  }
+  // by: which guard notices first (-1 if none).
+  return { trails, seenIn, by };
 }
