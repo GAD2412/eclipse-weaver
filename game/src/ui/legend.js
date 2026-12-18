@@ -1,26 +1,29 @@
-// Field notes: what every mark on the map means, so a glance tells you what is safe.
+// Field notes: what the marks on this map mean, so a glance tells you what is safe. Only the things
+// this mission has are listed.
 import { PANEL_X, PANEL_W } from '../render/layout.js';
 import { COLORS, FONT, drawPanel } from './theme.js';
 
+const has = (m, ch) => m.level.map.some((row) => row.includes(ch));
 const ROWS = [
   { icon: 'cone', text: 'Guard sight · shade slows it' },
-  { icon: 'dash', text: 'Sentinel · sees only lit ground' },
-  { icon: 'screen', text: 'Sun-screen · E turns its shadow' },
-  { icon: 'beam', text: 'Mirror beam · lights up, dazzles' },
+  { icon: 'dash', text: 'Sentinel · sees only lit ground', when: (m) => m.guards.some((g) => g.kind === 'sentinel') },
+  { icon: 'screen', text: 'Sun-screen · E turns its shadow', when: (m) => m.screens.length > 0 },
+  { icon: 'beam', text: 'Mirror beam · lights up, dazzles', when: (m) => m.mirrors.length > 0 },
   { icon: 'weave', text: 'Weave · Q, release: step into shade' },
   { icon: 'shade', text: 'Shade · lit floor gives you away' },
   { icon: 'ring', text: 'Sound · who it reaches, hears' },
-  { icon: 'curtain', text: 'Alcove · E to hide' },
-  { icon: 'core', text: 'Sun-core · lights you up · C wraps it' },
+  { icon: 'curtain', text: 'Alcove · E to hide', when: (m) => has(m, 'H') },
+  { icon: 'core', text: 'Sun-core · lights you up · C wraps it', when: (m) => m.objectives.cores.length > 0 },
 ];
 
-export function drawLegend(ctx, y) {
-  const h = 28 + ROWS.length * 19;
+export function drawLegend(ctx, y, m) {
+  const rows = ROWS.filter((r) => !r.when || r.when(m));
+  const h = 28 + rows.length * 19;
   drawPanel(ctx, PANEL_X, y, PANEL_W, h, 'FIELD NOTES');
   ctx.save();
   ctx.textBaseline = 'middle';
   ctx.font = FONT.uiSmall;
-  ROWS.forEach((r, i) => {
+  rows.forEach((r, i) => {
     const ry = y + 37 + i * 19;
     drawIcon(ctx, r.icon, PANEL_X + 20, ry);
     ctx.fillStyle = COLORS.text;

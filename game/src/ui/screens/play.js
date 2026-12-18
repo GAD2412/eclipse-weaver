@@ -157,7 +157,7 @@ export function createPlayScreen(app, { index }) {
       let y = FIELD_Y;
       y = drawWardenRoster(ctx, m, y) + 8;
       y = drawWeaverStatus(ctx, m, y) + 8;
-      y = drawLegend(ctx, y) + 8;
+      y = drawLegend(ctx, y, m) + 8;
       drawCampaignPanel(ctx, y, index, app.save, VIEW_H - 8);
       if (m.status === 'caught') drawOutcomeFlash(ctx, 'rgba(255, 40, 40, 0.18)');
       if (m.status === 'extracted') drawOutcomeFlash(ctx, 'rgba(62, 224, 208, 0.16)');
