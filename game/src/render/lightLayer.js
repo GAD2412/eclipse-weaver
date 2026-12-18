@@ -4,7 +4,7 @@
 import { lightPolygon } from '../lighting/shadowCache.js';
 import { BEAM } from '../world/devices/heliostat.js';
 
-const SHADE = 'rgba(28, 22, 84, 0.54)';
+const SHADE = 'rgba(36, 28, 110, 0.34)';
 
 export function createLightLayer(w, h) {
   const canvas = document.createElement('canvas');
