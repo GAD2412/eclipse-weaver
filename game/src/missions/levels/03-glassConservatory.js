@@ -1,6 +1,8 @@
 // Chapter 3 · The Glass Conservatory (Verdant Terrace)
 // Teaches: a Sentinel sees far but only what is lit; orrery beams sweep the palm house on a clock;
 // a shade veil throws a pool of dusk where you need one. Moss beds are hushed underfoot.
+// The orchid vault has two alcoves, one in each far corner: the vault bell sends guards to search it, and they
+// rarely check both corners in time.
 export default {
   id: 'glass-conservatory',
   name: 'The Glass Conservatory',
@@ -13,7 +15,7 @@ export default {
   palette: 'glass',
   map: [
     '################################',
-    '#gggggg#tttttttttttttttt#tttttt#',
+    '#gggggg#tttttttttttttttt#Httttt#',
     '#gggggg#ttOttttttttttOtt#ttttKt#',
     '#gggggg#ttttgggggggtttttttttttt#',
     '#gggggg#ttttgggggggtttttttttttt#',
