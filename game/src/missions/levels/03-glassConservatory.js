@@ -8,6 +8,7 @@ export default {
   objective: "Lift the garden's sun-core from the orchid vault",
   par: 40, // seconds for the UNDER PAR seal
   teaches: 'sentinels see only lit ground · beams sweep on a clock',
+  hook: 'HOLD Q, RELEASE: WEAVE FROM SHADE TO SHADE BETWEEN THE SWEEPING BEAMS',
   brief: "Under the glass, two orrery beams sweep the palm house. Gaze, the sentinel at its heart, sees only what a beam touches. Cross between sweeps, throw a shade veil, or weave from shade to shade. Then carry the garden's sun-core out, wrapped or bright.",
   palette: 'glass',
   map: [

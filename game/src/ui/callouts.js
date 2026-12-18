@@ -3,7 +3,7 @@
 const STYLE = {
   nearMiss: { text: 'NEAR MISS', color: '#ffd04a', size: 20 },
   lostSight: { text: 'LOST YOU · STAY IN SHADE', color: '#ff9b3d', size: 14 },
-  core: { text: 'CORE TAKEN · HOLD C TO SHROUD IT', color: '#fff3c4', size: 16 },
+  core: { text: 'CORE TAKEN · HOLD C TO WRAP IT', color: '#fff3c4', size: 16 },
   lampsDie: { text: 'ITS LAMP DIES · YOU ARE THE LIGHT NOW', color: '#ffd77a', size: 14 },
   bellSwing: { text: 'THE VAULT BELL SWINGS · LEAVE', color: '#ff9b3d', size: 14 },
   relic: { text: '+ STAR RELIC', color: '#ffd77a', size: 15 },
@@ -20,22 +20,32 @@ export function createCallouts() {
   return { list: [], lastExitLocked: -10 };
 }
 
+// Below the field's headline banner, a callout never lands on another one: it stacks up, or down
+// when it would run into the banner.
+const TOP = 48;
+function place(cs, x, y) {
+  const busy = (yy) => cs.list.some((c) => Math.abs(c.y - yy) < 18 && Math.abs(c.x - x) < 240);
+  while (busy(y) && y >= TOP) y -= 20;
+  if (y < TOP) for (y = TOP; busy(y); ) y += 20;
+  return y;
+}
+
 export function calloutFromFx(cs, fx, time) {
   if (fx.type === 'spotted') {
-    cs.list.push({ x: fx.x, y: fx.y - 44, text: `SPOTTED BY ${fx.name.toUpperCase()}!`, color: '#ff4a4a', size: 17, life: 1.8, max: 1.8 });
+    cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y - 44), text: `SPOTTED BY ${fx.name.toUpperCase()}!`, color: '#ff4a4a', size: 17, life: 1.8, max: 1.8 });
     return;
   }
   if (fx.type === 'dazzle') {
-    cs.list.push({ x: fx.x, y: fx.y - 72, text: `${fx.name.toUpperCase()} DAZZLED · BLIND`, color: '#fff3c4', size: 15, life: 1.8, max: 1.8 });
+    cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y - 72), text: `${fx.name.toUpperCase()} DAZZLED · BLIND`, color: '#fff3c4', size: 15, life: 1.8, max: 1.8 });
     return;
   }
   if (fx.type === 'weaveFailed') {
-    cs.list.push({ x: fx.x, y: fx.y - 26, text: fx.reason, color: '#ff8080', size: 13, life: 1.4, max: 1.4 });
+    cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y - 26), text: fx.reason, color: '#ff8080', size: 13, life: 1.4, max: 1.4 });
     return;
   }
   if (fx.type === 'item') {
     const name = { pass: 'STAFF PASS', schematics: 'VAULT SCHEMATICS', seal: "WARDEN'S SEAL", lens: 'SUN-LENS' }[fx.kind] ?? 'PRIZE';
-    cs.list.push({ x: fx.x, y: fx.y - 30, text: `${name} TAKEN`, color: '#fff3c4', size: 16, life: 2.4, max: 2.4 });
+    cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y - 30), text: `${name} TAKEN`, color: '#fff3c4', size: 16, life: 2.4, max: 2.4 });
     return;
   }
   if (fx.type === 'exitLocked') {
@@ -46,15 +56,13 @@ export function calloutFromFx(cs, fx, time) {
   if (!s) return;
   const lift = { lampsDie: 6, bellSwing: -58 }[fx.type] ?? -26;
   const life = fx.type === 'core' || fx.type === 'lampsDie' || fx.type === 'bellSwing' ? 2.6 : 1.6;
-  let y = fx.y + lift;
-  while (cs.list.some((c) => Math.abs(c.y - y) < 18 && Math.abs(c.x - fx.x) < 240)) y -= 20; // stack, never overlap
-  cs.list.push({ x: fx.x, y, text: s.text, color: s.color, size: s.size, life, max: life });
+  cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y + lift), text: s.text, color: s.color, size: s.size, life, max: life });
 }
 
 export function updateCallouts(cs, dt) {
   for (const c of cs.list) {
     c.life -= dt;
-    c.y -= 16 * dt;
+    c.y = Math.max(TOP - 6, c.y - 16 * dt);
   }
   cs.list = cs.list.filter((c) => c.life > 0);
 }

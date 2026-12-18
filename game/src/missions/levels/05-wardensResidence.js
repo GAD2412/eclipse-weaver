@@ -11,6 +11,7 @@ export default {
   objective: "Take the warden's seal from the command room",
   par: 45, // seconds for the UNDER PAR seal
   teaches: 'guards call each other · a chime pulls a patrol away',
+  hook: 'ONE GUARD SEES YOU AND ALL OF THEM COME · THROW THE LEVER, MOVE THE PATROL',
   brief: "The warden's seal lies in the command room. Any guard who sees you shouts for the rest. Ring a chime to pull Sable off the barracks, or throw the watch lever in the kitchen to post her across the house. It clanks, and Marrow walks the kitchen.",
   palette: 'residence',
   items: [{ x: 29, y: 2, kind: 'seal' }],

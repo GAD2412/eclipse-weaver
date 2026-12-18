@@ -12,6 +12,7 @@ export default {
   objective: 'Take the staff pass from the reception desk',
   par: 35, // seconds for the UNDER PAR seal
   teaches: 'a staff pass opens the checkpoint gates',
+  hook: 'SHADE HIDES YOU, LIGHT GIVES YOU AWAY · LIFT A STAFF PASS AND THE GATES OPEN',
   brief: 'The masked ball fills the palace with light. Lift a staff pass from the cloakroom desk, then slip through a checkpoint gate into the inner palace, where the Last Light is kept.',
   palette: 'sandstone',
   map: [

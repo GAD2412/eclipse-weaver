@@ -10,6 +10,7 @@ export default {
   objective: 'Light the sun-eye, open the tower, take the Sun-Lens',
   par: 65, // seconds for the UNDER PAR seal
   teaches: 'one beam: dazzle a guard, key a sun-eye, open a gate',
+  hook: 'ONE MIRROR, THREE CONSEQUENCES: BLIND A GUARD, LIGHT THE EYE, OPEN THE GATE',
   brief: "The Sun-Lens that opens the final vault is kept in the heliograph tower. Its terrace gate answers only to sunlight on its brass eye. Tilt the terrace mirror (E): the beam blinds Gnomon, wakes the eye, and the gate grinds open. Every guard on the terrace hears it, so be gone before they come.",
   palette: 'terrace',
   map: [

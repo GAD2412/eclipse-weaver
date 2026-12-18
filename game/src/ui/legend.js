@@ -11,7 +11,7 @@ const ROWS = [
   { icon: 'shade', text: 'Shade · lit floor gives you away' },
   { icon: 'ring', text: 'Sound · who it reaches, hears' },
   { icon: 'curtain', text: 'Alcove · E to hide' },
-  { icon: 'core', text: 'Light-core · opens the exit' },
+  { icon: 'core', text: 'Sun-core · lights you up · C wraps it' },
 ];
 
 export function drawLegend(ctx, y) {

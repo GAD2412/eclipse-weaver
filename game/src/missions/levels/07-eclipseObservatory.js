@@ -10,6 +10,7 @@ export default {
   objective: 'Steal both cores of the Last Artificial Sun',
   par: 55, // seconds for the UNDER PAR seal
   teaches: 'everything at once · two cores, one way out',
+  hook: 'TWO STOLEN SUNS, ONE WAY OUT · CARRY THEIR LIGHT THROUGH THE DARK',
   brief: "The last two cores feed the artificial sun that keeps the city in eclipse. Lift one from each star room. Each theft kills the room's lamps and rings the vault bell, and then you are the brightest thing in the dark. Wrap the light and creep, or run lit for the west wing gate.",
   palette: 'observatory',
   map: [

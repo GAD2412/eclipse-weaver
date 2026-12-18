@@ -9,18 +9,30 @@ shadow-weaver who turns bronze sun-screens and drops shutters to move real shado
 heliograph mirrors to throw sunbeams that blind the wardens, and steps through the shade itself. The shadows you
 weave hide you, but the gears grind loud enough to be heard and a beam lights you up as well as them.
 
-![The Heliograph Terrace: two mirror beams dazzle Gnomon and Brisa while the weaver, in shade at the tower door, aims a weave deeper into the dark](screenshots/01-terrace-two-guards-dazzled-weave-aimed.jpg)
+Then you steal the sun. In the foundry, the conservatory and the observatory the prize is a light-core, and it
+burns in your hands: its lamps die, the vault bell rings, and you are the brightest thing in the dark until you
+wrap it.
+
+![The Heliograph Terrace: one mirror beam blinds Gnomon and lights the brass sun-eye, the tower gate grinds open, Brisa is blinded by a second beam, and the weaver aims a weave back into the shade](screenshots/01-terrace-one-mirror-blinds-two-guards-opens-the-gate-weave-aimed.jpg)
 
 ## The game
 
-- **Seven handcrafted missions** across the districts of Orrery, each teaching one new idea: sun-screens, shutters
-  and machine noise, sweeping beams and sentinels, lamplighters, guards who call each other, heliograph mirrors,
-  and a finale with two light-cores and one way out. Missions unlock in order; your best rank and score are saved.
+- **A seven-chapter palace heist**, each chapter with its own prize and its own trick: lift a staff pass at the
+  masquerade, steal the foundry's pilot sun (over the furnace, or throw the damper to open the service gate),
+  weave through the conservatory's sweeping beams, recover the vault schematics from the archive, take the
+  warden's seal (throw the watch lever and a patrol changes its round), light a sun-eye to open the heliograph
+  tower, and carry both cores of the Last Artificial Sun out of the observatory. Missions unlock in order.
+- **The Stolen Sun.** A lifted light-core is a real light in your hands, in the same light list every guard uses:
+  it lights you and the floor around you, its plinth lamps die, and the vault bell rings 2.5 s later and draws
+  the nearest guards. A guard who glimpses the glow from beyond his sight goes to look at the light, not at you.
+  Hold C to wrap it: dim and slow, no sprint, no weave. A weave still only lands in the room's own shade.
+- **Gates.** Staff-pass gates, lever gates and sun-eye gates block bodies, sight and light while shut. They grind
+  as they move, so guards come to see, and never close on anyone standing in the doorway.
 - **The shadow weave (Q).** Hold Q to see a thread to the cursor, release to step along it: silent, up to about
   four tiles, but only onto shaded floor and never through a wall or screen. Two threads per mission; a spent
   thread re-spins after six seconds of rest in deep shadow.
 - **Heliograph mirrors (E).** Tilting a mirror swings its sunbeam. The beam stops at walls and screens, lights the
-  floor it crosses, and dazzles any guard in it: blind for 4.5 seconds, then shading his eyes for six. A guard
+  floor it crosses, keys any brass sun-eye it rests on, and dazzles any guard in it: blind for 4.5 seconds, then shading his eyes for six. A guard
   whose round crosses a beam is blinded on every lap, a rhythm you can learn.
 - **Light is the stealth.** Every lamp and beam casts a visibility polygon against the walls and devices. The same
   polygons draw the light on screen and decide how fast a guard notices you, so what looks safe is safe.
@@ -53,7 +65,8 @@ weave hide you, but the gears grind loud enough to be heard and a beam lights yo
 | WASD or arrows | move |
 | Shift (hold) | sneak: slow and quiet |
 | Space (hold) | sprint: fast and loud |
-| E | turn a sun-screen, tilt a mirror, work a shutter, hide in an alcove |
+| E | turn a sun-screen, tilt a mirror, work a shutter or lever, hide in an alcove |
+| C (hold) | wrap a stolen core: dim and slow |
 | Q (hold, release) | weave: step through shade to the cursor |
 | 1 2 3, then click | pick a tool and throw it |
 | Tab (hold) | show the guards' patrol routes |

@@ -8,7 +8,7 @@ export function drawYouTag(ctx, p, text, color) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const w = ctx.measureText(text).width + 10;
-  const y = p.y - 28;
+  const y = p.y - 32;
   ctx.fillStyle = 'rgba(14, 10, 30, 0.8)';
   ctx.fillRect(p.x - w / 2, y - 7, w, 14);
   ctx.strokeStyle = color;
@@ -28,9 +28,9 @@ export function drawNameTag(ctx, g) {
   const text = g.name.toUpperCase();
   const w = ctx.measureText(text).width + 8;
   ctx.fillStyle = 'rgba(22, 16, 38, 0.72)';
-  ctx.fillRect(g.x - w / 2, g.y + 20, w, 13);
+  ctx.fillRect(g.x - w / 2, g.y + 24, w, 13);
   ctx.fillStyle = STATE_COLORS[g.state] ?? '#f5edd5';
-  ctx.fillText(text, g.x, g.y + 27);
+  ctx.fillText(text, g.x, g.y + 31);
   ctx.restore();
 }
 
@@ -41,7 +41,7 @@ export function drawStateMark(ctx, g, time) {
   if (g.state === 'alert') mark = '!';
   if (!mark) return;
   const color = STATE_COLORS[g.state];
-  const y = g.y - 34 + Math.sin(time * 6) * 1.5;
+  const y = g.y - 38 + Math.sin(time * 6) * 1.5;
   ctx.save();
   ctx.fillStyle = '#1a1026';
   ctx.beginPath();

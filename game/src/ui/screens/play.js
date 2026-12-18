@@ -10,6 +10,7 @@ import { drawTopBar, drawToolbelt } from '../hud.js';
 import { drawWardenRoster } from '../wardenRoster.js';
 import { drawWeaverStatus } from '../exposureMeter.js';
 import { drawLegend } from '../legend.js';
+import { drawHeadline } from '../headline.js';
 import { drawCampaignPanel } from '../campaignPanel.js';
 import { createPauseMenu, updatePauseMenu, drawPauseMenu } from './pauseMenu.js';
 import { CAMPAIGN } from '../../missions/campaign.js';
@@ -142,6 +143,7 @@ export function createPlayScreen(app, { index }) {
         return planWeave(m, w.x, w.y, (x, y) => shadeAt(m, x, y));
       })() : null;
       renderScene(ctx, sr, m, { dt: pause.open ? 0 : dt, shake, showRoutes: routesHeld || settings.showRoutes, reducedFx: settings.reducedFx, aim, weavePlan });
+      drawHeadline(ctx, m);
       drawTopBar(ctx, m, index + 1, CAMPAIGN.length);
       drawToolbelt(ctx, m);
       let y = FIELD_Y;

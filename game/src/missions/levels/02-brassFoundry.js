@@ -11,6 +11,7 @@ export default {
   objective: "Steal the foundry's pilot sun from the crucible",
   par: 40, // seconds for the UNDER PAR seal
   teaches: 'gears drown your steps · shutters cut the light',
+  hook: 'GEARS DROWN YOUR STEPS · THROW THE DAMPER AND THE SERVICE GATE OPENS',
   brief: "The foundry burns a pilot sun to cast its gears. Steal it, and its light goes with you. Cross the loud furnace grating past Clank, keeping to the gear hum, or throw the damper lever in the ore yard to open the pattern shop's service gate.",
   palette: 'foundry',
   levers: [{ x: 6.5, y: 2.5, label: 'damper lever' }],

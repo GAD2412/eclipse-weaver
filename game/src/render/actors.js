@@ -20,7 +20,7 @@ export function drawPlayer(ctx, p, exposure, time, sun = null) {
   }
   const shaded = exposure < 0.42;
   ctx.rotate(p.facing);
-  ctx.scale(1.2, 1.2);
+  ctx.scale(1.5, 1.5);
   drawWeaverFigure(ctx, p, shaded, time, COLORS.weave);
   if (sun?.cores) drawCarriedSun(ctx, sun, time);
   ctx.restore();
@@ -72,16 +72,16 @@ export function drawGuard(ctx, g, time) {
     ctx.strokeStyle = 'rgba(0,0,0,0.35)';
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(0, 0, 21, 0, Math.PI * 2);
+    ctx.arc(0, 0, 25, 0, Math.PI * 2);
     ctx.stroke();
     ctx.strokeStyle = STATE_COLORS[g.state === 'patrol' || g.state === 'return' ? 'suspicious' : g.state];
     ctx.beginPath();
-    ctx.arc(0, 0, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * g.suspicion);
+    ctx.arc(0, 0, 25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * g.suspicion);
     ctx.stroke();
   }
   ctx.rotate(g.dir);
   ctx.translate(bob * 0.3, 0);
-  ctx.scale(1.2, 1.2);
+  ctx.scale(1.5, 1.5);
   drawGuardFigure(ctx, g, time);
   ctx.restore();
   drawNameTag(ctx, g);
