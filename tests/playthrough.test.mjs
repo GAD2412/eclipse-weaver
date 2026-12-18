@@ -13,6 +13,8 @@ const ROUTES = {
   // Carrying a stolen sun out: the residence needs the chime to draw Sable off the study door, and in
   // the observatory the weaver waits, core wrapped, in the darkened star room until Hesper turns.
   'wardens-residence': [[29, 2], [28, 5, 'T', 20, 10, 'chime'], [28, 14]],
+  // The conservatory's vault bell draws Fennel and Coil to the plinth: wait, core wrapped, in the vault alcove.
+  'glass-conservatory': [[29, 2], [30, 5, 'W', 6], [28, 12], [27, 19]],
   'eclipse-observatory': [[27, 15], [27, 13], [29, 2], [24, 2], [16, 2], [8, 2], [2, 2], [2, 6, 'W', 3], [4, 10], [4, 12], [3, 19]],
 };
 

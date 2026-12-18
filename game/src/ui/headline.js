@@ -1,30 +1,15 @@
-// The headline over the top of the field: one line that says what matters right now. It shows the
-// mission's own trick until something bigger happens — the hunt, or the sun in your hands — and
-// a slim strip along the bottom counts what the campaign holds, read from the levels themselves.
-import { FIELD_X, FIELD_Y, FIELD_W, FIELD_H } from '../render/layout.js';
+// The headline over the top of the field: one short line that says what matters right now. It
+// shows the mission's own trick until something bigger happens: the hunt, or the sun in your hands.
+import { FIELD_X, FIELD_Y, FIELD_W } from '../render/layout.js';
 import { COLORS } from './theme.js';
 import { alarmSummary } from './hud.js';
-import { CAMPAIGN } from '../missions/campaign.js';
-import { TOOLS } from '../tools/toolbelt.js';
 
 export function headlineFor(m) {
-  if (alarmSummary(m).level === 3) return { text: 'HUNTED · BREAK THEIR SIGHT: THEY SEARCH WHERE THEY LAST SAW YOU', color: COLORS.alarm };
-  if (m.sun.radius > 0 && m.sun.wrapped) return { text: 'SUN WRAPPED · DIM AND SLOW, NO WEAVE · LET GO OF C TO RUN', color: COLORS.weave };
-  if (m.sun.radius > 0) return { text: 'YOU STOLE THE SUN · NOW EVERY GUARD CAN SEE IT · HOLD C TO WRAP IT', color: COLORS.sun };
+  if (alarmSummary(m).level === 3) return { text: 'HUNTED · BREAK SIGHT, THEY SEARCH YOUR LAST SPOT', color: COLORS.alarm };
+  if (m.sun.radius > 0 && m.sun.wrapped) return { text: 'SUN WRAPPED · DIM, SLOW, NO WEAVE', color: COLORS.weave };
+  if (m.sun.radius > 0) return { text: 'YOU CARRY THE SUN · ITS LIGHT GIVES YOU AWAY · C WRAPS IT', color: COLORS.sun };
   return { text: m.level.hook, color: COLORS.sun };
 }
-
-const sum = (key) => CAMPAIGN.reduce((n, l) => n + (l[key]?.length ?? 0), 0);
-const kinds = new Set(CAMPAIGN.flatMap((l) => l.guards.map((g) => g.kind))).size;
-export const CAMPAIGN_FACTS = [
-  `${CAMPAIGN.length} HEISTS`,
-  `${sum('guards')} GUARDS OF ${kinds} KINDS`,
-  `${sum('screens')} SUN-SCREENS`,
-  `${sum('mirrors')} MIRRORS`,
-  `${sum('gates')} GATES`,
-  `${Object.keys(TOOLS).length} TOOLS`,
-  'EVERY HEIST PROVEN UNSEEN BY A BOT',
-].join(' · ');
 
 function banner(ctx, text, color, cy, size) {
   ctx.font = `800 ${size}px "Avenir Next", "Segoe UI", Arial, sans-serif`;
@@ -46,7 +31,5 @@ export function drawHeadline(ctx, m) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   banner(ctx, h.text, h.color, FIELD_Y + 16, 18);
-  ctx.globalAlpha = 0.92;
-  banner(ctx, CAMPAIGN_FACTS, COLORS.textDim, FIELD_Y + FIELD_H - 11, 11);
   ctx.restore();
 }

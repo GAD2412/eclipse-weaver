@@ -73,7 +73,7 @@ export function renderScene(ctx, sr, m, opts) {
   drawPlayer(ctx, m.player, m.exposure, m.time, m.sun);
   drawLastSeenMarkers(ctx, m.guards, m.time);
   drawRoomLabels(ctx, m.level);
-  drawHints(ctx, m.level);
+  drawHints(ctx, m.level, m.player);
   drawSpeechBubbles(ctx, m.guards, m.player);
   drawParticles(ctx, sr.particles);
   drawCallouts(ctx, sr.callouts);

@@ -76,9 +76,6 @@ for (const level of CAMPAIGN) {
   });
 }
 
-test('every mission has a headline, and the campaign facts strip counts what the levels hold', async () => {
-  const { CAMPAIGN_FACTS } = await import('../game/src/ui/headline.js');
-  for (const level of CAMPAIGN) assert.ok(level.hook && level.hook.length <= 80, level.id);
-  const guards = CAMPAIGN.reduce((n, l) => n + l.guards.length, 0);
-  assert.match(CAMPAIGN_FACTS, new RegExp(`^${CAMPAIGN.length} HEISTS · ${guards} GUARDS OF 4 KINDS`));
+test('every mission has a short headline', () => {
+  for (const level of CAMPAIGN) assert.ok(level.hook && level.hook.length <= 56, level.id);
 });

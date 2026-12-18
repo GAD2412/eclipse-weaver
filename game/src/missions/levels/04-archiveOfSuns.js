@@ -9,7 +9,7 @@ export default {
   objective: 'Recover the vault schematics from the restricted vault',
   par: 40, // seconds for the UNDER PAR seal
   teaches: 'lamplighters carry light into the shade',
-  hook: 'LAMPLIGHTERS CARRY LIGHT INTO THE SHADE · TURN A SUN-SCREEN TO HIDE',
+  hook: 'LAMPLIGHTERS CARRY LIGHT · TURN A SCREEN TO HIDE',
   brief: 'The vault schematics are kept in the restricted vault. The stacks stay dark to spare the star-charts, so Wick and Tallow walk them with lanterns: read their pools of light and slip down a parallel aisle.',
   palette: 'archive',
   items: [{ x: 29, y: 2, kind: 'schematics' }],

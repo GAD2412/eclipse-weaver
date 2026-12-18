@@ -23,13 +23,17 @@ export function drawRoomLabels(ctx, level) {
   ctx.restore();
 }
 
-export function drawHints(ctx, level) {
+/** Floor hints, each shown only while the weaver is within a few tiles of it. */
+export function drawHints(ctx, level, player) {
   ctx.save();
   ctx.font = 'italic 600 12px "Avenir Next", Arial, sans-serif';
   ctx.textAlign = 'center';
   for (const h of level.hints ?? []) {
     const x = h.x * TILE;
     const y = h.y * TILE;
+    const near = 1 - (Math.hypot(player.x - x, player.y - y) - TILE * 4) / (TILE * 2);
+    if (near <= 0) continue;
+    ctx.globalAlpha = Math.min(1, near);
     ctx.fillStyle = 'rgba(14, 40, 44, 0.8)';
     const w = ctx.measureText(h.text).width + 12;
     ctx.fillRect(x - w / 2, y - 10, w, 19);
