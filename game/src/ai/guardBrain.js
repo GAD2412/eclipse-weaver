@@ -63,6 +63,7 @@ export function updateGuardBrain(guard, ctx, dt) {
 
   const seen = evaluateGuardVision(guard, ctx.player, ctx.segments, ctx.exposure);
   guard.seesPlayer = seen.visible;
+  guard.sightRate = seen.visible && !seen.glow ? seen.rate : 0; // for the on-map 'alarm in' readout
   // Any sighting is a clue for a guard still on his round, but once he is investigating, searching
   // or chasing, only a clear sighting gives him a fix: a glimpse in shade raises suspicion and
   // nothing more, so slipping into deep shade throws off the chase.

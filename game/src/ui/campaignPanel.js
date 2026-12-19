@@ -20,7 +20,7 @@ export function drawCampaignPanel(ctx, y, currentIndex, save, maxBottom, current
     const current = i === currentIndex;
     ctx.font = current ? FONT.uiBold : FONT.uiSmall;
     ctx.fillStyle = current ? COLORS.amber : i < save.unlocked ? COLORS.text : COLORS.textDim;
-    ctx.fillText(`${current ? '▸' : best ? '✓' : ' '} ${i + 1}. ${l.name}`, PANEL_X + 10, ry);
+    ctx.fillText(fitName(ctx, `${current ? '▸' : best ? '✓' : ' '} ${i + 1}. ${l.name}`, PANEL_W - 24 - watchesFor(l).length * 11), PANEL_X + 10, ry);
     const watches = watchesFor(l);
     watches.forEach((w, k) => {
       const px = PANEL_X + PANEL_W - 12 - (watches.length - 1 - k) * 11;
@@ -36,6 +36,12 @@ export function drawCampaignPanel(ctx, y, currentIndex, save, maxBottom, current
   });
   ctx.restore();
   return y + h;
+}
+
+function fitName(ctx, text, width) {
+  if (ctx.measureText(text).width <= width) return text;
+  while (text.length > 4 && ctx.measureText(`${text}…`).width > width) text = text.slice(0, -1);
+  return `${text}…`;
 }
 
 export { RANK_COLOR };

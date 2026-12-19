@@ -35,6 +35,10 @@ export function calloutFromFx(cs, fx, time) {
     cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y - 44), text: `SPOTTED BY ${fx.name.toUpperCase()}!`, color: '#ff4a4a', size: 17, life: 1.8, max: 1.8 });
     return;
   }
+  if (fx.type === 'nearMiss' && fx.name) {
+    cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y - 30), text: `NEAR MISS · ${fx.name.toUpperCase()} LOST INTEREST`, color: '#ffd04a', size: 17, life: 2, max: 2 });
+    return;
+  }
   if (fx.type === 'dazzle') {
     cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y - 72), text: `${fx.name.toUpperCase()} DAZZLED · BLIND`, color: '#fff3c4', size: 15, life: 1.8, max: 1.8 });
     return;

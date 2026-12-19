@@ -250,7 +250,7 @@ function onGuardEvent(m, type, payload) {
     m.stats.alarms += payload.answered.length ? 1 : 0;
   } else if (type === 'nearMiss') {
     m.stats.nearMisses++;
-    m.fx.push({ type: 'nearMiss', x: m.player.x, y: m.player.y });
+    m.fx.push({ type: 'nearMiss', x: m.player.x, y: m.player.y, name: payload.name });
   } else if (type === 'lostSight') {
     m.fx.push({ type: 'lostSight', x: payload.x, y: payload.y });
   } else if (type === 'caught' && m.status === 'playing') {

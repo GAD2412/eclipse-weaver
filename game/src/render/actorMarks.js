@@ -1,6 +1,25 @@
 // The small marks drawn over actors: the weaver's YOU tag with how exposed you are, each guard's
 // name tag (so the roster maps onto the map), the ? / ! state mark, and dazzle sparks.
 import { STATE_COLORS } from '../ui/theme.js';
+import { SUSPICION } from '../perception/suspicion.js';
+import { FIELD_W } from './layout.js';
+
+/**
+ * What a guard is about to do, read from his brain: how long until he raises the alarm while he
+ * sees you, how long until he calms down once he does not, what he is checking, how long he will
+ * search. Null while he walks his round untroubled.
+ */
+export function guardIntent(g) {
+  const s = g.suspicion;
+  if (g.dazzle > 0) return null;
+  if (g.state === 'alert') return g.seesPlayer ? 'CHASING YOU' : 'LOST YOU · HUNTING';
+  if (g.seesPlayer && g.sightRate > 0) return `SEES YOU · ALARM IN ${Math.max(0, (SUSPICION.spottedAt - s) / g.sightRate).toFixed(1)}s`;
+  if (g.state === 'search') return `SEARCHING · ${Math.max(0, g.searchLeft ?? 0).toFixed(0)}s LEFT`;
+  if (g.state === 'investigate') return 'COMING TO LOOK';
+  if (g.state === 'suspicious') return `UNSURE · CALM IN ${Math.max(0, (s - 0.06) / SUSPICION.decay).toFixed(1)}s`;
+  if (g.state === 'return') return 'BACK TO HIS ROUND';
+  return null;
+}
 
 export function drawYouTag(ctx, p, text, color) {
   ctx.save();
@@ -31,6 +50,17 @@ export function drawNameTag(ctx, g) {
   ctx.fillRect(g.x - w / 2, g.y + 17, w, 13);
   ctx.fillStyle = STATE_COLORS[g.state] ?? '#f5edd5';
   ctx.fillText(text, g.x, g.y + 24);
+  const intent = guardIntent(g);
+  if (intent) {
+    ctx.font = '800 9px "Avenir Next", Arial, sans-serif';
+    const iw = ctx.measureText(intent).width + 8;
+    // Kept inside the field: the actor layer is drawn 1.3x about the guard, so allow for that.
+    const ix = Math.max(iw * 0.65 + 2, Math.min(FIELD_W - iw * 0.65 - 2, g.x));
+    ctx.fillStyle = 'rgba(22, 16, 38, 0.85)';
+    ctx.fillRect(ix - iw / 2, g.y + 31, iw, 12);
+    ctx.fillStyle = g.seesPlayer || g.state === 'alert' ? '#ff6a5a' : STATE_COLORS[g.state] ?? '#f5edd5';
+    ctx.fillText(intent, ix, g.y + 37.5);
+  }
   ctx.restore();
 }
 
