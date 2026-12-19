@@ -1,8 +1,7 @@
 // A small picture of a mission's map for the menus: the real floor and walls drawn by the same
 // renderer as the game, with dots for the guards' posts, the light-cores and the exit.
 import { parseTilemap } from '../world/tilemap.js';
-import { drawFloor } from './floor.js';
-import { drawWallsAndProps } from './walls.js';
+import { drawDistrict } from './district.js';
 import { FIELD_W, FIELD_H } from './layout.js';
 
 const cache = new Map();
@@ -14,8 +13,7 @@ function fullMap(level) {
   canvas.height = FIELD_H;
   const ctx = canvas.getContext('2d');
   const map = parseTilemap(level.map);
-  drawFloor(ctx, map, level.palette);
-  drawWallsAndProps(ctx, map, level.palette);
+  drawDistrict(ctx, map, level);
   ctx.fillStyle = 'rgba(28, 22, 84, 0.35)';
   ctx.fillRect(0, 0, FIELD_W, FIELD_H);
   const dot = (x, y, r, color) => {

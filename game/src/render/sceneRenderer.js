@@ -2,8 +2,7 @@
 // floor and walls, light and shade, devices, cones, sounds, actors, then words.
 import { drawGates, drawReceivers, drawLevers, drawItems } from './securityArt.js';
 import { FIELD_X, FIELD_Y, FIELD_W, FIELD_H } from './layout.js';
-import { drawFloor } from './floor.js';
-import { drawWallsAndProps } from './walls.js';
+import { drawDistrict } from './district.js';
 import { createLightLayer, drawLighting } from './lightLayer.js';
 import { drawVisionCones } from './visionCones.js';
 import { drawSunDouble, drawPlayer, drawGuard } from './actors.js';
@@ -17,17 +16,21 @@ import { createParticles, particlesFromFx, updateParticles, drawParticles, drawD
 import { createCallouts, calloutFromFx, updateCallouts, drawCallouts } from '../ui/callouts.js';
 import { allLights } from '../core/simulation.js';
 import { launch, flightPosition } from '../tools/thrownObject.js';
-import { drawFloorInlays } from './floorInlays.js';
 
 export function createSceneRenderer(m) {
   const base = document.createElement('canvas');
   base.width = FIELD_W;
   base.height = FIELD_H;
   const b = base.getContext('2d');
-  drawFloor(b, m.map, m.level.palette);
-  drawFloorInlays(b, m.level);
-  drawWallsAndProps(b, m.map, m.level.palette);
-  return { base, light: createLightLayer(FIELD_W, FIELD_H), footprints: createFootprints(), particles: createParticles(), callouts: createCallouts(), trails: createWeaveTrails() };
+  drawDistrict(b, m.map, m.level);
+  // Only the stone paths receive shadows. The city below is in daylight.
+  const paths = new Path2D();
+  if (m.level.palette === 'gardens') {
+    m.map.cells.forEach((cell, i) => {
+      if (!cell.solid) paths.rect((i % m.map.width) * 32, Math.floor(i / m.map.width) * 32, 32, 32);
+    });
+  }
+  return { base, paths, light: createLightLayer(FIELD_W, FIELD_H), footprints: createFootprints(), particles: createParticles(), callouts: createCallouts(), trails: createWeaveTrails() };
 }
 
 /** Feed this frame's simulation events to the visual effects. */
@@ -53,7 +56,10 @@ export function renderScene(ctx, sr, m, opts) {
   ctx.clip();
   ctx.drawImage(sr.base, 0, 0);
   drawFootprints(ctx, sr.footprints);
+  ctx.save();
+  if (m.level.palette === 'gardens') ctx.clip(sr.paths);
   const polys = drawLighting(ctx, sr.light, m, allLights(m), m.tools.veils);
+  ctx.restore();
   drawDustInLight(ctx, polys, m.time, opts.reducedFx);
   drawMachines(ctx, m.machines, m.time, m.level.palette);
   drawPatrolRoutes(ctx, m.guards, opts.showRoutes);

@@ -32,7 +32,7 @@ export function drawLighting(ctx, layer, m, lights, veils) {
   const s = layer.ctx;
   s.globalCompositeOperation = 'source-over';
   s.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
-  s.fillStyle = SHADE;
+  s.fillStyle = m.level.palette === 'gardens' ? 'rgba(38, 37, 108, 0.52)' : SHADE;
   s.fillRect(0, 0, layer.canvas.width, layer.canvas.height);
 
   const polys = lights.map((l) => ({ l, poly: lightPolygon(m.shadowCache, l, m.occluders) }));

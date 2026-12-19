@@ -120,7 +120,8 @@ export function drawSunDouble(ctx, image, time) {
   ctx.textAlign = 'center';
   ctx.fillText(`DOUBLE · ${image.life.toFixed(1)}s`, 0, 42);
   ctx.globalAlpha = 0.63 + 0.13 * Math.sin(time * 10);
-  ctx.globalCompositeOperation = 'lighter';
+  ctx.shadowColor = '#ffea6d';
+  ctx.shadowBlur = 9;
   ctx.scale(1.8, 1.8);
   drawWeaverFigure(ctx, image, image.facing, true, time, '#ffce64');
   ctx.restore();

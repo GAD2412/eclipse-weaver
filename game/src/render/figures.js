@@ -404,19 +404,26 @@ export function drawWeaverFigure(ctx, p, dir, shaded, time, weaveColor) {
   ellipse(ctx, look.x * 3, -20.5 + crouch, 2, 2, '#e9fffb', '#0d2f33', 1);
   for (const hx of [-10, 10]) ellipse(ctx, hx + look.x * 2, -9 + crouch, 2.6, 2.6, '#0d2f33', '#e9fffb', 1);
   // Hood, with the dark opening and two glints turned the way the weaver looks.
-  ellipse(ctx, 0, -28 + crouch, 8, 8, shaded ? '#2bb8ac' : weaveColor, '#0d2f33');
-  ctx.beginPath();
-  ctx.moveTo(-1, -36 + crouch);
-  ctx.quadraticCurveTo(-look.x * 6, -42 + crouch, -look.x * 9, -36 + crouch);
-  ctx.strokeStyle = shaded ? '#2bb8ac' : weaveColor;
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  ctx.save();
+  ctx.translate(0, crouch);
+  if (look.x < 0) ctx.scale(-1, 1);
+  const hood = new Path2D('M-10 -22 Q-11 -30 -6 -35 L-13 -41 Q5 -40 9 -30 L11 -21 Q0 -18 -10 -22Z');
+  ctx.fillStyle = shaded ? '#2bb8ac' : weaveColor;
+  ctx.strokeStyle = '#0d2f33';
+  ctx.lineWidth = 1.7;
+  ctx.stroke(hood);
+  ctx.fill(hood);
+  ctx.fillStyle = '#baffee';
+  ctx.fill(new Path2D('M-10 -40 Q4 -39 8 -30 L-1 -35Z'));
+  ctx.fillStyle = '#ffcf58';
+  ctx.fill(new Path2D('M-6 -21 L-2 -19 L-6 -15 L-9 -19Z'));
+  ctx.restore();
   if (look.y > -0.45) {
     const fx = look.x * 3;
-    ellipse(ctx, fx, -27.5 + crouch, 5, 5, '#0d2f33', null);
+    ellipse(ctx, fx, -27.5 + crouch, 6.8, 5.4, '#091833', null);
     ctx.fillStyle = '#e9fffb';
-    ctx.fillRect(fx - 3, -28.5 + crouch, 1.8, 1.8);
-    ctx.fillRect(fx + 1.2, -28.5 + crouch, 1.8, 1.8);
+    ctx.fillRect(fx - 3, -28.5 + crouch, 2.1, 3.3);
+    ctx.fillRect(fx + 1.2, -28.5 + crouch, 2.1, 3.3);
   }
   ctx.restore();
 }

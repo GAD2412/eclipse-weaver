@@ -15,6 +15,7 @@ export function hash2(x, y) {
 // How each district lays its stone: slab size in pixels, whether rows are offset (running bond),
 // the slab colours, the grout and the veining.
 const STONE = {
+  gardens: { w: 64, h: 64, bond: false, base: '#fff4cc', alt: '#ffe5be', grout: '#daab85', inlay: '#af654d' },
   sandstone: { w: 64, h: 64, bond: false, base: '#e6d6b8', alt: '#dccaa6', grout: 'rgba(120, 92, 60, 0.55)', vein: 'rgba(150, 128, 110, 0.35)', inlay: '#c99a3e' },
   foundry: { w: 64, h: 32, bond: true, base: '#cdb48e', alt: '#bfa47e', grout: 'rgba(70, 48, 34, 0.7)', soot: true },
   glass: { w: 48, h: 48, bond: false, base: '#e2d7b8', alt: '#d6c9a6', grout: 'rgba(92, 120, 84, 0.6)' },
