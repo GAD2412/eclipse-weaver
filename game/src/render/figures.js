@@ -35,6 +35,15 @@ function pole(ctx, x0, y0, x1, y1, color, width = 2.5) {
   ctx.stroke();
 }
 
+/** Light from the upper left: a sheen on the near side of a body, shadow on the far side. */
+function sideLight(ctx, r) {
+  const g = ctx.createLinearGradient(-r, -r * 2, r, 0);
+  g.addColorStop(0, 'rgba(255, 246, 220, 0.22)');
+  g.addColorStop(0.45, 'rgba(255, 246, 220, 0)');
+  g.addColorStop(1, 'rgba(10, 6, 26, 0.32)');
+  return g;
+}
+
 function floorShadow(ctx, r) {
   ctx.fillStyle = 'rgba(8, 4, 20, 0.5)';
   ctx.beginPath();
@@ -58,6 +67,8 @@ function coat(ctx, fill, trim, look) {
   ctx.quadraticCurveTo(10, -21, 10, -3);
   ctx.quadraticCurveTo(0, 0, -10, -3);
   ctx.fill();
+  ctx.fillStyle = sideLight(ctx, 10);
+  ctx.fill();
   ctx.stroke();
   // Trim down the front, shifted the way the actor faces; a belt across.
   ctx.strokeStyle = trim;
@@ -70,6 +81,52 @@ function coat(ctx, fill, trim, look) {
   ctx.fillRect(-9, -11, 18, 2.5);
 }
 
+/** Collar at the neck and two brass buttons down the trim. */
+function collarAndButtons(ctx, trim, look) {
+  ctx.fillStyle = trim;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-5, -22.5);
+  ctx.lineTo(look.x * 1.5, -17.5);
+  ctx.lineTo(5, -22.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ffd77a';
+  for (const by of [-14, -7]) {
+    ctx.beginPath();
+    ctx.arc(look.x * 4.3 + (by === -7 ? look.x * 0.6 : 0), by, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** Two sleeved arms with bare hands: the kit-side hand grips at `grip`, the other hangs. */
+function arms(ctx, sleeve, side, grip, skin = SKIN) {
+  const hands = [
+    { sx: side * 9, hx: side * grip.x, hy: grip.y },
+    { sx: -side * 9, hx: -side * 11.5, hy: -7 },
+  ];
+  ctx.lineCap = 'round';
+  for (const a of hands) {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(a.sx, -19);
+    ctx.lineTo(a.hx, a.hy);
+    ctx.stroke();
+    ctx.strokeStyle = sleeve;
+    ctx.lineWidth = 4.6;
+    ctx.stroke();
+    ellipse(ctx, a.hx, a.hy, 2.7, 2.7, skin, INK, 1.2);
+  }
+}
+
+/** Metal shoulder plates for the armoured kinds. */
+function pauldrons(ctx, metal) {
+  for (const sx of [-9, 9]) ellipse(ctx, sx, -20.5, 5, 3.4, metal, INK, 1.3);
+}
+
 /** A head at (0, -28). Faces show only when the actor looks towards the viewer or sideways. */
 function face(ctx, look, skin = SKIN) {
   ellipse(ctx, 0, -28, 7, 7, skin);
@@ -79,6 +136,21 @@ function face(ctx, look, skin = SKIN) {
   ctx.fillStyle = '#1a1026';
   ctx.fillRect(ex - 3.2, ey - 1, 2.2, 2.6);
   ctx.fillRect(ex + 1.2, ey - 1, 2.2, 2.6);
+  // Stern brows and a set mouth; a cheek in shadow on the far side.
+  ctx.strokeStyle = '#1a1026';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(ex - 3.6, ey - 3);
+  ctx.lineTo(ex - 0.8, ey - 2.2);
+  ctx.moveTo(ex + 3.8, ey - 3);
+  ctx.lineTo(ex + 1, ey - 2.2);
+  ctx.moveTo(ex - 1.6, ey + 4.2);
+  ctx.lineTo(ex + 1.8, ey + 4.2);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(120, 50, 40, 0.25)';
+  ctx.beginPath();
+  ctx.arc(3.5, -25.5, 3, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 /** The arm raised across the eyes of a dazzled guard. */
@@ -95,7 +167,7 @@ function shieldArm(ctx, sleeve) {
 // Held kit sits on the side the guard looks to; `side` is +1 or -1.
 const KINDS = {
   warden: {
-    coat: '#c23b3b', trim: '#ffd77a',
+    coat: '#c23b3b', trim: '#ffd77a', grip: { x: 12, y: -17 }, metal: '#8d97a8',
     back(ctx) {},
     kit(ctx, look, side) {
       // Halberd held upright beside the body, blade outwards.
@@ -127,7 +199,7 @@ const KINDS = {
     },
   },
   sentinel: {
-    coat: '#4f6fb3', trim: '#e6ecff',
+    coat: '#4f6fb3', trim: '#e6ecff', grip: { x: 12, y: -19 }, metal: '#c9d3e8',
     back(ctx, look) {
       // A cape hangs behind the shoulders.
       ctx.fillStyle = '#2c3f6e';
@@ -179,7 +251,7 @@ const KINDS = {
     },
   },
   lamplighter: {
-    coat: '#e07b1f', trim: '#fff1b8',
+    coat: '#e07b1f', trim: '#fff1b8', grip: { x: 10, y: -13 },
     back(ctx) {},
     kit(ctx, look, side) {
       // A long pole carried forward with a lit lantern hanging from its tip.
@@ -207,7 +279,7 @@ const KINDS = {
     },
   },
   listener: {
-    coat: '#8b4fb3', trim: '#f2d9ff',
+    coat: '#8b4fb3', trim: '#f2d9ff', grip: { x: 11, y: -12 },
     back(ctx) {},
     kit(ctx, look, side) {
       // A hand bell, held ready.
@@ -272,6 +344,9 @@ export function drawGuardFigure(ctx, g, dir, time) {
   k.back(ctx, look);
   boots(ctx, step, '#2a2036');
   coat(ctx, k.coat, k.trim, look);
+  if (!behind) collarAndButtons(ctx, k.trim, look);
+  arms(ctx, k.coat, side, k.grip);
+  if (k.metal) pauldrons(ctx, k.metal);
   face(ctx, look);
   k.hat(ctx, look);
   if (!behind) k.kit(ctx, look, side);
@@ -290,12 +365,16 @@ export function drawWeaverFigure(ctx, p, dir, shaded, time, weaveColor) {
   floorShadow(ctx, 11);
   // Scarf streams away from where the weaver looks, faster at speed.
   const rate = p.pace === 'sprint' ? 16 : 9;
-  ctx.strokeStyle = weaveColor;
-  ctx.lineWidth = 3;
   ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.beginPath();
   ctx.moveTo(0, -21 + crouch);
-  for (let i = 1; i <= 5; i++) ctx.lineTo(-look.x * i * 5, -21 + crouch - look.y * i * 2.5 + Math.sin(time * rate + i) * 2);
+  for (let i = 1; i <= 5; i++) ctx.lineTo(-look.x * i * 5 - (look.x === 0 ? i * 3 : 0), -21 + crouch + i * 1.6 - look.y * i * 1.2 + Math.sin(time * rate + i) * 2);
+  ctx.strokeStyle = '#0d2f33';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.strokeStyle = weaveColor;
+  ctx.lineWidth = 3.8;
   ctx.stroke();
   boots(ctx, step, '#0d2f33');
   ctx.shadowColor = weaveColor;
@@ -309,8 +388,21 @@ export function drawWeaverFigure(ctx, p, dir, shaded, time, weaveColor) {
   ctx.quadraticCurveTo(10, -22 + crouch, 11, -1);
   ctx.quadraticCurveTo(0, 2, -11, -1);
   ctx.fill();
-  ctx.stroke();
   ctx.shadowBlur = 0;
+  ctx.fillStyle = sideLight(ctx, 11);
+  ctx.fill();
+  ctx.stroke();
+  // The cloak parts at the front over a dark lining; a silver clasp at the throat; gloved hands.
+  ctx.fillStyle = '#0d2f33';
+  ctx.beginPath();
+  ctx.moveTo(look.x * 3 - 1.5, -20 + crouch);
+  ctx.lineTo(look.x * 5 - 4, 0);
+  ctx.lineTo(look.x * 5 + 4, 0);
+  ctx.lineTo(look.x * 3 + 1.5, -20 + crouch);
+  ctx.closePath();
+  ctx.fill();
+  ellipse(ctx, look.x * 3, -20.5 + crouch, 2, 2, '#e9fffb', '#0d2f33', 1);
+  for (const hx of [-10, 10]) ellipse(ctx, hx + look.x * 2, -9 + crouch, 2.6, 2.6, '#0d2f33', '#e9fffb', 1);
   // Hood, with the dark opening and two glints turned the way the weaver looks.
   ellipse(ctx, 0, -28 + crouch, 8, 8, shaded ? '#2bb8ac' : weaveColor, '#0d2f33');
   ctx.beginPath();
