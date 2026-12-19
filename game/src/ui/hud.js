@@ -4,9 +4,8 @@ import { VIEW_W, FIELD_X, FIELD_W, BOTTOM_Y } from '../render/layout.js';
 import { COLORS, FONT, drawPanel, drawMeter } from './theme.js';
 import { objectiveText, relicsTaken } from '../missions/objectives.js';
 import { TOOLS } from '../tools/toolbelt.js';
-import { clock, SEALS } from '../missions/scoring.js';
-import { SHIFTS, watchCount } from '../missions/watchShifts.js';
-import { CAMPAIGN } from '../missions/campaign.js';
+import { clock } from '../missions/scoring.js';
+import { SHIFTS } from '../missions/watchShifts.js';
 
 export function alarmSummary(m) {
   let max = 0;
@@ -97,11 +96,6 @@ function fitText(ctx, text, width) {
   return `${t}…`;
 }
 
-// What the whole campaign holds, counted from the level data itself.
-const WATCHES = watchCount(CAMPAIGN);
-const GUARDS = CAMPAIGN.flatMap((l) => l.guards);
-const CAMPAIGN_FACTS = `${CAMPAIGN.length} HEISTS · ${WATCHES} WATCHES · ${GUARDS.length} GUARDS OF ${new Set(GUARDS.map((g) => g.kind)).size} KINDS · ${WATCHES * SEALS.length} MASTERY SEALS`;
-
 export function drawToolbelt(ctx, m) {
   const y = BOTTOM_Y;
   drawPanel(ctx, FIELD_X, y, FIELD_W, 36);
@@ -127,10 +121,9 @@ export function drawToolbelt(ctx, m) {
   }
   ctx.font = FONT.uiSmall;
   ctx.fillStyle = m.prompt ? COLORS.weave : COLORS.textDim;
-  const text = m.prompt ?? `${TOOLS[m.tools.selected].hint} · click to throw · Esc: pause & controls`;
+  const text = m.prompt ?? `${TOOLS[m.tools.selected].hint} · click to throw`;
   ctx.fillText(text, x + 6, y + 13);
-  ctx.font = FONT.label;
-  ctx.fillStyle = COLORS.amber;
-  ctx.fillText(CAMPAIGN_FACTS, x + 6, y + 27);
+  ctx.fillStyle = COLORS.textDim;
+  ctx.fillText('WASD move · Shift sneak · Space sprint · Q weave · E use · Tab routes · R retry · Esc', x + 6, y + 27);
   ctx.restore();
 }
