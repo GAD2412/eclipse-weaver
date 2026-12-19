@@ -25,7 +25,7 @@ export function createSceneRenderer(m) {
   base.width = FIELD_W;
   base.height = FIELD_H;
   const b = base.getContext('2d');
-  drawFloor(b, m.map);
+  drawFloor(b, m.map, m.level.palette);
   drawFloorInlays(b, m.level);
   drawWallsAndProps(b, m.map, m.level.palette);
   return { base, light: createLightLayer(FIELD_W, FIELD_H), footprints: createFootprints(), particles: createParticles(), callouts: createCallouts(), trails: createWeaveTrails() };

@@ -4,6 +4,7 @@ import { TILE, cellAt } from '../world/tilemap.js';
 import { COVER_ART } from './coverProps.js';
 import { drawLandmark } from './landmarks.js';
 import { hash2 } from './floor.js';
+import { drawWall, drawWallOutlines, drawThresholds } from './architecture.js';
 
 // Each district builds in its own stone: [body, inner face, lit rim, shadowed front].
 const WALL_PALETTES = {
@@ -18,15 +19,22 @@ const WALL_PALETTES = {
 
 export function drawWallsAndProps(ctx, map, palette = 'sandstone') {
   const colors = WALL_PALETTES[palette] ?? WALL_PALETTES.sandstone;
+  drawThresholds(ctx, map, colors);
   drawWallShadows(ctx, map);
+  // Contact shadows under every prop first, so a landmark drawn from its top-left tile is never painted over.
+  for (let ty = 0; ty < map.height; ty++) {
+    for (let tx = 0; tx < map.width; tx++) {
+      const c = cellAt(map, tx, ty);
+      if (c.solid && c.kind !== 'wall') drawFloorUnder(ctx, tx * TILE, ty * TILE);
+    }
+  }
   for (let ty = 0; ty < map.height; ty++) {
     for (let tx = 0; tx < map.width; tx++) {
       const c = cellAt(map, tx, ty);
       if (!c.solid) continue;
       const x = tx * TILE;
       const y = ty * TILE;
-      if (c.kind === 'wall') drawWall(ctx, map, tx, ty, x, y, colors);
-      else drawFloorUnder(ctx, x, y);
+      if (c.kind === 'wall') drawWall(ctx, map, tx, ty, palette, colors);
       if (c.kind !== 'wall' && drawLandmark(ctx, map, palette, tx, ty, c.kind)) continue;
       if (c.kind === 'wall' || c.kind === 'machine') {
         if (c.kind === 'machine') drawMachineBase(ctx, x, y);
@@ -42,36 +50,7 @@ export function drawWallsAndProps(ctx, map, palette = 'sandstone') {
       ctx.restore();
     }
   }
-}
-
-// Walls stand WALL_H pixels tall, seen slightly from the south: the top slab is lifted by that much and
-// a south face fills the gap down to the floor. Rows draw north to south, so a nearer wall covers the face behind it.
-const WALL_H = 20;
-function drawWall(ctx, map, tx, ty, x, y, [body, face, rim, front]) {
-  const open = (dx, dy) => {
-    const n = cellAt(map, tx + dx, ty + dy);
-    return n && !n.solid;
-  };
-  const top = y - WALL_H;
-  if (open(0, 1)) {
-    const g = ctx.createLinearGradient(0, y + TILE - WALL_H, 0, y + TILE);
-    g.addColorStop(0, face);
-    g.addColorStop(1, front);
-    ctx.fillStyle = g;
-    ctx.fillRect(x, y + TILE - WALL_H, TILE, WALL_H);
-  }
-  ctx.fillStyle = body;
-  ctx.fillRect(x, top, TILE, TILE);
-  ctx.fillStyle = face;
-  ctx.fillRect(x + 3, top + 3, TILE - 6, TILE - 6);
-  ctx.fillStyle = rim;
-  if (open(0, -1)) ctx.fillRect(x, top, TILE, 3);
-  if (open(-1, 0)) ctx.fillRect(x, top, 3, TILE);
-  if (open(1, 0)) ctx.fillRect(x + TILE - 3, top, 3, TILE);
-  if (open(0, 1)) {
-    ctx.fillStyle = rim;
-    ctx.fillRect(x, top + TILE - 2, TILE, 2);
-  }
+  drawWallOutlines(ctx, map, colors);
 }
 
 // Walls are tall: each casts a soft shadow onto the floor south and east of it, under everything else.
@@ -119,8 +98,6 @@ function drawPropSide(ctx, x, y, kind, [, , , front]) {
 }
 
 function drawFloorUnder(ctx, x, y) {
-  ctx.fillStyle = '#cdb68a';
-  ctx.fillRect(x, y, TILE, TILE);
   ctx.fillStyle = 'rgba(20, 14, 40, 0.3)';
   ctx.fillRect(x + 4, y + 6, TILE - 2, TILE - 2);
 }

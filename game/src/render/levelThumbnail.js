@@ -14,7 +14,7 @@ function fullMap(level) {
   canvas.height = FIELD_H;
   const ctx = canvas.getContext('2d');
   const map = parseTilemap(level.map);
-  drawFloor(ctx, map);
+  drawFloor(ctx, map, level.palette);
   drawWallsAndProps(ctx, map, level.palette);
   ctx.fillStyle = 'rgba(28, 22, 84, 0.35)';
   ctx.fillRect(0, 0, FIELD_W, FIELD_H);

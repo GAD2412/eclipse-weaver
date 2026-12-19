@@ -152,60 +152,111 @@ function standingMirror(ctx, x, y, w, h) {
   ctx.stroke();
 }
 
+/** A reflecting basin: a marble rim, deep water that mirrors the sky, a bronze sun spout. */
 function fountainBasin(ctx, x, y, w, h) {
   shadow(ctx, x, y, w, h);
-  ctx.fillStyle = '#c9b48a';
+  ctx.fillStyle = '#efe4cc';
   ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
-  ctx.fillStyle = '#2b6f8e';
-  ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
-  ctx.strokeStyle = 'rgba(190, 240, 255, 0.55)';
-  ctx.lineWidth = 1.5;
-  for (let i = 1; i <= 3; i++) {
+  ctx.strokeStyle = 'rgba(14, 8, 24, 0.9)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.fillStyle = '#d9a441';
+  ctx.fillRect(x + 4, y + 4, w - 8, 2);
+  const g = ctx.createLinearGradient(x, y + 6, x, y + h - 6);
+  g.addColorStop(0, '#1d5f86');
+  g.addColorStop(1, '#2f8db0');
+  ctx.fillStyle = g;
+  ctx.fillRect(x + 7, y + 7, w - 14, h - 14);
+  // The sky in the water: a pale streak and a few ripple arcs.
+  ctx.fillStyle = 'rgba(220, 245, 255, 0.45)';
+  ctx.fillRect(x + 12, y + 10, (w - 24) * 0.6, 3);
+  ctx.strokeStyle = 'rgba(200, 240, 255, 0.6)';
+  ctx.lineWidth = 2;
+  for (let i = 1; i <= 2; i++) {
     ctx.beginPath();
-    ctx.ellipse(x + w / 2, y + h / 2, (w / 2 - 8) * (i / 3), (h / 2 - 8) * (i / 3), 0, 0, Math.PI * 2);
+    ctx.ellipse(x + w / 2, y + h / 2, 7 * i + 4, 4 * i + 2, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
-  ctx.fillStyle = '#e8d3a0';
+  ctx.fillStyle = '#b07a2a';
   ctx.beginPath();
-  ctx.arc(x + w / 2, y + h / 2, 6, 0, Math.PI * 2);
+  ctx.arc(x + w / 2, y + h / 2, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffe08a';
+  ctx.beginPath();
+  ctx.arc(x + w / 2 - 1, y + h / 2 - 1, 2.5, 0, Math.PI * 2);
   ctx.fill();
 }
 
+/** The Last Artificial Sun: a brass armature cradling a burning core, rings and planets round it. */
 function greatOrrery(ctx, x, y, w, h) {
   const cx = x + w / 2;
   const cy = y + h / 2;
   const r = Math.min(w, h) / 2;
-  ctx.fillStyle = 'rgba(20, 14, 40, 0.45)';
+  ctx.fillStyle = 'rgba(10, 6, 30, 0.5)';
   ctx.beginPath();
-  ctx.arc(cx + 4, cy + 5, r + 10, 0, Math.PI * 2);
+  ctx.arc(cx + 4, cy + 6, r + 2, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#2a2050';
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
+  // Plinth: an eight-sided brass base with a dark well.
+  ctx.fillStyle = '#14102e';
+  octagon(ctx, cx, cy, r);
   ctx.fill();
-  ctx.strokeStyle = '#d9a441';
+  ctx.strokeStyle = '#e0b04a';
   ctx.lineWidth = 3;
   ctx.stroke();
-  for (const [rx, ry, rot] of [[r + 2, r * 0.45, 0.4], [r + 2, r * 0.45, -0.7], [r * 0.7, r * 0.7, 0]]) {
+  ctx.strokeStyle = '#8a6a2a';
+  ctx.lineWidth = 2;
+  octagon(ctx, cx, cy, r - 6);
+  ctx.stroke();
+  // Corona: alternating long and short flame rays.
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const len = i % 2 ? r * 0.62 : r * 0.82;
+    ctx.fillStyle = i % 2 ? '#ff9b3d' : '#ffd36b';
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a - 0.16) * r * 0.32, cy + Math.sin(a - 0.16) * r * 0.32);
+    ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+    ctx.lineTo(cx + Math.cos(a + 0.16) * r * 0.32, cy + Math.sin(a + 0.16) * r * 0.32);
+    ctx.fill();
+  }
+  // Orbital rings with their planets.
+  for (const [rx, ry, rot, pa, pc] of [[r * 0.95, r * 0.36, 0.45, 0.9, '#7fb4ff'], [r * 0.95, r * 0.36, -0.7, 3.8, '#bffcf6'], [r * 0.72, r * 0.72, 0, 2.2, '#ff7a6a']]) {
     ctx.strokeStyle = '#f0c66a';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2);
     ctx.stroke();
-  }
-  ctx.fillStyle = '#fff3c4';
-  ctx.shadowColor = '#ffbf4d';
-  ctx.shadowBlur = 16;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 9, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  for (const [a, d, s, c] of [[0.5, r * 0.7, 4, '#7fb4ff'], [2.6, r + 2, 5, '#ff9b3d'], [4.4, r * 0.95, 3.5, '#bffcf6']]) {
-    ctx.fillStyle = c;
+    const px = cx + Math.cos(pa) * rx * Math.cos(rot) - Math.sin(pa) * ry * Math.sin(rot);
+    const py = cy + Math.cos(pa) * rx * Math.sin(rot) + Math.sin(pa) * ry * Math.cos(rot);
+    ctx.fillStyle = '#14102e';
     ctx.beginPath();
-    ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.6, s, 0, Math.PI * 2);
+    ctx.arc(px, py, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = pc;
+    ctx.beginPath();
+    ctx.arc(px, py, 4.5, 0, Math.PI * 2);
     ctx.fill();
   }
+  // The core itself: white-hot centre in a gold shell.
+  const g = ctx.createRadialGradient(cx - 3, cy - 3, 1, cx, cy, r * 0.34);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.45, '#fff0a8');
+  g.addColorStop(1, '#ffae3d');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#8a4a10';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function octagon(ctx, cx, cy, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+  }
+  ctx.closePath();
 }
 
 function starGlobe(ctx, x, y) {
