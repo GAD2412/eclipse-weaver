@@ -28,10 +28,18 @@ export function drawWallsAndProps(ctx, map, palette = 'sandstone') {
       if (c.kind === 'wall') drawWall(ctx, map, tx, ty, x, y, colors);
       else drawFloorUnder(ctx, x, y);
       if (c.kind !== 'wall' && drawLandmark(ctx, map, palette, tx, ty, c.kind)) continue;
+      if (c.kind === 'wall' || c.kind === 'machine') {
+        if (c.kind === 'machine') drawMachineBase(ctx, x, y);
+        continue;
+      }
+      // Cover stands PROP_H tall: a dark side down to the floor, the dressed top lifted above it.
+      drawPropSide(ctx, x, y, c.kind, colors);
+      ctx.save();
+      ctx.translate(0, -PROP_H);
       if (c.kind === 'crate') (COVER_ART[palette] ?? drawCrate)(ctx, x, y, hash2(tx, ty));
       if (c.kind === 'shelf') drawShelf(ctx, x, y, tx, ty);
       if (c.kind === 'urn') drawUrn(ctx, x, y);
-      if (c.kind === 'machine') drawMachineBase(ctx, x, y);
+      ctx.restore();
     }
   }
 }
@@ -93,6 +101,21 @@ function drawWallShadows(ctx, map) {
       }
     }
   }
+}
+
+const PROP_H = 10;
+function drawPropSide(ctx, x, y, kind, [, , , front]) {
+  ctx.fillStyle = front;
+  if (kind === 'urn') {
+    ctx.beginPath();
+    ctx.ellipse(x + TILE / 2, y + TILE / 2 + 2, 13, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(x + TILE / 2 - 13, y + TILE / 2 - PROP_H, 26, PROP_H + 2);
+    return;
+  }
+  ctx.fillRect(x + 2, y + TILE - PROP_H - 2, TILE - 4, PROP_H);
+  ctx.fillStyle = 'rgba(255, 230, 180, 0.12)';
+  ctx.fillRect(x + 2, y + TILE - PROP_H - 2, TILE - 4, 2);
 }
 
 function drawFloorUnder(ctx, x, y) {

@@ -8,7 +8,7 @@ export function drawYouTag(ctx, p, text, color) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const w = ctx.measureText(text).width + 10;
-  const y = p.y - 32;
+  const y = p.y - 42;
   ctx.fillStyle = 'rgba(14, 10, 30, 0.8)';
   ctx.fillRect(p.x - w / 2, y - 7, w, 14);
   ctx.strokeStyle = color;
@@ -28,9 +28,9 @@ export function drawNameTag(ctx, g) {
   const text = g.name.toUpperCase();
   const w = ctx.measureText(text).width + 8;
   ctx.fillStyle = 'rgba(22, 16, 38, 0.72)';
-  ctx.fillRect(g.x - w / 2, g.y + 24, w, 13);
+  ctx.fillRect(g.x - w / 2, g.y + 17, w, 13);
   ctx.fillStyle = STATE_COLORS[g.state] ?? '#f5edd5';
-  ctx.fillText(text, g.x, g.y + 31);
+  ctx.fillText(text, g.x, g.y + 24);
   ctx.restore();
 }
 
@@ -41,7 +41,7 @@ export function drawStateMark(ctx, g, time) {
   if (g.state === 'alert') mark = '!';
   if (!mark) return;
   const color = STATE_COLORS[g.state];
-  const y = g.y - 38 + Math.sin(time * 6) * 1.5;
+  const y = g.y - 52 + Math.sin(time * 6) * 1.5;
   ctx.save();
   ctx.fillStyle = '#1a1026';
   ctx.beginPath();
@@ -68,7 +68,7 @@ export function drawDazzle(ctx, g, time) {
   for (let i = 0; i < 4; i++) {
     const a = time * 5 + (i * Math.PI) / 2;
     const x = g.x + Math.cos(a) * 15;
-    const y = g.y - 26 + Math.sin(a) * 5;
+    const y = g.y - 22 + Math.sin(a) * 5;
     ctx.beginPath();
     for (let k = 0; k < 8; k++) {
       const r = k % 2 === 0 ? 5 : 1.8;

@@ -7,6 +7,7 @@ import { CAMPAIGN } from '../../missions/campaign.js';
 import { RANK_COLOR } from '../campaignPanel.js';
 import { relicCount, clock } from '../../missions/scoring.js';
 import { drawSeals } from '../seals.js';
+import { watchesFor } from '../../missions/watchShifts.js';
 
 export function createMissionSelectScreen(app) {
   const state = { focus: Math.min(app.save.unlocked, CAMPAIGN.length) - 1, time: 0 };
@@ -56,6 +57,7 @@ export function createMissionSelectScreen(app) {
         ctx.fillText(`${l.guards.length} guards`, c.x + 200, c.y + 124);
         ctx.fillText(`${relicCount(l)} relics`, c.x + 200, c.y + 142);
         ctx.fillText(`par ${clock(l.par)}`, c.x + 200, c.y + 160);
+        ctx.fillText(`${watchesFor(l).length} watches`, c.x + 200, c.y + 106);
         if (best) {
           ctx.font = FONT.uiBold;
           ctx.fillStyle = RANK_COLOR[best.rank];

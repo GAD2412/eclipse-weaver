@@ -47,9 +47,9 @@ setVolume(app.save.settings.volume);
 window.addEventListener('keydown', unlockAudio);
 window.addEventListener('mousedown', unlockAudio);
 
-// A link like index.html#mission=3 opens that mission directly (used when testing a level).
+// A link like index.html#mission=3&watch=2 opens that mission on that watch directly (used when testing a level).
 const deep = /mission=(\d+)/.exec(location.hash);
-if (deep && Number(deep[1]) >= 1 && Number(deep[1]) <= CAMPAIGN.length) app.go('play', { index: Number(deep[1]) - 1 });
+if (deep && Number(deep[1]) >= 1 && Number(deep[1]) <= CAMPAIGN.length) app.go('play', { index: Number(deep[1]) - 1, shift: Number(/watch=(\d)/.exec(location.hash)?.[1] ?? 1) - 1 });
 else app.go('title');
 window.eclipseWeaver = app;
 

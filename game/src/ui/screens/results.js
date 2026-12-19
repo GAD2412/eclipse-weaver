@@ -7,8 +7,9 @@ import { RANK_RULES, relicCount, clock } from '../../missions/scoring.js';
 import { drawSeals } from '../seals.js';
 import { RANK_COLOR } from '../campaignPanel.js';
 import { drawRunMap } from '../../render/runMap.js';
+import { SHIFTS } from '../../missions/watchShifts.js';
 
-export function createResultsScreen(app, { index, outcome, stats, rank, score, caughtBy, newBest, runLog, seals = [] }) {
+export function createResultsScreen(app, { index, shift = 0, outcome, stats, rank, score, caughtBy, newBest, runLog, seals = [] }) {
   const state = { focus: 0, time: 0 };
   const won = outcome === 'extracted';
   const last = index === CAMPAIGN.length - 1;
@@ -20,20 +21,20 @@ export function createResultsScreen(app, { index, outcome, stats, rank, score, c
       for (const code of events.pressed) {
         if (code === 'ArrowRight') state.focus = Math.min(buttons.length - 1, state.focus + 1);
         if (code === 'ArrowLeft') state.focus = Math.max(0, state.focus - 1);
-        if (code === 'KeyR') app.go('play', { index });
+        if (code === 'KeyR') app.go('play', { index, shift });
       }
       const i = navigateButtons(state, buttons, events, app.input.mouse);
       if (i < 0) return;
       const choice = labels[i];
       if (choice === 'NEXT MISSION') app.go('briefing', { index: index + 1 });
       if (choice === 'THE ECLIPSE') app.go('ending');
-      if (choice === 'RETRY FOR A BETTER RANK' || choice === 'TRY AGAIN') app.go('play', { index });
+      if (choice === 'RETRY FOR A BETTER RANK' || choice === 'TRY AGAIN') app.go('play', { index, shift });
       if (choice === 'MISSION SELECT') app.go('missionSelect');
     },
     draw(ctx) {
       drawBackdrop(ctx, state.time, false);
       const level = CAMPAIGN[index];
-      centerText(ctx, `MISSION ${index + 1} · ${level.name.toUpperCase()}`, 70, FONT.uiBold, COLORS.amber);
+      centerText(ctx, `MISSION ${index + 1} · ${level.name.toUpperCase()} · ${SHIFTS[shift].name.toUpperCase()}`, 70, FONT.uiBold, COLORS.amber);
       // Left: the night's route. Right: the verdict and the numbers behind it.
       if (runLog) {
         drawPanel(ctx, 40, 100, 660, 498, 'YOUR ROUTE');

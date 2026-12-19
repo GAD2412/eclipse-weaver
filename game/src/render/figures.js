@@ -1,26 +1,31 @@
-// Top-down figures for the weaver and the four kinds of guard, drawn in local space facing +x.
-// Each kind has its own silhouette so it reads at a glance: the warden's halberd, the
-// lamplighter's lantern pole, the sentinel's spear and plume, the listener's brass ear-horns.
-// Feet step while moving; a dazzled or shading guard lifts an arm across the eyes.
+// The weaver and the four kinds of guard, standing up on the top-down floor so each reads as a
+// person at a glance: a contact shadow, boots, a coat in the kind's colours, a face that turns the
+// way the actor looks (the back of the head when it looks away), and the kind's own kit: the
+// warden's halberd and crested helm, the sentinel's plumed helm, spear and cape, the lamplighter's
+// brimmed hat and lantern pole, the listener's hood and brass ear-horns.
+// Figures are drawn at the actor's position with the feet a little below it, unrotated: the facing
+// shows in the face, the held kit and the vision cone. `look` is the facing as a unit vector.
 
-const INK = '#1a1026';
+const INK = 'rgba(16, 10, 30, 0.9)';
+const SKIN = '#f2c48a';
+const FEET_Y = 10; // the figure stands this far below the actor's point, so its body is centred on it
 
-function blob(ctx, x, y, rx, ry, fill, stroke = INK) {
+function ellipse(ctx, x, y, rx, ry, fill, stroke = INK, width = 1.6) {
   ctx.fillStyle = fill;
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
   if (stroke) {
     ctx.strokeStyle = stroke;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = width;
     ctx.stroke();
   }
 }
 
-function pole(ctx, x0, y0, x1, y1, color, width = 3) {
+function pole(ctx, x0, y0, x1, y1, color, width = 2.5) {
+  ctx.lineCap = 'round';
   ctx.strokeStyle = INK;
   ctx.lineWidth = width + 2;
-  ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(x0, y0);
   ctx.lineTo(x1, y1);
@@ -30,98 +35,219 @@ function pole(ctx, x0, y0, x1, y1, color, width = 3) {
   ctx.stroke();
 }
 
-/** Two feet that swing while walking; `phase` advances with distance walked. */
-function feet(ctx, phase, moving) {
-  const s = moving ? Math.sin(phase) * 5 : 0;
-  blob(ctx, 2 + s, -6, 4.5, 3, '#2a1d33', null);
-  blob(ctx, 2 - s, 6, 4.5, 3, '#2a1d33', null);
+function floorShadow(ctx, r) {
+  ctx.fillStyle = 'rgba(8, 4, 20, 0.5)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r, r * 0.4, 0, 0, Math.PI * 2);
+  ctx.fill();
 }
 
+function boots(ctx, step, color) {
+  ellipse(ctx, -4, -1 - Math.max(0, step) * 2.5, 3.6, 2.6, color, null);
+  ellipse(ctx, 4, -1 - Math.max(0, -step) * 2.5, 3.6, 2.6, color, null);
+}
+
+/** A bell-shaped coat from the hips (y = -3) to the shoulders (y = -22). */
+function coat(ctx, fill, trim, look) {
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-10, -3);
+  ctx.quadraticCurveTo(-10, -21, 0, -23);
+  ctx.quadraticCurveTo(10, -21, 10, -3);
+  ctx.quadraticCurveTo(0, 0, -10, -3);
+  ctx.fill();
+  ctx.stroke();
+  // Trim down the front, shifted the way the actor faces; a belt across.
+  ctx.strokeStyle = trim;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(look.x * 4, -21);
+  ctx.lineTo(look.x * 5, -3);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(16, 10, 30, 0.55)';
+  ctx.fillRect(-9, -11, 18, 2.5);
+}
+
+/** A head at (0, -28). Faces show only when the actor looks towards the viewer or sideways. */
+function face(ctx, look, skin = SKIN) {
+  ellipse(ctx, 0, -28, 7, 7, skin);
+  if (look.y < -0.45) return; // looking away: the back of the head
+  const ex = look.x * 3;
+  const ey = -28.5 + Math.max(0, look.y) * 1.5;
+  ctx.fillStyle = '#1a1026';
+  ctx.fillRect(ex - 3.2, ey - 1, 2.2, 2.6);
+  ctx.fillRect(ex + 1.2, ey - 1, 2.2, 2.6);
+}
+
+/** The arm raised across the eyes of a dazzled guard. */
+function shieldArm(ctx, sleeve) {
+  ctx.fillStyle = sleeve;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(-9, -31.5, 18, 5, 2.5);
+  ctx.fill();
+  ctx.stroke();
+}
+
+// Held kit sits on the side the guard looks to; `side` is +1 or -1.
 const KINDS = {
   warden: {
-    coat: '#c23b3b', trim: '#ffd77a', helm: '#7d8796',
-    gear(ctx) {
-      pole(ctx, -10, 13, 26, 13, '#8a5a2b');
+    coat: '#c23b3b', trim: '#ffd77a',
+    back(ctx) {},
+    kit(ctx, look, side) {
+      // Halberd held upright beside the body, blade outwards.
+      const x = side * 12;
+      pole(ctx, x, 2, x, -42, '#8a5a2b');
       ctx.fillStyle = '#e8edf5';
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(22, 13);
-      ctx.quadraticCurveTo(25, 4, 31, 7);
-      ctx.lineTo(33, 13);
-      ctx.lineTo(31, 19);
-      ctx.quadraticCurveTo(25, 22, 22, 13);
+      ctx.moveTo(x, -42);
+      ctx.quadraticCurveTo(x + side * 10, -44, x + side * 9, -33);
+      ctx.quadraticCurveTo(x + side * 4, -36, x, -34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ellipse(ctx, x, -20, 2.6, 2.6, '#c23b3b', INK, 1.2);
+    },
+    hat(ctx, look) {
+      // Kettle helm with a red crest running front to back.
+      ellipse(ctx, 0, -31, 8.5, 5.5, '#8d97a8');
+      ctx.fillStyle = '#8d97a8';
+      ctx.fillRect(-8.5, -31, 17, 2.5);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(0, -29.5, 9.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      pole(ctx, -look.x * 4, -36, look.x * 4, -37.5, '#ff5a4a', 3);
+    },
+  },
+  sentinel: {
+    coat: '#4f6fb3', trim: '#e6ecff',
+    back(ctx, look) {
+      // A cape hangs behind the shoulders.
+      ctx.fillStyle = '#2c3f6e';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-11, -20);
+      ctx.lineTo(-13 - look.x * 3, -1);
+      ctx.lineTo(13 - look.x * 3, -1);
+      ctx.lineTo(11, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    },
+    kit(ctx, look, side) {
+      const x = side * 12;
+      pole(ctx, x, 2, x, -46, '#d8c9a3', 2.2);
+      ctx.fillStyle = '#e6ecff';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x - 3, -45);
+      ctx.lineTo(x, -53);
+      ctx.lineTo(x + 3, -45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffd77a';
+      ctx.beginPath();
+      ctx.moveTo(x, -44);
+      ctx.lineTo(x + side * 8, -41);
+      ctx.lineTo(x, -38);
+      ctx.fill();
+    },
+    hat(ctx, look) {
+      // Tall plumed helm with a visor bar.
+      ellipse(ctx, 0, -31.5, 8, 6.5, '#c9d3e8');
+      ctx.fillStyle = INK;
+      if (look.y > -0.45) ctx.fillRect(-5 + look.x * 2.5, -30, 10, 2);
+      ctx.fillStyle = '#ffd77a';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-2, -37);
+      ctx.quadraticCurveTo(-look.x * 10, -48, -look.x * 12 + 2, -38);
+      ctx.quadraticCurveTo(-look.x * 5, -40, 2, -37);
+      ctx.fill();
+      ctx.stroke();
+    },
+  },
+  lamplighter: {
+    coat: '#e07b1f', trim: '#fff1b8',
+    back(ctx) {},
+    kit(ctx, look, side) {
+      // A long pole carried forward with a lit lantern hanging from its tip.
+      const x0 = side * 9;
+      const x1 = side * 17 + look.x * 6;
+      pole(ctx, x0, -10, x1, -46, '#6e4a22', 2.2);
+      ctx.save();
+      ctx.fillStyle = '#fff1b8';
+      ctx.shadowColor = '#ffbf4d';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(x1, -40, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.3;
+      ctx.strokeRect(x1 - 4, -45, 8, 9);
+    },
+    hat(ctx) {
+      // Broad-brimmed hat.
+      ellipse(ctx, 0, -32, 12, 3.6, '#5b3a1e');
+      ellipse(ctx, 0, -35, 6.5, 4.5, '#6e4826');
+      ctx.fillStyle = '#ffd77a';
+      ctx.fillRect(-6, -34, 12, 1.6);
+    },
+  },
+  listener: {
+    coat: '#8b4fb3', trim: '#f2d9ff',
+    back(ctx) {},
+    kit(ctx, look, side) {
+      // A hand bell, held ready.
+      const x = side * 11;
+      ellipse(ctx, x, -14, 2.8, 2.8, '#8b4fb3', INK, 1.2);
+      ctx.fillStyle = '#e0a640';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x - 4, -6);
+      ctx.quadraticCurveTo(x - 4, -13, x, -13);
+      ctx.quadraticCurveTo(x + 4, -13, x + 4, -6);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
     },
     hat(ctx) {
-      blob(ctx, 3, 0, 7, 7, this.helm);
-      pole(ctx, -3, 0, 9, 0, '#ff6a5a', 2.5);
-    },
-  },
-  lamplighter: {
-    coat: '#e07b1f', trim: '#fff1b8', helm: '#5b3a1e',
-    gear(ctx) {
-      pole(ctx, -4, 12, 24, 16, '#6e4a22');
-      ctx.save();
-      ctx.fillStyle = '#fff1b8';
-      ctx.shadowColor = '#ffbf4d';
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      ctx.arc(26, 17, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(22, 12.5, 8, 9);
-    },
-    hat(ctx) {
-      blob(ctx, 2, 0, 8.5, 8.5, this.helm);
-      blob(ctx, 4, 0, 5.5, 5.5, '#f2c48a');
-    },
-  },
-  sentinel: {
-    coat: '#4f6fb3', trim: '#e6ecff', helm: '#c9d3e8',
-    gear(ctx) {
-      ctx.fillStyle = '#2c3f6e';
-      ctx.beginPath();
-      ctx.moveTo(-4, -12);
-      ctx.lineTo(-17, -15);
-      ctx.lineTo(-17, 15);
-      ctx.lineTo(-4, 12);
-      ctx.fill();
-      pole(ctx, -12, -13, 30, -13, '#d8c9a3', 2.5);
-      ctx.fillStyle = '#e6ecff';
-      ctx.beginPath();
-      ctx.moveTo(30, -17);
-      ctx.lineTo(38, -13);
-      ctx.lineTo(30, -9);
-      ctx.fill();
-    },
-    hat(ctx) {
-      blob(ctx, -5, 0, 6, 3.5, '#ffd77a', null);
-      blob(ctx, 3, 0, 7, 7, this.helm);
-      ctx.fillStyle = INK;
-      ctx.fillRect(7, -4, 3, 8);
-    },
-  },
-  listener: {
-    coat: '#8b4fb3', trim: '#f2d9ff', helm: '#5a2d78',
-    gear() {},
-    hat(ctx) {
-      blob(ctx, 2, 0, 7, 7, this.helm);
+      // Hood with two great brass ear-horns turned outwards.
       for (const side of [-1, 1]) {
         ctx.fillStyle = '#e0a640';
         ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.moveTo(0, side * 5);
-        ctx.lineTo(-4, side * 17);
-        ctx.quadraticCurveTo(4, side * 20, 9, side * 15);
+        ctx.moveTo(side * 5, -30);
+        ctx.lineTo(side * 15, -38);
+        ctx.quadraticCurveTo(side * 19, -31, side * 15, -25);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
       }
+      ctx.fillStyle = '#5a2d78';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, -29, 8.5, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.lineTo(7, -24);
+      ctx.lineTo(-7, -24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
     },
   },
 };
@@ -130,70 +256,80 @@ export function kindColors(kind) {
   return KINDS[kind] ?? KINDS.warden;
 }
 
-/** A guard in local space (already translated and rotated to its facing). */
-export function drawGuardFigure(ctx, g, time) {
+/** A guard standing at the origin, looking along `dir` (radians). */
+export function drawGuardFigure(ctx, g, dir, time) {
   const k = kindColors(g.kind);
+  const look = { x: Math.cos(dir), y: Math.sin(dir) };
+  const side = look.x >= 0 ? 1 : -1;
   const moving = g.moving && !(g.dazzle > 0);
-  blob(ctx, -1, 3, 15, 13, 'rgba(10, 6, 30, 0.35)', null);
-  feet(ctx, time * 10 + g.x * 0.05, moving);
-  k.gear(ctx);
-  // Body: shoulders across, with the coat's trim at the collar.
-  blob(ctx, -1, 0, 9, 14, k.coat);
-  ctx.strokeStyle = k.trim;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-3, -10);
-  ctx.quadraticCurveTo(-6, 0, -3, 10);
-  ctx.stroke();
-  const shield = g.dazzle > 0 || g.shading > 0;
-  const swing = moving ? Math.sin(time * 10 + g.x * 0.05) * 3 : 0;
-  blob(ctx, 1 - swing, -13, 4, 4, k.coat);
-  if (shield) {
-    // Forearm across the eyes against the glare.
-    pole(ctx, 1, 13, 11, 2, k.coat, 6);
-    blob(ctx, 11, 0, 3.5, 5, '#f2c48a');
-  } else blob(ctx, 1 + swing, 13, 4, 4, k.coat);
-  k.hat(ctx);
+  const step = moving ? Math.sin(time * 10 + g.x * 0.05) : 0;
+  ctx.save();
+  ctx.translate(0, FEET_Y - Math.abs(step) * 1.2);
+  floorShadow(ctx, 13);
+  // Kit carried on the far side is drawn behind the body.
+  const behind = look.y < -0.45;
+  if (behind) k.kit(ctx, look, side);
+  k.back(ctx, look);
+  boots(ctx, step, '#2a2036');
+  coat(ctx, k.coat, k.trim, look);
+  face(ctx, look);
+  k.hat(ctx, look);
+  if (!behind) k.kit(ctx, look, side);
+  if (g.dazzle > 0 || g.shading > 0) shieldArm(ctx, k.coat);
+  ctx.restore();
 }
 
-/** The weaver: hooded cloak, turquoise scarf streaming behind, smaller while sneaking. */
-export function drawWeaverFigure(ctx, p, shaded, time, weaveColor) {
+/** The weaver: a hooded cloak, a turquoise scarf streaming behind, eyes glinting in the hood. */
+export function drawWeaverFigure(ctx, p, dir, shaded, time, weaveColor) {
+  const look = { x: Math.cos(dir), y: Math.sin(dir) };
   const moving = p.pace !== 'still';
-  const s = p.pace === 'sneak' ? 0.9 : 1;
-  ctx.scale(s, s);
-  feet(ctx, time * 12, moving);
-  // Scarf ribbons trail behind and ripple faster at speed.
-  const rate = p.pace === 'sprint' ? 16 : 8;
+  const step = moving ? Math.sin(time * 12) : 0;
+  const crouch = p.pace === 'sneak' ? 3 : 0;
+  ctx.save();
+  ctx.translate(0, FEET_Y);
+  floorShadow(ctx, 11);
+  // Scarf streams away from where the weaver looks, faster at speed.
+  const rate = p.pace === 'sprint' ? 16 : 9;
   ctx.strokeStyle = weaveColor;
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
-  for (const side of [-1, 1]) {
-    ctx.beginPath();
-    ctx.moveTo(-2, side * 4);
-    for (let i = 1; i <= 4; i++) ctx.lineTo(-2 - i * 6, side * (4 + i * 1.5) + Math.sin(time * rate + i + side) * 2.5);
-    ctx.stroke();
-  }
+  ctx.beginPath();
+  ctx.moveTo(0, -21 + crouch);
+  for (let i = 1; i <= 5; i++) ctx.lineTo(-look.x * i * 5, -21 + crouch - look.y * i * 2.5 + Math.sin(time * rate + i) * 2);
+  ctx.stroke();
+  boots(ctx, step, '#0d2f33');
   ctx.shadowColor = weaveColor;
   ctx.shadowBlur = shaded ? 14 : 6;
-  // Cloak: a teardrop that flares behind.
   ctx.fillStyle = shaded ? '#155e66' : '#1b8f93';
   ctx.strokeStyle = '#e9fffb';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(10, 0);
-  ctx.quadraticCurveTo(6, -13, -8, -12);
-  ctx.quadraticCurveTo(-17 + Math.sin(time * 8) * 2, 0, -8, 12);
-  ctx.quadraticCurveTo(6, 13, 10, 0);
+  ctx.moveTo(-11, -1);
+  ctx.quadraticCurveTo(-10, -22 + crouch, 0, -25 + crouch);
+  ctx.quadraticCurveTo(10, -22 + crouch, 11, -1);
+  ctx.quadraticCurveTo(0, 2, -11, -1);
   ctx.fill();
   ctx.stroke();
   ctx.shadowBlur = 0;
-  // Hood with a dark opening where the face is.
-  blob(ctx, 2, 0, 7.5, 7.5, shaded ? '#2bb8ac' : weaveColor, '#0d2f33');
-  ctx.fillStyle = '#0d2f33';
+  // Hood, with the dark opening and two glints turned the way the weaver looks.
+  ellipse(ctx, 0, -28 + crouch, 8, 8, shaded ? '#2bb8ac' : weaveColor, '#0d2f33');
   ctx.beginPath();
-  ctx.arc(5, 0, 4.5, -1.2, 1.2);
-  ctx.fill();
-  ctx.fillStyle = '#e9fffb';
-  ctx.fillRect(6.5, -2.5, 1.6, 1.6);
-  ctx.fillRect(6.5, 1, 1.6, 1.6);
+  ctx.moveTo(-1, -36 + crouch);
+  ctx.quadraticCurveTo(-look.x * 6, -42 + crouch, -look.x * 9, -36 + crouch);
+  ctx.strokeStyle = shaded ? '#2bb8ac' : weaveColor;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  if (look.y > -0.45) {
+    const fx = look.x * 3;
+    ellipse(ctx, fx, -27.5 + crouch, 5, 5, '#0d2f33', null);
+    ctx.fillStyle = '#e9fffb';
+    ctx.fillRect(fx - 3, -28.5 + crouch, 1.8, 1.8);
+    ctx.fillRect(fx + 1.2, -28.5 + crouch, 1.8, 1.8);
+  }
+  ctx.restore();
+}
+
+/** Where a held object sits on the weaver (relative to the actor point), for the carried sun. */
+export function weaverHandsAt(dir) {
+  return { x: Math.cos(dir) * 9, y: FEET_Y - 15 };
 }

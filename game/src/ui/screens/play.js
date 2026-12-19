@@ -15,6 +15,7 @@ import { drawHeadline } from '../headline.js';
 import { drawCampaignPanel } from '../campaignPanel.js';
 import { createPauseMenu, updatePauseMenu, drawPauseMenu } from './pauseMenu.js';
 import { CAMPAIGN } from '../../missions/campaign.js';
+import { levelOnShift, watchKey, watchesFor } from '../../missions/watchShifts.js';
 import { missionScore, missionSeals } from '../../missions/scoring.js';
 import { recordMissionResult, writeSave } from '../../progression/saveStore.js';
 import { playFx, playGuardStep } from '../../audio/sfx.js';
@@ -23,8 +24,10 @@ import { setVolume } from '../../audio/synth.js';
 const TOOL_KEYS = { Digit1: 'pebble', Digit2: 'chime', Digit3: 'veil' };
 const END_DELAY = { caught: 1.4, extracted: 0.9 };
 
-export function createPlayScreen(app, { index }) {
-  const level = CAMPAIGN[index];
+export function createPlayScreen(app, { index, shift = 0 }) {
+  if (!watchesFor(CAMPAIGN[index]).includes(shift)) shift = 0;
+  const level = levelOnShift(CAMPAIGN[index], shift);
+  const key = watchKey(CAMPAIGN[index], shift);
   let m = createMissionState(level, 1000 + index);
   let sr = createSceneRenderer(m);
   let runLog = createRunLog();
@@ -60,12 +63,12 @@ export function createPlayScreen(app, { index }) {
     let newBest = false;
     const seals = won ? missionSeals(stats, level) : [];
     if (won) {
-      const prev = app.save.best[level.id];
+      const prev = app.save.best[key];
       newBest = !prev || score > prev.score;
-      app.save = recordMissionResult(app.save, index, level.id, { rank: m.rank, score, relics: stats.relics, seals }, CAMPAIGN.length);
+      app.save = recordMissionResult(app.save, index, key, { rank: m.rank, score, relics: stats.relics, seals }, CAMPAIGN.length);
       writeSave(app.storage, app.save);
     }
-    app.go('results', { index, outcome: m.status, stats, rank: m.rank, score, caughtBy: m.caughtBy, newBest, runLog, seals });
+    app.go('results', { index, shift, outcome: m.status, stats, rank: m.rank, score, caughtBy: m.caughtBy, newBest, runLog, seals });
   }
 
   return {
@@ -152,13 +155,13 @@ export function createPlayScreen(app, { index }) {
       })() : null;
       renderScene(ctx, sr, m, { dt: pause.open ? 0 : dt, shake, showRoutes: routesHeld || settings.showRoutes, reducedFx: settings.reducedFx, aim, weavePlan });
       drawHeadline(ctx, m);
-      drawTopBar(ctx, m, index + 1, CAMPAIGN.length);
+      drawTopBar(ctx, m, index + 1, CAMPAIGN.length, shift);
       drawToolbelt(ctx, m);
       let y = FIELD_Y;
       y = drawWardenRoster(ctx, m, y) + 8;
       y = drawWeaverStatus(ctx, m, y) + 8;
       y = drawLegend(ctx, y, m) + 8;
-      drawCampaignPanel(ctx, y, index, app.save, VIEW_H - 8);
+      drawCampaignPanel(ctx, y, index, app.save, VIEW_H - 8, shift);
       if (m.status === 'caught') drawOutcomeFlash(ctx, 'rgba(255, 40, 40, 0.18)');
       if (m.status === 'extracted') drawOutcomeFlash(ctx, 'rgba(62, 224, 208, 0.16)');
       if (pause.open) drawPauseMenu(ctx, pause, settings);

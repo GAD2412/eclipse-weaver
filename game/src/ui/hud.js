@@ -5,6 +5,7 @@ import { COLORS, FONT, drawPanel, drawMeter } from './theme.js';
 import { objectiveText, relicsTaken } from '../missions/objectives.js';
 import { TOOLS } from '../tools/toolbelt.js';
 import { clock } from '../missions/scoring.js';
+import { SHIFTS } from '../missions/watchShifts.js';
 
 export function alarmSummary(m) {
   let max = 0;
@@ -38,7 +39,7 @@ function drawAlarmLadder(ctx, x, y, a) {
   });
 }
 
-export function drawTopBar(ctx, m, missionNo, missionCount) {
+export function drawTopBar(ctx, m, missionNo, missionCount, shift = 0) {
   drawPanel(ctx, FIELD_X, 4, VIEW_W - 16, 42);
   ctx.save();
   ctx.textBaseline = 'middle';
@@ -57,7 +58,7 @@ export function drawTopBar(ctx, m, missionNo, missionCount) {
   ctx.fillText(m.level.name, FIELD_X + 46, 19);
   ctx.font = FONT.uiSmall;
   ctx.fillStyle = COLORS.textDim;
-  ctx.fillText(fitText(ctx, `MISSION ${missionNo}/${missionCount} · ${m.level.district.toUpperCase()}  ▸ ${objectiveText(m.objectives, m.level)}`, 455), FIELD_X + 46, 36);
+  ctx.fillText(fitText(ctx, `MISSION ${missionNo}/${missionCount} · ${SHIFTS[shift].name.toUpperCase()}  ▸ ${objectiveText(m.objectives, m.level)}`, 455), FIELD_X + 46, 36);
 
   // Alarm meter.
   const a = alarmSummary(m);

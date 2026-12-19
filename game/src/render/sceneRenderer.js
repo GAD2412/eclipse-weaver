@@ -71,8 +71,9 @@ export function renderScene(ctx, sr, m, opts) {
   drawNoiseRings(ctx, m.sounds);
   drawThrownTools(ctx, m.tools);
   drawWeaveTrails(ctx, sr.trails, m.time);
-  for (const g of m.guards) drawLarge(ctx, g, () => drawGuard(ctx, g, m.time));
-  drawLarge(ctx, m.player, () => drawPlayer(ctx, m.player, m.exposure, m.time, m.sun));
+  // Standing figures overlap, so the nearer (lower) one is drawn last.
+  const actors = [...m.guards.map((g) => [g, () => drawGuard(ctx, g, m.time)]), [m.player, () => drawPlayer(ctx, m.player, m.exposure, m.time, m.sun)]];
+  for (const [o, draw] of actors.sort((a, b) => a[0].y - b[0].y)) drawLarge(ctx, o, draw);
   drawLastSeenMarkers(ctx, m.guards, m.time);
   drawRoomLabels(ctx, m.level);
   drawHints(ctx, m.level, m.player);
