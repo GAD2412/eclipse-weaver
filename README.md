@@ -22,6 +22,13 @@ wrap it.
   weave through the conservatory's sweeping beams, recover the vault schematics from the archive, take the
   warden's seal (throw the watch lever and a patrol changes its round), light a sun-eye to open the heliograph
   tower, and carry both cores of the Last Artificial Sun out of the observatory. Missions unlock in order.
+- **Four watches, 22 heists.** Each chapter can be played on up to four watches, picked on the briefing
+  (1-4 or a click): Dusk as briefed; Midnight, every round walked the other way and the lamps burning low;
+  Relief, wardens and lamplighters trading rounds so lanterns walk new routes; Late, every round half a lap on
+  and one tool fewer of each. The map and the prize stay, but the windows you learned at Dusk move. A watch is
+  offered only if the look-ahead test player finishes it unseen at the game's own seed and it differs from Dusk
+  (guards over 1.4 tiles from their Dusk places on average, or over 5% of the floor lit differently): 22 of the
+  28 qualify. Each watch keeps its own best rank, shown as a pip beside the chapter in the campaign panel.
 - **The Stolen Sun.** A lifted light-core is a real light in your hands, in the same light list every guard uses:
   it lights you and the floor around you, its plinth lamps die, and the vault bell rings 2.5 s later and draws
   the nearest guards. A guard who glimpses the glow from beyond his sight goes to look at the light, not at you.
@@ -51,12 +58,17 @@ wrap it.
   with you in light): slip into deep shade and he goes to where he last saw you and searches there. Up close,
   shade does not save you, and a lamplighter brings his own light. Step back into shade and suspicion drains
   away; a guard who saw you walks to where you were, searches, then goes back to the round.
+- **Every troubled guard says what he will do next**, under his name on the map and read from his brain:
+  SEES YOU · ALARM IN 1.2s while he watches you (his meter's gap over his sight rate), UNSURE · CALM IN 2.0s
+  once he does not, COMING TO LOOK, SEARCHING · 6s LEFT, BACK TO HIS ROUND. A guard who gives up after
+  coming close calls NEAR MISS · his name · LOST INTEREST.
 - **Sound.** Footsteps are louder on grates and tile than on carpet, sneaking is quiet and sprinting is loud;
   walls muffle sound and working gears mask it. Turning a screen grinds and can draw a guard.
 - **Three tools:** a pebble that clatters where it lands, a chime decoy that rings after a delay, and a shade veil
   that blooms a pool of shadow for nine seconds.
-- **Four kinds of guard, four silhouettes:** the warden's halberd, the lamplighter's lantern pole, the sentinel's
-  spear and plume, the listener's brass ear-horns. A dazzled guard throws an arm across his eyes.
+- **Four kinds of guard, four silhouettes, standing up:** the warden's crested helm and halberd, the
+  lamplighter's brimmed hat and lantern pole, the sentinel's plumed helm, spear and cape, the listener's hood
+  and brass ear-horns. Faces turn the way each one looks; a dazzled guard throws an arm across his eyes.
 - **Ranks:** GHOST (never spotted), SHADOW (spotted once at most), INFILTRATOR and SURVIVOR. The results card
   maps the route you took and marks where you wove, worked a device, threw a tool, dazzled a guard or were seen.
 - **Mastery seals:** beside the rank, each mission keeps three seals across runs: UNSEEN, ALL RELICS and
@@ -91,7 +103,7 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
 Tests (Node 22.18+): geometry, perception, simulation, levels, progression, and a look-ahead test player that
-finishes every mission unseen through the real simulation:
+finishes every mission, on every watch offered, unseen through the real simulation:
 
 ```sh
 node --test tests/*.test.mjs
@@ -103,7 +115,7 @@ Plain ES modules and Canvas 2D, no libraries, a fixed 60 Hz simulation. `game/sr
 and `lighting/` (visibility polygons and exposure), `perception/` (vision, hearing, suspicion), `ai/` (the guard
 state machine and one file per state), `navigation/` (A*), `world/` and `world/devices/` (screens, shutters,
 lamps, mirrors), `abilities/` (the shadow weave), `tools/`, `missions/`
-(one file per level), `render/`, `ui/` and `ui/screens/`, `audio/` (WebAudio synthesis, no sound files) and
+(one file per level, and `watchShifts.js` for the watches), `render/`, `ui/` and `ui/screens/`, `audio/` (WebAudio synthesis, no sound files) and
 `progression/` (the save).
 
 ---
