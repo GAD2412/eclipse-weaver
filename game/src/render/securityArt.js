@@ -1,10 +1,11 @@
 // Palace security drawn large enough to read at a glance: barred bronze gates (with a tag saying
 // what keys them), brass sun-eyes that blaze when a beam rests on them, wall levers, and the
 // chapter prizes (staff pass, vault schematics, warden's seal) on their desks.
+import { ITEM_LABEL } from '../missions/objectives.js';
 import { gateSegment, gateMid } from '../world/devices/gate.js';
 
 const FONT = '800 10px "Avenir Next", Arial, sans-serif';
-const KEY_TAG = { pass: 'STAFF PASS', receiver: 'SUN-EYE', lever: 'LEVER' };
+const KEY_TAG = { 'crown-present': 'SEALED', pass: 'STAFF PASS', receiver: 'SUN-EYE', lever: 'LEVER' };
 
 export function drawGates(ctx, gates, time) {
   gates.forEach((g, i) => {
@@ -112,8 +113,6 @@ export function drawLevers(ctx, levers) {
   }
 }
 
-import { ITEM_LABEL } from '../missions/objectives.js';
-
 export function drawItems(ctx, items, time) {
   for (const it of items) {
     if (it.taken) continue;
@@ -130,7 +129,16 @@ export function drawItems(ctx, items, time) {
     ctx.fillText(label, 0, 34);
     ctx.shadowColor = '#ffffff';
     ctx.shadowBlur = 14;
-    if (it.kind === 'pass') {
+    if (it.kind === 'crown') {
+      ctx.fillStyle = '#ffce48';
+      ctx.strokeStyle = '#522146';
+      ctx.lineWidth = 3;
+      const crown = new Path2D('M-16 -10 L-7 -3 L0 -18 L7 -3 L16 -10 L12 10 H-12 Z');
+      ctx.stroke(crown);
+      ctx.fill(crown);
+      ctx.fillStyle = '#d82255';
+      ctx.fillRect(-3, -3, 6, 8);
+    } else if (it.kind === 'pass') {
       ctx.fillStyle = '#f3e6c4';
       ctx.fillRect(-9, -6, 18, 12);
       ctx.shadowBlur = 0;

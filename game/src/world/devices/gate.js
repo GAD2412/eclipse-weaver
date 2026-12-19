@@ -20,8 +20,8 @@ export function createGate(def, index) {
     bx: def.bx * TILE,
     by: def.by * TILE,
     opens: def.opens,
-    open: 0,
-    wantOpen: false,
+    open: def.opens === 'crown-present' ? 1 : 0,
+    wantOpen: def.opens === 'crown-present',
     latched: false,
   };
 }
@@ -49,6 +49,7 @@ export function updateReceivers(receivers, beams) {
 /** Whether the gate's key is turned right now. */
 export function gateKeyed(gate, m) {
   const [kind, n] = gate.opens.split(':');
+  if (kind === 'crown-present') return m.objectives.items.some(it => it.kind === 'crown' && !it.taken);
   if (kind === 'pass') return m.passes > 0 && Math.hypot(m.player.x - gateMid(gate).x, m.player.y - gateMid(gate).y) < 2.5 * TILE;
   if (kind === 'receiver') return !!m.receivers[+n]?.lit;
   if (kind === 'lever') return !!m.levers[+n]?.on;

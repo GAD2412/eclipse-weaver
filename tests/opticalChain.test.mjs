@@ -118,3 +118,24 @@ test('the watch lever sends its guard on a new round, and back again when reset'
   step({ interact: true });
   assert.equal(rook.route[0], first);
 });
+
+test('the crown seals the north crossing, a live beam opens the middle one', async () => {
+  const { default: gardens } = await import('../game/src/missions/levels/08-hangingGardens.js');
+  const { createMissionState, stepSimulation } = await import('../game/src/core/simulation.js');
+  const m = createMissionState(gardens);
+  const [sun, north] = m.gates;
+  assert.equal(north.open, 1);
+  assert.equal(sun.open, 0);
+  const advance = () => stepSimulation(m, { mx: 0, my: 0 }, 1 / 60);
+  const crown = m.objectives.items[0];
+  Object.assign(m.player, { x: crown.x, y: crown.y });
+  advance();
+  assert.ok(crown.taken);
+  Object.assign(m.player, { x: m.mirrors[0].x, y: m.mirrors[0].y });
+  stepSimulation(m, { mx: 0, my: 0, interact: true }, 1 / 60);
+  for (let i = 0; i < 140; i++) advance();
+  assert.equal(north.open, 0);
+  assert.equal(sun.open, 1);
+  assert.equal(m.nav.blocked[5 * 32 + 22], 1);
+  assert.equal(m.nav.blocked[10 * 32 + 22], 0);
+});

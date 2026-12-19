@@ -12,7 +12,7 @@ import { watchesFor } from '../../missions/watchShifts.js';
 export function createMissionSelectScreen(app) {
   const state = { focus: Math.min(app.save.unlocked, CAMPAIGN.length) - 1, time: 0 };
   const cols = 4;
-  const cards = CAMPAIGN.map((l, i) => makeButton(l.name, 40 + (i % cols) * 304 + (Math.floor(i / cols) === 1 ? 152 : 0), 125 + Math.floor(i / cols) * 285, 288, 270));
+  const cards = CAMPAIGN.map((l, i) => makeButton(l.name, 40 + (i % cols) * 304, 125 + Math.floor(i / cols) * 285, 288, 270));
   const back = makeButton('BACK', 510, 726, 260, 40);
   return {
     update(dt, events) {

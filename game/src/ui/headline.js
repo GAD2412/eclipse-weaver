@@ -8,6 +8,9 @@ export function headlineFor(m) {
   if (alarmSummary(m).level === 3) return { text: 'HUNTED · BREAK SIGHT, THEY SEARCH YOUR LAST SPOT', color: COLORS.alarm };
   if (m.sun.radius > 0 && m.sun.wrapped) return { text: 'SUN WRAPPED · DIM, SLOW, NO WEAVE', color: COLORS.weave };
   if (m.sun.radius > 0) return { text: 'YOU CARRY THE SUN · ITS LIGHT GIVES YOU AWAY · C WRAPS IT', color: COLORS.sun };
+  if (m.objectives.items.some(it => it.kind === 'crown' && it.taken)) {
+    return { text: 'NORTH SEALED · TAKE THE SUN GATE OR THE SOUTH GRATES', color: COLORS.warn };
+  }
   return { text: m.level.hook, color: COLORS.sun };
 }
 

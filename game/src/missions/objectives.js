@@ -4,7 +4,7 @@
 import { TILE } from '../world/tilemap.js';
 
 const PICKUP_RANGE = 18;
-export const ITEM_LABEL = { pass: 'staff pass', schematics: 'vault schematics', seal: "warden's seal", lens: 'Sun-Lens' };
+export const ITEM_LABEL = { pass: 'staff pass', schematics: 'vault schematics', seal: "warden's seal", lens: 'Sun-Lens', crown: 'Dawn Crown' };
 
 export function createObjectives(markers, items = []) {
   return {

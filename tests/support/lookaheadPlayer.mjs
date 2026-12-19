@@ -14,7 +14,7 @@ import { updateNavForScreens } from '../../game/src/navigation/navGrid.js';
 const DT = 1 / 60;
 const DECIDE_EVERY = 8;
 const HORIZON = 110;
-const SAFE_ENOUGH = 0.35;
+
 
 const cloneMission = cloneWorld;
 
@@ -66,6 +66,9 @@ function actionInput(a) {
 /** `drive`, if given, is { mission, step(input) }: the player then plays that mission (the browser QA
  * harness passes the live play screen's mission and a step that presses the matching keys). */
 export function playMission(level, waypoints = [], maxSeconds = 300, onStep = null, drive = null, seed = 1) {
+  // The crown and mirror deliberately call guards. Move during a search instead of waiting
+  // for the whole garden to calm down. A real sighting still fails the GHOST proof.
+  const safeEnough = level.id === 'hanging-gardens' ? 0.88 : 0.35;
   const m = drive?.mission ?? createMissionState(level, seed);
   const wps = waypoints.map(([x, y, kind, tx, ty, tool]) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE, action: kind ? { kind, tx, ty, tool } : null }));
   let wi = 0;
@@ -95,8 +98,8 @@ export function playMission(level, waypoints = [], maxSeconds = 300, onStep = nu
       const hold = () => ({ ...HOLD, ...W });
       // A swinging vault bell will bring guards to where it rings: never wait for it, keep moving.
       if (m.bells.length) act = risk(m, (c, i) => (i < 30 ? advance(c) : hold())) <= risk(m, (c, i) => (i < 30 ? wrapped(c) : hold())) ? advance : wrapped;
-      else if (risk(m, (c, i) => (i < 30 ? advance(c) : hold())) < SAFE_ENOUGH) act = advance;
-      else if (W.wrap && risk(m, (c, i) => (i < 30 ? wrapped(c) : hold())) < SAFE_ENOUGH) act = wrapped;
+      else if (risk(m, (c, i) => (i < 30 ? advance(c) : hold())) < safeEnough) act = advance;
+      else if (W.wrap && risk(m, (c, i) => (i < 30 ? wrapped(c) : hold())) < safeEnough) act = wrapped;
       else if (risk(m, hold) <= risk(m, (c, i) => (i < 60 ? retreat(c) : hold()))) act = hold;
       else act = retreat;
     }

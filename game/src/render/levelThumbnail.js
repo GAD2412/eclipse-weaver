@@ -28,6 +28,7 @@ function fullMap(level) {
     const [tx, ty] = g.post ?? g.route[0];
     dot((tx + 0.5) * 32, (ty + 0.5) * 32, 14, '#ff4a4a');
   }
+  for (const it of level.items ?? []) dot((it.x + 0.5) * 32, (it.y + 0.5) * 32, 15, '#ffd77a');
   for (const c of map.markers.cores) dot(c.x, c.y, 16, '#bffcf6');
   for (const e of map.markers.exits) dot(e.x, e.y, 12, '#ffbf4d');
   dot(map.markers.start.x, map.markers.start.y, 14, '#3ee0d0');

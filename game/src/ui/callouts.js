@@ -1,5 +1,7 @@
 // Floating callouts for the moments that matter: NEAR MISS, SPOTTED, LOST THEM, core and relic
 // pickups, a locked exit. Each rises and fades where it happened.
+import { ITEM_LABEL } from '../missions/objectives.js';
+
 const STYLE = {
   nearMiss: { text: 'NEAR MISS', color: '#ffd04a', size: 20 },
   lostSight: { text: 'LOST YOU · STAY IN SHADE', color: '#ff9b3d', size: 14 },
@@ -7,7 +9,7 @@ const STYLE = {
   lampsDie: { text: 'ITS LAMP DIES · YOU ARE THE LIGHT NOW', color: '#ffd77a', size: 14 },
   bellSwing: { text: 'THE VAULT BELL SWINGS · LEAVE', color: '#ff9b3d', size: 14 },
   relic: { text: '+ STAR RELIC', color: '#ffd77a', size: 15 },
-  exitLocked: { text: 'EXIT LOCKED · TAKE THE CORE', color: '#ff8080', size: 14 },
+  exitLocked: { text: 'EXIT LOCKED · FINISH THE JOB', color: '#ff8080', size: 14 },
   hid: { text: 'HIDDEN', color: '#3ee0d0', size: 14 },
   threadSpun: { text: '+1 WEAVE THREAD', color: '#3ee0d0', size: 13 },
   receiverLit: { text: 'RECEIVER ALIGNED · GATE OPENING', color: '#ffd77a', size: 15 },
@@ -48,7 +50,7 @@ export function calloutFromFx(cs, fx, time) {
     return;
   }
   if (fx.type === 'item') {
-    const name = { pass: 'STAFF PASS', schematics: 'VAULT SCHEMATICS', seal: "WARDEN'S SEAL", lens: 'SUN-LENS' }[fx.kind] ?? 'PRIZE';
+    const name = ITEM_LABEL[fx.kind]?.toUpperCase() ?? 'PRIZE';
     cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y - 30), text: `${name} TAKEN`, color: '#fff3c4', size: 16, life: 2.4, max: 2.4 });
     return;
   }

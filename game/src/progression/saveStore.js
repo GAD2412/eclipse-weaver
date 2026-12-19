@@ -11,13 +11,15 @@ export function defaultSave() {
 export function validateSave(raw, missionCount) {
   const d = defaultSave();
   if (!raw || typeof raw !== 'object') return d;
-  const unlocked = Number.isInteger(raw.unlocked) ? Math.max(1, Math.min(missionCount, raw.unlocked)) : 1;
+  let unlocked = Number.isInteger(raw.unlocked) ? Math.max(1, Math.min(missionCount, raw.unlocked)) : 1;
   const best = {};
   if (raw.best && typeof raw.best === 'object') {
     for (const [id, b] of Object.entries(raw.best)) {
       if (b && RANKS.includes(b.rank) && Number.isFinite(b.score)) best[id] = { rank: b.rank, score: Math.max(0, Math.floor(b.score)), relics: Math.max(0, Math.floor(b.relics ?? 0)), seals: SEALS.filter((k) => Array.isArray(b.seals) && b.seals.includes(k)) };
     }
   }
+  // Saves from the seven-chapter campaign already cleared the old finale.
+  if (unlocked === 7 && missionCount >= 8 && Object.keys(best).some(k => k.split('@')[0] === 'eclipse-observatory')) unlocked = 8;
   const s = raw.settings ?? {};
   const settings = {
     volume: Number.isFinite(s.volume) ? Math.max(0, Math.min(1, s.volume)) : d.settings.volume,

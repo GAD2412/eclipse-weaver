@@ -10,6 +10,7 @@ import { playMission } from './support/lookaheadPlayer.mjs';
 
 const OBS = [[27, 15], [27, 13], [29, 2], [24, 2], [16, 2], [8, 2], [2, 2], [2, 6, 'W', 3], [4, 10], [4, 12], [3, 19]];
 const PLANS = {
+  'hanging-gardens': { all: [[4, 16], [11, 16, 'T', 16, 11, 'chime'], [26, 16], [29, 9], [27, 5], [29, 11], [25, 16], [6, 16]] },
   'lantern-gate': { late: [[5, 10, 'W', 6]] },
   'brass-foundry': { midnight: [[5, 9], [6, 3, 'E'], [4, 8], [5, 12], [24, 9], [27, 8], [28, 2]] },
   'glass-conservatory': { all: [[29, 2], [30, 5, 'W', 6], [28, 12], [27, 19]] },
@@ -73,5 +74,5 @@ test('watches keep the map and goal, change the watch, and save apart from Dusk'
   const relief = levelOnShift(CAMPAIGN[0], 2);
   assert.ok(relief.guards.some((g, i) => g.kind !== CAMPAIGN[0].guards[i].kind));
   assert.deepEqual(levelOnShift(level, 3).tools, Object.fromEntries(Object.entries(level.tools).map(([k, v]) => [k, Math.max(0, v - 1)])));
-  assert.equal(watchCount(CAMPAIGN), 22);
+  assert.equal(watchCount(CAMPAIGN), 26);
 });

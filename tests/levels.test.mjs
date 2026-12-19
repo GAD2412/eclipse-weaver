@@ -12,8 +12,8 @@ import { isWalkableTile } from '../game/src/navigation/navGrid.js';
 import { GUARD_KINDS } from '../game/src/ai/guardKinds.js';
 import { TILE } from '../game/src/world/tilemap.js';
 
-test('campaign has seven missions with unique ids', () => {
-  assert.equal(CAMPAIGN.length, 7);
+test('campaign has eight missions with unique ids', () => {
+  assert.equal(CAMPAIGN.length, 8);
   assert.equal(new Set(CAMPAIGN.map((l) => l.id)).size, CAMPAIGN.length);
 });
 

@@ -45,6 +45,7 @@ const OFFERED = {
   'archive-of-suns': [0, 1, 2, 3],
   'wardens-residence': [0, 1, 2, 3],
   'heliograph-terrace': [0, 1, 3],
+  'hanging-gardens': [0, 1, 2, 3],
   'eclipse-observatory': [0, 1],
 };
 

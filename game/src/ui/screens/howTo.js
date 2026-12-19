@@ -18,7 +18,7 @@ const RULES = [
   'Turning a sun-screen moves its shadow and blocks sight, but the gears grind: anyone nearby comes to look.',
   'Footsteps carry. Carpet and moss are hushed, gravel and brass grates are loud, machines drown everything.',
   'Seen? Break line of sight and hide. They search your last seen spot, then return to their rounds.',
-  'Mirrors throw sunbeams: a guard caught in one is blind for seconds, but the beam lights you too. The weave only lands in shade; rest in deep shadow to re-spin its threads.',
+  'Mirrors blind guards. Weave from light into shade to leave a silent double for 4s. Listeners ignore it. Rest in deep shadow to re-spin threads.',
 ];
 
 export function createHowToScreen(app) {

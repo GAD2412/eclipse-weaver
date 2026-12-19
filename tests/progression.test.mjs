@@ -58,3 +58,11 @@ test('mastery seals stay apart from the rank and add up across runs', () => {
   assert.deepEqual(s.best.a.seals, ['unseen', 'relics', 'swift']);
   assert.deepEqual(validateSave({ unlocked: 1, best: { a: { rank: 'GHOST', score: 1, seals: ['swift', 'bogus'] } } }, 6).best.a.seals, ['swift']);
 });
+
+test('an old observatory clear opens the epilogue, reaching the briefing alone does not', () => {
+  const save = { unlocked: 7, best: {} };
+  assert.equal(validateSave(save, 8).unlocked, 7);
+  save.best['eclipse-observatory@midnight'] = { rank: 'GHOST', score: 4000 };
+  assert.equal(validateSave(save, 8).unlocked, 8);
+  assert.equal(validateSave(save, 7).unlocked, 7);
+});

@@ -9,6 +9,7 @@ import { playMission } from './support/lookaheadPlayer.mjs';
 import { relicCount } from '../game/src/missions/scoring.js';
 
 const ROUTES = {
+  'hanging-gardens': [[8, 10, 'E'], [9, 10, 'Q', 13, 11], [22, 11], [27, 5], [25, 11], [22, 11], [12, 11]],
   'heliograph-terrace': [[9, 17], [20, 17], [22, 16], [22, 14], [22, 12, 'E'], [24, 11], [25, 10]],
   // Carrying a stolen sun out: the residence needs the chime to draw Sable off the study door, and in
   // the observatory the weaver waits, core wrapped, in the darkened star room until Hesper turns.
@@ -26,6 +27,11 @@ for (const level of CAMPAIGN) {
     assert.equal(m.stats.cores, m.objectives.cores.length);
     // Dazzle events repeat on every lap through a beam; the guards blinded are counted once each.
     assert.ok(m.stats.guardsDazzled <= Math.min(m.stats.dazzles, m.guards.length));
+    if (level.id === 'hanging-gardens') {
+      assert.ok(m.stats.diversions && m.stats.mirrorsTurned);
+      assert.equal(m.gates[0].open, 1);
+      assert.equal(m.gates[1].open, 0);
+    }
     if (level.id === 'heliograph-terrace') assert.ok(m.stats.guardsDazzled >= 1 && m.stats.dazzles > m.stats.guardsDazzled);
     // The straight route to the core and out never sweeps every relic: those are detours with a price.
     assert.ok(m.stats.relics < relicCount(level), `${m.stats.relics} relics on the direct route`);
