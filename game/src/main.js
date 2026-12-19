@@ -9,6 +9,7 @@ import { unlockAudio, setVolume } from './audio/synth.js';
 import { playUi } from './audio/sfx.js';
 import { createTitleScreen } from './ui/screens/title.js';
 import { createHowToScreen } from './ui/screens/howTo.js';
+import { createWatchGuideScreen } from './ui/screens/watchGuide.js';
 import { createMissionSelectScreen } from './ui/screens/missionSelect.js';
 import { createBriefingScreen } from './ui/screens/briefing.js';
 import { createPlayScreen } from './ui/screens/play.js';
@@ -18,6 +19,7 @@ import { createEndingScreen } from './ui/screens/ending.js';
 const SCREENS = {
   title: createTitleScreen,
   howTo: createHowToScreen,
+  watchGuide: createWatchGuideScreen,
   missionSelect: createMissionSelectScreen,
   briefing: createBriefingScreen,
   play: createPlayScreen,
