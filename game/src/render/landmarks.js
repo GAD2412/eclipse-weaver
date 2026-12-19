@@ -140,24 +140,42 @@ function stonePillar(ctx, x, y) {
   ctx.fillRect(x + 12, y + 12, TILE - 24, TILE - 24);
 }
 
+/** A monumental heliograph mirror on a gilded stand: sky in the glass, a sun boss on the crest. */
 function standingMirror(ctx, x, y, w, h) {
   shadow(ctx, x, y, w, h);
-  ctx.fillStyle = '#5b4524';
-  ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
-  const g = ctx.createLinearGradient(x, y, x + w, y + h);
-  g.addColorStop(0, '#e8f7ff');
-  g.addColorStop(0.5, '#9cc7e0');
-  g.addColorStop(1, '#f4fbff');
-  ctx.fillStyle = g;
+  ctx.fillStyle = 'rgba(14, 8, 24, 0.95)';
+  ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.fillStyle = '#d9a441';
+  ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
+  ctx.fillStyle = '#8a5a1c';
   ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
-  ctx.strokeStyle = '#f0b860';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
-  ctx.strokeStyle = 'rgba(255,255,255,0.8)';
-  ctx.lineWidth = 2;
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.35, '#a8dcff');
+  g.addColorStop(0.7, '#5fa8e0');
+  g.addColorStop(1, '#d8f0ff');
+  ctx.fillStyle = g;
+  ctx.fillRect(x + 8, y + 8, w - 16, h - 16);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
   ctx.beginPath();
-  ctx.moveTo(x + 10, y + h - 12);
-  ctx.lineTo(x + w / 2, y + 10);
+  ctx.moveTo(x + 10, y + h - 10);
+  ctx.lineTo(x + 18, y + h - 10);
+  ctx.lineTo(x + w - 10, y + 18);
+  ctx.lineTo(x + w - 10, y + 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#ffd86b';
+  for (const [cx, cy] of [[x + 5, y + 5], [x + w - 5, y + 5], [x + 5, y + h - 5], [x + w - 5, y + h - 5]]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#ffe9a0';
+  ctx.beginPath();
+  ctx.arc(x + w / 2, y + 4, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#8a5a1c';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 }
 
