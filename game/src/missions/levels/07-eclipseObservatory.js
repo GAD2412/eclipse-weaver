@@ -38,7 +38,7 @@ export default {
     '################################',
   ],
   // Flat floor set pieces (tile units), drawn under light and shade.
-  inlays: [['zodiac', 16, 10, 3.8]],
+  inlays: [['constellations', 1, 1, 6, 10, 1], ['constellations', 25, 1, 6, 13, 2], ['zodiac', 16, 10, 3.8]],
   rooms: [
     { label: 'WEST STAR ROOM', x: 4, y: 0.75 },
     { label: 'TELESCOPE BRIDGE', x: 16, y: 0.75 },

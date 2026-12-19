@@ -37,6 +37,8 @@ export default {
     '###################XX###########',
     '################################',
   ],
+  // Flat floor set pieces (tile units), drawn under light and shade.
+  inlays: [['border', 16, 1, 8, 9], ['papers', 1, 11, 14, 2, 1], ['papers', 16, 11, 8, 4, 2], ['papers', 8, 15, 7, 5, 3], ['papers', 25, 1, 6, 6, 4]],
   rooms: [
     { label: 'THE STACKS', x: 8, y: 0.75 },
     { label: 'READING ROOM', x: 20, y: 0.75 },

@@ -38,7 +38,7 @@ export default {
     '################################',
   ],
   // Flat floor set pieces (tile units), drawn under light and shade.
-  inlays: [['sunMosaic', 15.5, 5.5, 3.2], ['sundial', 26.5, 17.5, 2.2]],
+  inlays: [['border', 11, 15, 10, 5], ['border', 1, 1, 7, 9], ['stains', 1, 15, 9, 5, 4], ['sunMosaic', 15.5, 5.5, 3.2], ['sundial', 26.5, 17.5, 2.2]],
   rooms: [
     { label: 'MIRROR GALLERY', x: 4.5, y: 0.75 },
     { label: 'SUN COURT', x: 15.5, y: 0.75 },

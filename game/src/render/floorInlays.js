@@ -173,14 +173,177 @@ function stair(ctx, x, y, w, h) {
   }
 }
 
-const KINDS = { compass, sunMosaic, sundial, pool, zodiac, lattice, flowerbed, stair };
+/** An inlaid band of dark marble and brass round a hall, a little in from its walls. */
+function border(ctx, x, y, w, h) {
+  ctx.strokeStyle = 'rgba(70, 40, 60, 0.55)';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(x + 10, y + 10, w - 20, h - 20);
+  ctx.strokeStyle = 'rgba(217, 164, 65, 0.85)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
+  ctx.strokeRect(x + 15, y + 15, w - 30, h - 30);
+  ctx.fillStyle = 'rgba(217, 164, 65, 0.95)';
+  for (const [cx, cy] of [[x + 10, y + 10], [x + w - 10, y + 10], [x + 10, y + h - 10], [x + w - 10, y + h - 10]]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** Iron rails let into the floor for the ore carts, sleepers between. */
+function rails(ctx, x, y, w) {
+  ctx.fillStyle = 'rgba(70, 40, 24, 0.6)';
+  for (let xx = x + 4; xx < x + w; xx += 12) ctx.fillRect(xx, y - 10, 5, 20);
+  ctx.fillStyle = '#5a5f66';
+  ctx.fillRect(x, y - 8, w, 3);
+  ctx.fillRect(x, y + 5, w, 3);
+  ctx.fillStyle = '#b8bec6';
+  ctx.fillRect(x, y - 8, w, 1);
+  ctx.fillRect(x, y + 5, w, 1);
+}
+
+/** Hazard plates in front of the furnaces: black and amber chevrons. */
+function hazard(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(30, 20, 16, 0.55)';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(240, 170, 40, 0.75)';
+  for (let d = -h; d < w; d += 16) {
+    ctx.beginPath();
+    ctx.moveTo(x + d, y + h);
+    ctx.lineTo(x + d + 8, y + h);
+    ctx.lineTo(x + d + 8 + h, y);
+    ctx.lineTo(x + d + h, y);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** Soot and oil stains, irregular and dark. */
+function stains(ctx, x, y, w, h, seed = 1) {
+  for (let i = 0; i < 6; i++) {
+    const a = frac(seed * 9.13 + i * 0.731);
+    const b = frac(seed * 3.71 + i * 0.419);
+    ctx.fillStyle = i % 2 ? 'rgba(30, 20, 18, 0.22)' : 'rgba(20, 16, 30, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(x + a * w, y + b * h, 10 + a * 14, 6 + b * 8, a * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** Loose manuscript leaves and an ink pool, dropped flat on the floor. */
+function papers(ctx, x, y, w, h, seed = 1) {
+  for (let i = 0; i < 7; i++) {
+    const a = frac(seed * 5.3 + i * 0.618);
+    const b = frac(seed * 2.9 + i * 0.382);
+    ctx.save();
+    ctx.translate(x + a * w, y + b * h);
+    ctx.rotate((a - 0.5) * 1.6);
+    ctx.fillStyle = '#f3e9cf';
+    ctx.fillRect(-6, -8, 12, 16);
+    ctx.fillStyle = 'rgba(60, 50, 90, 0.6)';
+    for (let l = -5; l < 6; l += 3) ctx.fillRect(-4, l, 8, 1.2);
+    ctx.restore();
+  }
+  ctx.fillStyle = 'rgba(20, 24, 60, 0.6)';
+  ctx.beginPath();
+  ctx.ellipse(x + w * 0.6, y + h * 0.7, 6, 4, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** Fallen petals and leaves. */
+function petals(ctx, x, y, w, h, seed = 1) {
+  const colors = ['#ff8fb4', '#ffd24a', '#7fbf5a', '#c98bff'];
+  for (let i = 0; i < 18; i++) {
+    const a = frac(seed * 7.7 + i * 0.618);
+    const b = frac(seed * 1.3 + i * 0.414);
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath();
+    ctx.ellipse(x + a * w, y + b * h, 3.2, 1.8, a * 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** A woven crest: the warden's sun on a shield. */
+function crest(ctx, x, y, r) {
+  ctx.fillStyle = 'rgba(40, 10, 24, 0.5)';
+  ctx.beginPath();
+  ctx.moveTo(x - r, y - r);
+  ctx.lineTo(x + r, y - r);
+  ctx.lineTo(x + r, y + r * 0.2);
+  ctx.lineTo(x, y + r * 1.2);
+  ctx.lineTo(x - r, y + r * 0.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(240, 192, 80, 0.85)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(240, 192, 80, 0.85)';
+  ctx.beginPath();
+  ctx.arc(x, y - r * 0.1, r * 0.35, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** The city plan woven into the command room carpet: districts, walls and roads in gold thread. */
+function cityMap(ctx, x, y, w, h) {
+  ctx.fillStyle = 'rgba(240, 220, 170, 0.22)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(240, 192, 80, 0.8)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
+  ctx.beginPath();
+  ctx.moveTo(x + 3, y + h * 0.4);
+  ctx.lineTo(x + w * 0.4, y + h * 0.35);
+  ctx.lineTo(x + w - 3, y + h * 0.6);
+  ctx.moveTo(x + w * 0.55, y + 3);
+  ctx.lineTo(x + w * 0.5, y + h - 3);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(240, 192, 80, 0.85)';
+  for (const [a, b] of [[0.25, 0.2], [0.75, 0.25], [0.3, 0.7], [0.72, 0.78], [0.52, 0.45]]) {
+    ctx.fillRect(x + a * w - 4, y + b * h - 4, 8, 8);
+  }
+  ctx.strokeStyle = 'rgba(200, 40, 40, 0.8)';
+  ctx.beginPath();
+  ctx.arc(x + w * 0.52, y + h * 0.45, 9, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+/** Constellations stitched into a star room's carpet. */
+function constellations(ctx, x, y, w, h, seed = 1) {
+  ctx.strokeStyle = 'rgba(255, 232, 170, 0.5)';
+  ctx.fillStyle = 'rgba(255, 240, 200, 0.9)';
+  ctx.lineWidth = 1.5;
+  for (let c = 0; c < 3; c++) {
+    const pts = [];
+    for (let i = 0; i < 5; i++) pts.push([x + frac(seed * 3.1 + c * 0.37 + i * 0.211) * w, y + (c + frac(seed * 1.7 + i * 0.53)) * (h / 3)]);
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    ctx.stroke();
+    for (const [px, py] of pts) {
+      ctx.beginPath();
+      ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function frac(v) {
+  return v - Math.floor(v);
+}
+
+const KINDS = { compass, sunMosaic, sundial, pool, zodiac, lattice, flowerbed, stair, border, rails, hazard, stains, papers, petals, crest, cityMap, constellations };
 
 /** Draw a level's inlays (tile units) onto the floor layer. */
 export function drawFloorInlays(ctx, level) {
   ctx.save();
   for (const inlay of level.inlays ?? []) {
     const [kind, ...args] = inlay;
-    KINDS[kind](ctx, ...args.map((v) => v * T));
+    // Positions and sizes are in tiles; a trailing seed (where a kind takes one) is passed as it is.
+    const n = KINDS[kind].length;
+    KINDS[kind](ctx, ...args.map((v, i) => (i < n - 1 || args.length < n ? v * T : v)));
   }
   ctx.restore();
 }

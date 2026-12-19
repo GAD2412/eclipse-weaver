@@ -40,6 +40,8 @@ export default {
     '###########################XX###',
     '################################',
   ],
+  // Flat floor set pieces (tile units), drawn under light and shade.
+  inlays: [['crest', 16, 9.5, 1.5], ['cityMap', 25, 1, 6, 4], ['border', 8, 1, 16, 4], ['stains', 1, 1, 6, 4, 6]],
   rooms: [
     { label: 'KITCHEN', x: 4, y: 0.75 },
     { label: 'WATCH HALL', x: 16, y: 0.75 },
