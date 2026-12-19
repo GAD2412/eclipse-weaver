@@ -7,7 +7,7 @@ const CONTROLS = [
   ['Shift (hold)', 'Sneak: slow and quiet'],
   ['Space (hold)', 'Sprint: fast and loud'],
   ['E', 'Turn a screen · tilt a mirror · pull a shutter · hide'],
-  ['Q (hold, release)', 'Weave: step through shade to the cursor'],
+  ['Q (hold, release)', 'Weave to shade · right-click to cancel'],
   ['1 2 3 + click', 'Choose and throw a tool at the cursor'],
   ['Tab', 'Show every patrol route'],
   ['R · Esc', 'Retry the mission · pause'],

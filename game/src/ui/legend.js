@@ -1,7 +1,7 @@
 // Field notes: what the marks on this map mean, so a glance tells you what is safe. Only the things
 // this mission has are listed.
 import { PANEL_X, PANEL_W } from '../render/layout.js';
-import { COLORS, FONT, drawPanel } from './theme.js';
+import { COLORS, FONT, drawPanel, drawMeter } from './theme.js';
 
 const has = (m, ch) => m.level.map.some((row) => row.includes(ch));
 const ROWS = [
@@ -103,21 +103,29 @@ export function drawForecast(ctx, y, m, plan) {
   const f = plan.forecast;
   const x = PANEL_X + 12;
   const lured = m.guards.filter(g => f.lured.includes(g.id)).map(g => g.name);
-  drawPanel(ctx, PANEL_X, y, PANEL_W, 152, 'Q   /   SHADOW FORECAST');
+  drawPanel(ctx, PANEL_X, y, PANEL_W, 174, 'Q   /   SHADOW FORECAST');
   ctx.save();
   ctx.fillStyle = f.seenIn === null ? COLORS.weave : COLORS.warn;
   ctx.font = FONT.title;
-  ctx.fillText(f.seenIn === null ? 'Safe for 3s' : `${m.guards[f.by]?.name ?? 'Risk'} in ${f.seenIn.toFixed(1)}s`, x, y + 48, PANEL_W - 24);
-  ctx.font = FONT.ui;
-  ctx.fillStyle = COLORS.text;
-  ctx.fillText(`Peak suspicion   ${Math.round(f.peak * 100)}%`, x, y + 70);
-  ctx.fillStyle = COLORS.sun;
-  ctx.fillText(plan.castsDouble ? 'Sun double · lasts 4s' : 'Dark takeoff · no double', x, y + 94);
-  ctx.fillStyle = COLORS.text;
-  ctx.fillText(lured.length ? `Lures ${lured.join(' + ')}` : 'No new lure within 3s', x, y + 114, PANEL_W - 24);
+  ctx.fillText(f.seenIn === null ? 'Safe landing · 3s' : `Risk · ${m.guards[f.by]?.name ?? 'guard'} in ${f.seenIn.toFixed(1)}s`, x, y + 48, PANEL_W - 24);
   ctx.font = FONT.uiSmall;
   ctx.fillStyle = COLORS.textDim;
-  ctx.fillText('Release Q, then stand still', x, y + 138);
+  ctx.fillText('PEAK SUSPICION IF YOU…', x, y + 68);
+  for (const [label, value, dy] of [['Stay', f.stayPeak, 87], ['Weave', f.peak, 108]]) {
+    const color = value >= 1 ? COLORS.alarm : value >= 0.5 ? COLORS.warn : COLORS.weave;
+    ctx.font = FONT.uiBold;
+    ctx.fillStyle = COLORS.text;
+    ctx.fillText(label, x, y + dy);
+    drawMeter(ctx, x + 58, y + dy - 9, 99, 9, value, color);
+    ctx.fillStyle = color;
+    ctx.fillText(`${Math.round(value * 100)}%`, x + 165, y + dy);
+  }
+  ctx.fillStyle = COLORS.sun;
+  const decoy = lured.length ? `Double lures ${lured.join(' + ')}` : 'Double · no lure in 3s';
+  ctx.fillText(plan.castsDouble ? decoy : 'Dark takeoff · no double', x, y + 134, PANEL_W - 24);
+  ctx.font = FONT.uiSmall;
+  ctx.fillStyle = COLORS.textDim;
+  ctx.fillText('Release Q + stop · right-click cancels', x, y + 157, PANEL_W - 20);
   ctx.restore();
-  return y + 152;
+  return y + 174;
 }

@@ -114,7 +114,7 @@ export function drawWeavePreview(ctx, player, plan, threads, time, guards = []) 
     ctx.fillStyle = 'rgba(62, 224, 208, 0.25)';
     ctx.fill();
   }
-  const verdict = !f ? 'WEAVE' : f.seenIn === null ? 'SAFE 3s+' : `SEEN IN ${f.seenIn.toFixed(1)}s`;
+  const verdict = !f ? 'WEAVE' : f.seenIn === null ? 'SAFE 3s' : `RISK IN ${f.seenIn.toFixed(1)}s`;
   const text = plan.ok ? `${verdict} · ${threads} left` : plan.reason;
   ctx.font = '800 15px "Avenir Next", Arial, sans-serif';
   ctx.textAlign = 'center';

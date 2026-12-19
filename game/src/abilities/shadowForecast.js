@@ -16,25 +16,31 @@ export function cloneWorld({ rng, shadowCache, ...world }) {
 
 /** Run the weave to (x, y) ahead: each guard's trail, and when (if ever) and which guard would catch on. */
 export function forecastWeave(m, x, y) {
+  const stay = project(m, STILL);
+  return { ...project(m, { ...STILL, weave: true, weaveX: x, weaveY: y }), stayPeak: stay.peak };
+}
+
+function project(m, first) {
   const c = cloneWorld(m);
   const oldImage = c.weave.double;
   const calm = c.guards.map((g) => g.suspicion);
-  stepSimulation(c, { ...STILL, weave: true, weaveX: x, weaveY: y }, DT);
+  stepSimulation(c, first, DT);
   const image = c.weave.double !== oldImage ? c.weave.double : null;
-  const trails = c.guards.map((g) => [{ x: g.x, y: g.y, dir: g.dir }]);
+  const trails = c.guards.map(() => []);
   let peak = 0;
   let seenIn = null;
   let by = -1;
   const steps = Math.round(FORECAST_SECONDS / DT);
-  for (let i = 1; i <= steps && c.status === 'playing'; i++) {
-    stepSimulation(c, STILL, DT);
+  for (let i = 0; i <= steps; i++) {
+    if (i) stepSimulation(c, STILL, DT);
     c.fx.length = 0;
-    if (i % SAMPLE_EVERY === 0) c.guards.forEach((g, k) => trails[k].push({ x: g.x, y: g.y, dir: g.dir }));
+    if (first.weave && i % SAMPLE_EVERY === 0) c.guards.forEach((g, k) => trails[k].push({ x: g.x, y: g.y, dir: g.dir }));
     for (const g of c.guards) peak = Math.max(peak, g.suspicion);
     if (seenIn === null) {
       by = c.guards.findIndex((g, k) => g.state === 'alert' || g.suspicion > Math.max(0.5, calm[k] + 0.2));
       if (by >= 0) seenIn = i * DT;
     }
+    if (c.status !== 'playing' || (!first.weave && peak >= 1)) break;
   }
   if (seenIn === null && c.status === 'caught') {
     seenIn = c.time - m.time;

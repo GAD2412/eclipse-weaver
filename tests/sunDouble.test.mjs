@@ -65,3 +65,21 @@ test('forecast copies search randomness and predicts the diversion and position 
   assert.equal(m.guards[0].y, end.y);
   assert.deepEqual(m.weave.double.fooled, f.lured);
 });
+
+test('stand and weave risks match separate live runs, with no cost to preview', () => {
+  const m = courtyard('sentinel');
+  const f = forecastWeave(m, jump.weaveX, jump.weaveY);
+  assert.equal(m.weave.threads, 2);
+  assert.equal(m.time, 0);
+  for (const [action, expected] of [[still, f.stayPeak], [jump, f.peak]]) {
+    const run = courtyard('sentinel');
+    tick(run, action);
+    let peak = run.guards[0].suspicion;
+    for (let i = 0; i < 180; i++) {
+      tick(run);
+      peak = Math.max(peak, run.guards[0].suspicion);
+    }
+    assert.equal(peak, expected);
+  }
+  assert.ok(f.stayPeak > f.peak);
+});

@@ -4,7 +4,7 @@ import { createMissionState, stepSimulation, shadeAt } from '../../core/simulati
 import { forecastWeave } from '../../abilities/shadowForecast.js';
 import { planWeave } from '../../abilities/shadowWeave.js';
 import { readMovement, isHeld } from '../../core/input.js';
-import { FIELD_X, FIELD_Y, FIELD_H, VIEW_W, VIEW_H, PANEL_X } from '../../render/layout.js';
+import { FIELD_X, FIELD_Y, FIELD_H, VIEW_W, VIEW_H, FIELD_W } from '../../render/layout.js';
 import { createSceneRenderer, consumeFx, renderScene } from '../../render/sceneRenderer.js';
 import { createRunLog, logRunStep } from '../../missions/runLog.js';
 import { drawTopBar, drawToolbelt } from '../hud.js';
@@ -39,12 +39,13 @@ export function createPlayScreen(app, { index, shift = 0 }) {
   let pending = idle();
   let routesHeld = false;
   let weaveHeld = false;
+  let cancelled = false;
   let forecast = null; // the Shadow Forecast for the current weave aim, refreshed as aim or time moves
 
   /** Where the weave aims: the mouse in the field, else straight ahead at full reach. */
   function weaveAim() {
     const mouse = app.input.mouse;
-    if (mouse.x >= FIELD_X && mouse.x < PANEL_X && mouse.y >= FIELD_Y && mouse.y < FIELD_Y + FIELD_H) return { x: mouse.x - FIELD_X, y: mouse.y - FIELD_Y };
+    if (mouse.x >= FIELD_X && mouse.x < FIELD_X + FIELD_W && mouse.y >= FIELD_Y && mouse.y < FIELD_Y + FIELD_H) return { x: mouse.x - FIELD_X, y: mouse.y - FIELD_Y };
     return { x: m.player.x + Math.cos(m.player.facing) * 400, y: m.player.y + Math.sin(m.player.facing) * 400 };
   }
 
@@ -97,21 +98,24 @@ export function createPlayScreen(app, { index, shift = 0 }) {
         if (code === 'KeyE') pending.interact = true;
         if (TOOL_KEYS[code]) pending.selectTool = TOOL_KEYS[code];
       }
+      const q = isHeld(app.input, 'KeyQ');
       for (const c of events.clicks) {
-        if (c.x >= FIELD_X && c.x < PANEL_X && c.y >= FIELD_Y && c.y < FIELD_Y + FIELD_H) {
+        if (c.button === 2 && (weaveHeld || q)) cancelled = true;
+        if (c.button !== 0) continue;
+        if (c.x >= FIELD_X && c.x < FIELD_X + FIELD_W && c.y >= FIELD_Y && c.y < FIELD_Y + FIELD_H) {
           pending.useTool = true;
           pending.aimX = c.x - FIELD_X;
           pending.aimY = c.y - FIELD_Y;
         }
       }
       routesHeld = isHeld(app.input, 'Tab');
-      const q = isHeld(app.input, 'KeyQ');
-      if (weaveHeld && !q) {
+      if (weaveHeld && !q && !cancelled) {
         const aim = weaveAim();
         Object.assign(pending, { weave: true, weaveX: aim.x, weaveY: aim.y });
       }
-      if (!q) forecast = null;
-      weaveHeld = q;
+      if (!q) cancelled = false;
+      weaveHeld = q && !cancelled;
+      if (!weaveHeld || pending.interact || pending.useTool) forecast = null;
 
       if (m.status !== 'playing') {
         endTimer += dt;
@@ -145,7 +149,7 @@ export function createPlayScreen(app, { index, shift = 0 }) {
       ctx.fillStyle = '#120f26';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       const mouse = app.input.mouse;
-      const inField = mouse.x >= FIELD_X && mouse.x < PANEL_X && mouse.y >= FIELD_Y && mouse.y < FIELD_Y + FIELD_H;
+      const inField = mouse.x >= FIELD_X && mouse.x < FIELD_X + FIELD_W && mouse.y >= FIELD_Y && mouse.y < FIELD_Y + FIELD_H;
       const aim = inField ? { x: mouse.x - FIELD_X, y: mouse.y - FIELD_Y } : null;
       const weavePlan = weaveHeld && m.status === 'playing' ? (() => {
         const w = weaveAim();
