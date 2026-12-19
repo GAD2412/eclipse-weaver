@@ -3,6 +3,7 @@
 // through a wall or a screen, and spent threads re-spin only while you stand in deep shadow.
 import { TILE, cellAt } from '../world/tilemap.js';
 import { hasLineOfSight } from '../geometry/segments.js';
+import { LIT_THRESHOLD } from '../lighting/lightField.js';
 import { PLAYER_RADIUS } from '../entities/player.js';
 
 export const WEAVE = {
@@ -13,7 +14,7 @@ export const WEAVE = {
 };
 
 export function createWeave(threads = 2) {
-  return { threads, max: threads, spin: 0 };
+  return { double: null, threads, max: threads, spin: 0 };
 }
 
 /**
@@ -34,13 +35,15 @@ export function planWeave(m, aimX, aimY, exposureAt) {
   else if (!clearFloor(m.map, x, y)) reason = 'No floor to land on';
   else if (!hasLineOfSight(p.x, p.y, x, y, m.occluders.all)) reason = 'Blocked: the thread needs a clear line';
   else if (exposureAt(x, y) > WEAVE.maxExposure) reason = 'Too bright: a weave only lands in shade';
-  return { x, y, ok: !reason, reason };
+  return { x, y, ok: !reason, reason, castsDouble: !reason && exposureAt(p.x, p.y) >= LIT_THRESHOLD };
 }
 
 /** Step through: move the weaver, spend a thread. Returns the fx event for the renderer. */
 export function performWeave(m, plan) {
   const p = m.player;
   const fx = { type: 'weave', fromX: p.x, fromY: p.y, x: plan.x, y: plan.y };
+  // Light leaves a silent afterimage at the takeoff point. Only one can burn at a time.
+  if (plan.castsDouble) m.weave.double = { x: p.x, y: p.y, facing: p.facing, pace: 'still', life: 4, fooled: [] };
   p.x = plan.x;
   p.y = plan.y;
   p.vx = 0;
@@ -53,6 +56,7 @@ export function performWeave(m, plan) {
 
 /** Re-spin threads while resting in deep shade. Returns true when a thread was restored. */
 export function updateWeave(weave, exposure, dt) {
+  if (weave.double && (weave.double.life -= dt) <= 0) weave.double = null;
   if (weave.threads >= weave.max || exposure >= WEAVE.restShade) return false;
   weave.spin += dt;
   if (weave.spin < WEAVE.spinTime) return false;

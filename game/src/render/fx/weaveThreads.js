@@ -83,7 +83,7 @@ function drawForecastTrails(ctx, f, guards, time) {
       ctx.fill();
     }
     if (moved || Math.abs(end.dir - g.dir) > 0.3) drawGuardGhost(ctx, g, end.x, end.y, end.dir, time, 0.5);
-    const tag = danger ? `SEES YOU ${f.seenIn.toFixed(1)}s` : '+3s';
+    const tag = danger ? `RISK ${f.seenIn.toFixed(1)}s` : f.lured.includes(g.id) ? 'LURED' : '+3s';
     if (!moved && !danger) return;
     const w = ctx.measureText(tag).width + 8;
     ctx.fillStyle = danger ? '#ff5f5f' : 'rgba(255, 236, 200, 0.95)';
@@ -116,12 +116,14 @@ export function drawWeavePreview(ctx, player, plan, threads, time, guards = []) 
   }
   const verdict = !f ? 'WEAVE' : f.seenIn === null ? 'SAFE 3s+' : `SEEN IN ${f.seenIn.toFixed(1)}s`;
   const text = plan.ok ? `${verdict} · ${threads} left` : plan.reason;
-  ctx.font = '800 12px "Avenir Next", Arial, sans-serif';
+  ctx.font = '800 15px "Avenir Next", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const half = ctx.measureText(text).width / 2 + 6;
   const x = Math.max(half, Math.min(1024 - half, plan.x));
   const y = plan.y + 26 > 694 ? plan.y - 24 : plan.y + 26;
+  ctx.fillStyle = COLORS.ink;
+  ctx.fillRect(x - half, y - 11, half * 2, 22);
   ctx.lineWidth = 4;
   ctx.strokeStyle = '#1a1026';
   ctx.strokeText(text, x, y);

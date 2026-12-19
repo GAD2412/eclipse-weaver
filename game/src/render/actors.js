@@ -103,3 +103,25 @@ export function drawGuard(ctx, g, time) {
   if (g.dazzle > 0) drawDazzle(ctx, g, time);
   else drawStateMark(ctx, g, time);
 }
+
+// The decoy flickers gold. Its remaining life is independent of a guard's search.
+export function drawSunDouble(ctx, image, time) {
+  ctx.save();
+  ctx.translate(image.x, image.y);
+  ctx.strokeStyle = '#fff8b2';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(0, 18, 29, 10, 0, 0, 2 * Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = '#38204a';
+  ctx.fillRect(-61, 27, 122, 20);
+  ctx.fillStyle = '#fff39d';
+  ctx.font = '800 14px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText(`DOUBLE · ${image.life.toFixed(1)}s`, 0, 42);
+  ctx.globalAlpha = 0.63 + 0.13 * Math.sin(time * 10);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.scale(1.8, 1.8);
+  drawWeaverFigure(ctx, image, image.facing, true, time, '#ffce64');
+  ctx.restore();
+}

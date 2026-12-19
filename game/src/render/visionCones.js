@@ -9,6 +9,7 @@ const FILL_ALPHA = { patrol: 0.42, return: 0.42, suspicious: 0.46, investigate: 
 
 export function drawVisionCones(ctx, m) {
   for (const g of m.guards) {
+    if (g.dazzle > 0) continue;
     const cone = viewCone(g);
     const poly = computeVisibilityPolygon(cone.x, cone.y, cone.range, m.occluders.all, cone.dir, cone.half, 22);
     if (poly.length < 3) continue;

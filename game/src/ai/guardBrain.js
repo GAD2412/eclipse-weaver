@@ -84,6 +84,15 @@ export function updateGuardBrain(guard, ctx, dt) {
     ctx.emit('nearMiss', guard);
   }
 
+  // A silent sun double can draw the eye once. A real fix, a hunt or a listener's ears win.
+  const image = ctx.double;
+  if (image && !seen.clear && guard.state !== 'alert' && guard.kind !== 'listener'
+      && !image.fooled.includes(guard.id) && evaluateGuardVision(guard, image, ctx.segments, 1).visible) {
+    image.fooled.push(guard.id);
+    setState(guard, 'investigate', ctx, image);
+    guard.target.double = true;
+    say(guard, 'There, in the light!');
+  }
   decide(guard, ctx, seen);
   act(guard, ctx, dt, seen);
 

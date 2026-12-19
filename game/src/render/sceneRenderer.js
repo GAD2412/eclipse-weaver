@@ -6,7 +6,7 @@ import { drawFloor } from './floor.js';
 import { drawWallsAndProps } from './walls.js';
 import { createLightLayer, drawLighting } from './lightLayer.js';
 import { drawVisionCones } from './visionCones.js';
-import { drawPlayer, drawGuard } from './actors.js';
+import { drawSunDouble, drawPlayer, drawGuard } from './actors.js';
 import { drawScreens, drawMirrors, drawShutters, drawLampFixtures, drawMachines } from './devices.js';
 import { createWeaveTrails, addWeaveTrail, updateWeaveTrails, drawWeaveTrails, drawWeavePreview } from './fx/weaveThreads.js';
 import { drawObjectives } from './objectiveArt.js';
@@ -16,8 +16,7 @@ import { drawNoiseRings, createFootprints, updateFootprints, drawFootprints } fr
 import { createParticles, particlesFromFx, updateParticles, drawParticles, drawDustInLight } from './fx/particles.js';
 import { createCallouts, calloutFromFx, updateCallouts, drawCallouts } from '../ui/callouts.js';
 import { allLights } from '../core/simulation.js';
-import { THROW_RANGE } from '../tools/thrownObject.js';
-import { flightPosition } from '../tools/thrownObject.js';
+import { launch, flightPosition } from '../tools/thrownObject.js';
 import { drawFloorInlays } from './floorInlays.js';
 
 export function createSceneRenderer(m) {
@@ -71,6 +70,7 @@ export function renderScene(ctx, sr, m, opts) {
   drawNoiseRings(ctx, m.sounds);
   drawThrownTools(ctx, m.tools);
   drawWeaveTrails(ctx, sr.trails, m.time);
+  if (m.weave.double) drawSunDouble(ctx, m.weave.double, m.time);
   // Standing figures overlap, so the nearer (lower) one is drawn last.
   const actors = [...m.guards.map((g) => [g, () => drawGuard(ctx, g, m.time)]), [m.player, () => drawPlayer(ctx, m.player, m.exposure, m.time, m.sun)]];
   for (const [o, draw] of actors.sort((a, b) => a[0].y - b[0].y)) drawLarge(ctx, o, draw);
@@ -122,13 +122,8 @@ function drawThrownTools(ctx, belt) {
 function drawAim(ctx, m, aim) {
   const p = m.player;
   if ((m.tools.counts[m.tools.selected] ?? 0) <= 0) return;
-  const dx = aim.x - p.x;
-  const dy = aim.y - p.y;
-  const d = Math.hypot(dx, dy);
-  if (d < 1) return;
-  const r = Math.min(d, THROW_RANGE);
-  const x = p.x + (dx / d) * r;
-  const y = p.y + (dy / d) * r;
+  if (Math.hypot(aim.x - p.x, aim.y - p.y) < 1) return;
+  const { x1: x, y1: y } = launch(p.x, p.y, aim.x, aim.y, m.occluders.all);
   ctx.save();
   ctx.strokeStyle = 'rgba(62, 224, 208, 0.7)';
   ctx.setLineDash([4, 5]);

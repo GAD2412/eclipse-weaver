@@ -68,7 +68,7 @@ export function createResultsScreen(app, { index, shift = 0, outcome, stats, ran
         ['Near misses', String(stats.nearMisses)],
         ['Star relics', `${stats.relics} / ${relicCount(level)}`],
         ['Screens · mirrors turned', `${stats.screensTurned} · ${stats.mirrorsTurned ?? 0}`],
-        ['Weaves', String(stats.weaves ?? 0)],
+        ['Weaves · guards lured by doubles', `${stats.weaves ?? 0} · ${stats.diversions ?? 0}`],
         ['Dazzles (guards blinded)', `${stats.dazzles ?? 0} (${stats.guardsDazzled ?? 0})`],
         ['Tools used', String(stats.toolsUsed)],
       ];

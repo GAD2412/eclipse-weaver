@@ -112,12 +112,22 @@ export function drawLevers(ctx, levers) {
   }
 }
 
+import { ITEM_LABEL } from '../missions/objectives.js';
+
 export function drawItems(ctx, items, time) {
   for (const it of items) {
     if (it.taken) continue;
     const bob = Math.sin(time * 3 + it.x) * 1.5;
     ctx.save();
     ctx.translate(it.x, it.y + bob);
+    ctx.font = '800 15px Arial';
+    ctx.textAlign = 'center';
+    const label = ITEM_LABEL[it.kind].toUpperCase();
+    const w = ctx.measureText(label).width + 16;
+    ctx.fillStyle = '#ffdf84';
+    ctx.fillRect(-w / 2, 18, w, 21);
+    ctx.fillStyle = '#23142e';
+    ctx.fillText(label, 0, 34);
     ctx.shadowColor = '#ffffff';
     ctx.shadowBlur = 14;
     if (it.kind === 'pass') {

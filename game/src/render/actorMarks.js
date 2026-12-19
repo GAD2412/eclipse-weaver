@@ -15,7 +15,7 @@ export function guardIntent(g) {
   if (g.state === 'alert') return g.seesPlayer ? 'CHASING YOU' : 'LOST YOU · HUNTING';
   if (g.seesPlayer && g.sightRate > 0) return `SEES YOU · ALARM IN ${Math.max(0, (SUSPICION.spottedAt - s) / g.sightRate).toFixed(1)}s`;
   if (g.state === 'search') return `SEARCHING · ${Math.max(0, g.searchLeft ?? 0).toFixed(0)}s LEFT`;
-  if (g.state === 'investigate') return 'COMING TO LOOK';
+  if (g.state === 'investigate') return g.target?.double ? 'CHECKING DOUBLE' : 'COMING TO LOOK';
   if (g.state === 'suspicious') return `UNSURE · CALM IN ${Math.max(0, (s - 0.06) / SUSPICION.decay).toFixed(1)}s`;
   if (g.state === 'return') return 'BACK TO HIS ROUND';
   return null;

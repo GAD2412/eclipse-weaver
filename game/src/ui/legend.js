@@ -10,7 +10,7 @@ const ROWS = [
   { icon: 'screen', text: 'Sun-screen · E turns its shadow', when: (m) => m.screens.length > 0 },
   { icon: 'beam', text: 'Mirror beam · lights up, dazzles', when: (m) => m.mirrors.length > 0 },
   { icon: 'weave', text: 'Weave · Q, release: step into shade' },
-  { icon: 'shade', text: 'Shade · lit floor gives you away' },
+  { icon: 'shade', text: 'Weave from light · leave a double' },
   { icon: 'ring', text: 'Sound · who it reaches, hears' },
   { icon: 'curtain', text: 'Alcove · E to hide', when: (m) => has(m, 'H') },
   { icon: 'core', text: 'Sun-core · lights you up · C wraps it', when: (m) => m.objectives.cores.length > 0 },
@@ -96,4 +96,28 @@ function drawIcon(ctx, icon, x, y) {
     ctx.fill();
   }
   ctx.restore();
+}
+
+// Q replaces the key with the consequences of this landing, assuming no more movement.
+export function drawForecast(ctx, y, m, plan) {
+  const f = plan.forecast;
+  const x = PANEL_X + 12;
+  const lured = m.guards.filter(g => f.lured.includes(g.id)).map(g => g.name);
+  drawPanel(ctx, PANEL_X, y, PANEL_W, 152, 'Q   /   SHADOW FORECAST');
+  ctx.save();
+  ctx.fillStyle = f.seenIn === null ? COLORS.weave : COLORS.warn;
+  ctx.font = FONT.title;
+  ctx.fillText(f.seenIn === null ? 'Safe for 3s' : `${m.guards[f.by]?.name ?? 'Risk'} in ${f.seenIn.toFixed(1)}s`, x, y + 48, PANEL_W - 24);
+  ctx.font = FONT.ui;
+  ctx.fillStyle = COLORS.text;
+  ctx.fillText(`Peak suspicion   ${Math.round(f.peak * 100)}%`, x, y + 70);
+  ctx.fillStyle = COLORS.sun;
+  ctx.fillText(plan.castsDouble ? 'Sun double · lasts 4s' : 'Dark takeoff · no double', x, y + 94);
+  ctx.fillStyle = COLORS.text;
+  ctx.fillText(lured.length ? `Lures ${lured.join(' + ')}` : 'No new lure within 3s', x, y + 114, PANEL_W - 24);
+  ctx.font = FONT.uiSmall;
+  ctx.fillStyle = COLORS.textDim;
+  ctx.fillText('Release Q, then stand still', x, y + 138);
+  ctx.restore();
+  return y + 152;
 }

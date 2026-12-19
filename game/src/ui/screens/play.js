@@ -10,7 +10,7 @@ import { createRunLog, logRunStep } from '../../missions/runLog.js';
 import { drawTopBar, drawToolbelt } from '../hud.js';
 import { drawWardenRoster } from '../wardenRoster.js';
 import { drawWeaverStatus } from '../exposureMeter.js';
-import { drawLegend } from '../legend.js';
+import { drawLegend, drawForecast } from '../legend.js';
 import { drawHeadline } from '../headline.js';
 import { drawCampaignPanel } from '../campaignPanel.js';
 import { createPauseMenu, updatePauseMenu, drawPauseMenu } from './pauseMenu.js';
@@ -53,6 +53,9 @@ export function createPlayScreen(app, { index, shift = 0 }) {
     sr = createSceneRenderer(m);
     runLog = createRunLog();
     endTimer = 0;
+    forecast = null;
+    weaveHeld = false;
+    pending = idle();
     guardStride.clear();
   }
 
@@ -107,6 +110,7 @@ export function createPlayScreen(app, { index, shift = 0 }) {
         const aim = weaveAim();
         Object.assign(pending, { weave: true, weaveX: aim.x, weaveY: aim.y });
       }
+      if (!q) forecast = null;
       weaveHeld = q;
 
       if (m.status !== 'playing') {
@@ -146,9 +150,10 @@ export function createPlayScreen(app, { index, shift = 0 }) {
       const weavePlan = weaveHeld && m.status === 'playing' ? (() => {
         const w = weaveAim();
         const plan = planWeave(m, w.x, w.y, (x, y) => shadeAt(m, x, y));
-        if (plan.ok && m.weave.threads > 0 && !m.sun.wrapped) {
-          const stale = !forecast || Math.hypot(forecast.x - plan.x, forecast.y - plan.y) > 6 || m.time - forecast.time > 0.25;
-          if (stale) forecast = { x: plan.x, y: plan.y, time: m.time, ...forecastWeave(m, w.x, w.y) };
+        if (plan && m.sun.wrapped) return { ...plan, ok: false, reason: 'Unwrap the core to weave' };
+        if (plan?.ok) {
+          const stale = !forecast || forecast.castsDouble !== plan.castsDouble || Math.hypot(forecast.x - plan.x, forecast.y - plan.y) > 6 || m.time - forecast.time > 0.25;
+          if (stale) forecast = { castsDouble: plan.castsDouble, x: plan.x, y: plan.y, time: m.time, ...forecastWeave(m, w.x, w.y) };
           plan.forecast = forecast;
         }
         return plan;
@@ -160,7 +165,7 @@ export function createPlayScreen(app, { index, shift = 0 }) {
       let y = FIELD_Y;
       y = drawWardenRoster(ctx, m, y) + 8;
       y = drawWeaverStatus(ctx, m, y) + 8;
-      y = drawLegend(ctx, y, m) + 8;
+      y = (weavePlan?.forecast ? drawForecast(ctx, y, m, weavePlan) : drawLegend(ctx, y, m)) + 8;
       drawCampaignPanel(ctx, y, index, app.save, VIEW_H - 8, shift);
       if (m.status === 'caught') drawOutcomeFlash(ctx, 'rgba(255, 40, 40, 0.18)');
       if (m.status === 'extracted') drawOutcomeFlash(ctx, 'rgba(62, 224, 208, 0.16)');

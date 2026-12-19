@@ -24,7 +24,7 @@ export function drawWardenRoster(ctx, m, y) {
     ctx.font = FONT.label;
     ctx.fillStyle = color;
     const pct = g.suspicion > 0.01 ? ` ${Math.round(g.suspicion * 100)}%` : '';
-    ctx.fillText(dazzled ? `DAZZLED · BLIND ${g.dazzle.toFixed(1)}s` : STATE_LABELS[g.state] + pct, PANEL_X + PANEL_W - 10, ry + 7);
+    ctx.fillText(dazzled ? `DAZZLED · BLIND ${g.dazzle.toFixed(1)}s` : g.state === 'investigate' && g.target?.double ? 'LURED BY DOUBLE' : STATE_LABELS[g.state] + pct, PANEL_X + PANEL_W - 10, ry + 7);
     ctx.textAlign = 'left';
     drawMeter(ctx, PANEL_X + 98, ry + 18, PANEL_W - 108, 5, g.suspicion, color);
   });

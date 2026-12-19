@@ -48,15 +48,15 @@ export function drawObjectives(ctx, obj, time) {
     const ex = obj.exits.reduce((a, e) => a + e.x, 0) / obj.exits.length;
     const ey = obj.exits.reduce((a, e) => a + e.y, 0) / obj.exits.length;
     ctx.save();
-    ctx.font = '800 12px "Avenir Next", Arial, sans-serif';
+    ctx.font = '800 16px "Avenir Next", Arial, sans-serif';
     ctx.textAlign = 'center';
     const text = open ? 'EXIT · OPEN' : 'EXIT · LOCKED';
     const w = ctx.measureText(text).width + 12;
     ctx.fillStyle = open ? '#0f3e3a' : '#4a1414';
-    ctx.fillRect(ex - w / 2, ey - 34, w, 17);
+    ctx.fillRect(ex - w / 2, ey - 40, w, 24);
     ctx.fillStyle = open ? COLORS.weave : '#ffb0b0';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, ex, ey - 25);
+    ctx.fillText(text, ex, ey - 27);
     ctx.restore();
   }
 }

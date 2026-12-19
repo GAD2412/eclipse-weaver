@@ -63,7 +63,7 @@ export function createMissionState(level, seed = 1) {
     fx: [],
     prompt: null,
     caughtBy: null,
-    stats: { spotted: 0, alarms: 0, nearMisses: 0, time: 0, relics: 0, toolsUsed: 0, screensTurned: 0, mirrorsTurned: 0, weaves: 0, dazzles: 0, guardsDazzled: 0, cores: 0 },
+    stats: { spotted: 0, alarms: 0, nearMisses: 0, time: 0, relics: 0, toolsUsed: 0, screensTurned: 0, mirrorsTurned: 0, weaves: 0, diversions: 0, dazzles: 0, guardsDazzled: 0, cores: 0 },
   };
 }
 
@@ -191,10 +191,12 @@ export function stepSimulation(m, input, dt) {
   const restLight = m.sun.radius > 0 && m.sun.wrapped ? shadeAt(m, m.player.x, m.player.y) : m.exposure;
   if (updateWeave(m.weave, restLight, dt)) m.fx.push({ type: 'threadSpun', x: m.player.x, y: m.player.y });
   const ctx = {
-    nav: m.nav, rng: m.rng, time: m.time, player: m.player, exposure: m.exposure, segments: m.occluders.all, guards: m.guards,
+    double: m.weave.double, nav: m.nav, rng: m.rng, time: m.time, player: m.player, exposure: m.exposure, segments: m.occluders.all, guards: m.guards,
     emit: (type, payload) => onGuardEvent(m, type, payload),
   };
+  const before = ctx.double?.fooled.length ?? 0;
   for (const g of m.guards) updateGuardBrain(g, ctx, dt);
+  if (ctx.double) m.stats.diversions += ctx.double.fooled.length - before;
 
   // Tools land and make their noises; every sound this step reaches whoever can hear it.
   updateToolbelt(m.tools, dt, emitSound);
