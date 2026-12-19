@@ -31,6 +31,8 @@ export function updatePauseMenu(pm, events, mouse, settings) {
   return null;
 }
 
+const CONTROLS = 'WASD move · Shift sneak · Space sprint · Q weave · E use · 1 2 3 + click throw · Tab routes · R retry';
+
 export function drawPauseMenu(ctx, pm, settings) {
   ctx.fillStyle = 'rgba(14, 11, 32, 0.78)';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -41,4 +43,5 @@ export function drawPauseMenu(ctx, pm, settings) {
     ROUTES: `PATROL ROUTES ALWAYS · ${settings.showRoutes ? 'ON' : 'OFF'}`,
   };
   pm.buttons.forEach((b, i) => drawButton(ctx, { ...b, label: labels[b.label] ?? b.label }, i === pm.state.focus));
+  centerText(ctx, CONTROLS, 610, FONT.ui, COLORS.textDim);
 }
