@@ -95,9 +95,9 @@ const CONTROLS = [
   ['Shift', 'sneak, quiet'],
   ['Space', 'sprint, loud'],
   ['E', 'screen · mirror · shutter · hide'],
-  ['Q', 'hold, release: weave into shade'],
+  ['Q', 'weave into shade · right-click cancels'],
   ['1 2 3 + click', 'throw a tool'],
-  ['Tab', 'patrol routes'],
+  ['Tab · C', 'patrol routes · wrap the stolen sun'],
 ];
 
 function drawControls(ctx, x, y) {

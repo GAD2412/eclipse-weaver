@@ -3,7 +3,7 @@
 //  chime      - a brass decoy that rings three times after a delay; pulls guards from afar
 //  shade veil - a bloom of woven dusk that puts the floor under it in shadow for a while
 import { launch, fly } from './thrownObject.js';
-import { createSoundEvent } from '../perception/hearing.js';
+import { createSoundEvent, propagateSoundEvent } from '../perception/hearing.js';
 
 export const TOOLS = {
   pebble: { key: '1', name: 'Pebble', hint: 'Throw: the clatter draws a guard', loudness: 165 },
@@ -17,6 +17,17 @@ export function createToolbelt(counts) {
 
 export function selectTool(belt, name) {
   if (TOOLS[name]) belt.selected = name;
+}
+
+// A snapshot of earshot at the real impact point, before the guards move or a gate slides.
+export function previewThrow(m, tx, ty) {
+  const kind = m.tools.selected;
+  if (!m.tools.counts[kind]) return null;
+  const { x1: x, y1: y } = launch(m.player.x, m.player.y, tx, ty, m.occluders.all);
+  if (kind === 'veil') return { x, y, radius: TOOLS.veil.radius };
+  const sound = createSoundEvent(x, y, TOOLS[kind].loudness, kind, 'tool');
+  const listeners = propagateSoundEvent(sound, m.guards, m.occluders.all, m.machines);
+  return { x, y, earshot: listeners.map(({ guard }) => guard.name) };
 }
 
 /** Throw the selected tool at (tx,ty). Returns false when none are left. */

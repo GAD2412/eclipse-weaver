@@ -57,7 +57,7 @@ const SAMPLES_PER_SECOND = 6; // the forecast samples guards every 10 frames
 
 // Each guard's next three seconds: a dotted path with a tick at every second and its ghost where it
 // will stand. The guard that would notice the weaver draws red, with when.
-function drawForecastTrails(ctx, f, guards, time) {
+export function drawForecastTrails(ctx, f, guards, time) {
   ctx.save();
   ctx.font = '800 10px "Avenir Next", Arial, sans-serif';
   ctx.textAlign = 'center';
@@ -87,25 +87,30 @@ function drawForecastTrails(ctx, f, guards, time) {
     if (!moved && !danger) return;
     const w = ctx.measureText(tag).width + 8;
     ctx.fillStyle = danger ? '#ff5f5f' : 'rgba(255, 236, 200, 0.95)';
-    ctx.fillRect(end.x - w / 2, end.y + 18, w, 13);
+    // Keep the destination ring free when the forecast guard crosses it.
+    const labelY = end.y > 115 && Math.hypot(end.x - f.x, end.y + 25 - f.y) < 46 ? end.y - 63 : end.y + 25;
+    ctx.fillRect(end.x - w / 2, labelY - 7, w, 14);
     ctx.fillStyle = '#1a1026';
-    ctx.fillText(tag, end.x, end.y + 25);
+    ctx.fillText(tag, end.x, labelY);
   });
   ctx.restore();
 }
 
-export function drawWeavePreview(ctx, player, plan, threads, time, guards = []) {
+export function drawWeavePreview(ctx, player, plan, threads, time) {
   if (!plan) return;
   const f = plan.ok ? plan.forecast : null;
-  if (f) drawForecastTrails(ctx, f, guards, time);
   const color = !plan.ok ? '#ff6b6b' : f && f.seenIn !== null ? (f.seenIn < 1.5 ? '#ff6b6b' : '#ffb347') : COLORS.weave;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.strokeStyle = color;
   ctx.globalAlpha = 0.9;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = COLORS.ink;
   ctx.setLineDash(plan.ok ? [] : [5, 5]);
   thread(ctx, player.x, player.y, plan.x, plan.y, time * 6, plan.ok ? 5 : 0);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.stroke();
   ctx.setLineDash([]);
   ctx.beginPath();
   ctx.arc(plan.x, plan.y, 11 + Math.sin(time * 6) * 1.5, 0, Math.PI * 2);

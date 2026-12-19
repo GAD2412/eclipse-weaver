@@ -2,12 +2,13 @@
 // floor and walls, light and shade, devices, cones, sounds, actors, then words.
 import { drawGates, drawReceivers, drawLevers, drawItems } from './securityArt.js';
 import { FIELD_X, FIELD_Y, FIELD_W, FIELD_H } from './layout.js';
+import { TILE } from '../world/tilemap.js';
 import { drawDistrict } from './district.js';
 import { createLightLayer, drawLighting } from './lightLayer.js';
 import { drawVisionCones } from './visionCones.js';
 import { drawSunDouble, drawPlayer, drawGuard } from './actors.js';
 import { drawScreens, drawMirrors, drawShutters, drawLampFixtures, drawMachines } from './devices.js';
-import { createWeaveTrails, addWeaveTrail, updateWeaveTrails, drawWeaveTrails, drawWeavePreview } from './fx/weaveThreads.js';
+import { createWeaveTrails, addWeaveTrail, updateWeaveTrails, drawWeaveTrails, drawForecastTrails, drawWeavePreview } from './fx/weaveThreads.js';
 import { drawObjectives } from './objectiveArt.js';
 import { drawRoomLabels, drawHints, drawSpeechBubbles, drawLastSeenMarkers } from './labels.js';
 import { drawPatrolRoutes } from './patrolRoutes.js';
@@ -15,7 +16,7 @@ import { drawNoiseRings, createFootprints, updateFootprints, drawFootprints } fr
 import { createParticles, particlesFromFx, updateParticles, drawParticles, drawDustInLight } from './fx/particles.js';
 import { createCallouts, calloutFromFx, updateCallouts, drawCallouts } from '../ui/callouts.js';
 import { allLights } from '../core/simulation.js';
-import { launch, flightPosition } from '../tools/thrownObject.js';
+import { flightPosition } from '../tools/thrownObject.js';
 
 export function createSceneRenderer(m) {
   const base = document.createElement('canvas');
@@ -27,7 +28,7 @@ export function createSceneRenderer(m) {
   const paths = new Path2D();
   if (m.level.palette === 'gardens') {
     m.map.cells.forEach((cell, i) => {
-      if (!cell.solid) paths.rect((i % m.map.width) * 32, Math.floor(i / m.map.width) * 32, 32, 32);
+      if (!cell.solid) paths.rect((i % m.map.width) * TILE, Math.floor(i / m.map.width) * TILE, TILE, TILE);
     });
   }
   return { base, paths, light: createLightLayer(FIELD_W, FIELD_H), footprints: createFootprints(), particles: createParticles(), callouts: createCallouts(), trails: createWeaveTrails() };
@@ -62,7 +63,7 @@ export function renderScene(ctx, sr, m, opts) {
   ctx.restore();
   drawDustInLight(ctx, polys, m.time, opts.reducedFx);
   drawMachines(ctx, m.machines, m.time, m.level.palette);
-  drawPatrolRoutes(ctx, m.guards, opts.showRoutes);
+  drawPatrolRoutes(ctx, m.guards, opts.showRoutes, m.nav);
   drawObjectives(ctx, m.objectives, m.time);
   drawItems(ctx, m.objectives.items, m.time);
   drawReceivers(ctx, m.receivers, m.time);
@@ -75,6 +76,7 @@ export function renderScene(ctx, sr, m, opts) {
   drawVisionCones(ctx, m);
   drawNoiseRings(ctx, m.sounds);
   drawThrownTools(ctx, m.tools);
+  if (opts.weavePlan?.forecast) drawForecastTrails(ctx, opts.weavePlan.forecast, m.guards, m.time);
   drawWeaveTrails(ctx, sr.trails, m.time);
   if (m.weave.double) drawSunDouble(ctx, m.weave.double, m.time);
   // Standing figures overlap, so the nearer (lower) one is drawn last.
@@ -86,7 +88,7 @@ export function renderScene(ctx, sr, m, opts) {
   drawSpeechBubbles(ctx, m.guards, m.player);
   drawParticles(ctx, sr.particles);
   drawCallouts(ctx, sr.callouts);
-  if (opts.weavePlan) drawWeavePreview(ctx, m.player, opts.weavePlan, m.weave.threads, m.time, m.guards);
+  if (opts.weavePlan) drawWeavePreview(ctx, m.player, opts.weavePlan, m.weave.threads, m.time);
   else if (opts.aim) drawAim(ctx, m, opts.aim);
   ctx.restore();
 }
@@ -127,9 +129,7 @@ function drawThrownTools(ctx, belt) {
 
 function drawAim(ctx, m, aim) {
   const p = m.player;
-  if ((m.tools.counts[m.tools.selected] ?? 0) <= 0) return;
-  if (Math.hypot(aim.x - p.x, aim.y - p.y) < 1) return;
-  const { x1: x, y1: y } = launch(p.x, p.y, aim.x, aim.y, m.occluders.all);
+  const { x, y } = aim;
   ctx.save();
   ctx.strokeStyle = 'rgba(62, 224, 208, 0.7)';
   ctx.setLineDash([4, 5]);
@@ -139,7 +139,11 @@ function drawAim(ctx, m, aim) {
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.beginPath();
-  ctx.arc(x, y, 7, 0, Math.PI * 2);
+  if (aim.radius) {
+    ctx.arc(x, y, aim.radius, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(51, 20, 90, 0.3)';
+    ctx.fill();
+  } else ctx.arc(x, y, 7, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 }

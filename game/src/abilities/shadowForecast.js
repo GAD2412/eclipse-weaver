@@ -1,7 +1,5 @@
-// Shadow Forecast: while a weave is aimed, the world is run ahead on a copy (the weave taken, the
-// weaver holding still in the landing shade) so the aim can show where each guard walks in the next
-// three seconds and how long the landing stays unseen. Patrol routes are fixed, so those trails are
-// sure; how a guard reacts to you is the simulation's own best guess, so the verdict is a forecast.
+// Shadow Forecast compares standing still here with weaving and then standing still.
+// Risk is an alarm or a suspicion rise of over 20 points past half-full, not every glance.
 import { stepSimulation } from '../core/simulation.js';
 
 const DT = 1 / 60;

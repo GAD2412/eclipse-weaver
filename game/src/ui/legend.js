@@ -110,7 +110,7 @@ export function drawForecast(ctx, y, m, plan) {
   ctx.fillText(f.seenIn === null ? 'Safe landing · 3s' : `Risk · ${m.guards[f.by]?.name ?? 'guard'} in ${f.seenIn.toFixed(1)}s`, x, y + 48, PANEL_W - 24);
   ctx.font = FONT.uiSmall;
   ctx.fillStyle = COLORS.textDim;
-  ctx.fillText('PEAK SUSPICION IF YOU…', x, y + 68);
+  ctx.fillText('PEAK SUSPICION · NEXT 3s', x, y + 68);
   for (const [label, value, dy] of [['Stay', f.stayPeak, 87], ['Weave', f.peak, 108]]) {
     const color = value >= 1 ? COLORS.alarm : value >= 0.5 ? COLORS.warn : COLORS.weave;
     ctx.font = FONT.uiBold;

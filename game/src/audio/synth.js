@@ -44,7 +44,7 @@ export function tone(freq, dur, { type = 'sine', gain = 0.2, slide = 0, delay = 
 }
 
 /** A burst of band-passed noise: footsteps, gravel, gears. */
-export function noise(dur, { freq = 800, q = 1, gain = 0.2, delay = 0 } = {}) {
+export function noise(dur, { freq = 800, q = 1, gain = 0.2, delay = 0, pan = 0 } = {}) {
   if (!ctx) return;
   const t = ctx.currentTime + delay;
   const src = ctx.createBufferSource();
@@ -56,7 +56,12 @@ export function noise(dur, { freq = 800, q = 1, gain = 0.2, delay = 0 } = {}) {
   const g = ctx.createGain();
   g.gain.setValueAtTime(gain, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f).connect(g).connect(master);
+  src.connect(f).connect(g);
+  if (pan && ctx.createStereoPanner) {
+    const panner = ctx.createStereoPanner();
+    panner.pan.value = pan;
+    g.connect(panner).connect(master);
+  } else g.connect(master);
   src.start(t, Math.random() * 0.5);
   src.stop(t + dur + 0.02);
 }

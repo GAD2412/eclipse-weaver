@@ -96,7 +96,7 @@ function fitText(ctx, text, width) {
   return `${t}…`;
 }
 
-export function drawToolbelt(ctx, m) {
+export function drawToolbelt(ctx, m, aim) {
   const y = BOTTOM_Y;
   drawPanel(ctx, FIELD_X, y, FIELD_W, 36);
   ctx.save();
@@ -121,8 +121,10 @@ export function drawToolbelt(ctx, m) {
   }
   ctx.font = FONT.uiSmall;
   ctx.fillStyle = m.prompt ? COLORS.weave : COLORS.textDim;
-  const text = m.prompt ?? `${TOOLS[m.tools.selected].hint} · click to throw`;
-  ctx.fillText(text, x + 6, y + 13);
+  const earshot = aim?.earshot ? `In earshot now · ${aim.earshot.join(', ') || 'no guards'}` : null;
+  const empty = m.tools.counts[m.tools.selected] ? null : 'Out of ' + TOOLS[m.tools.selected].name + ' · choose another tool';
+  const text = m.prompt ?? empty ?? earshot ?? `${TOOLS[m.tools.selected].hint} · click to throw`;
+  ctx.fillText(text, x + 6, y + 13, FIELD_W - x - 8);
   ctx.fillStyle = COLORS.textDim;
   ctx.fillText('WASD move · Shift sneak · Space sprint · Q weave · E use · Tab routes · R retry · Esc', x + 6, y + 27);
   ctx.restore();

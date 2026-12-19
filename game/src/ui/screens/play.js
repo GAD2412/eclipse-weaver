@@ -2,9 +2,10 @@
 // happened, draws the level with the HUD around it, and hands off to the results card.
 import { createMissionState, stepSimulation, shadeAt } from '../../core/simulation.js';
 import { forecastWeave } from '../../abilities/shadowForecast.js';
+import { previewThrow } from '../../tools/toolbelt.js';
 import { planWeave } from '../../abilities/shadowWeave.js';
 import { readMovement, isHeld } from '../../core/input.js';
-import { FIELD_X, FIELD_Y, FIELD_H, VIEW_W, VIEW_H, FIELD_W } from '../../render/layout.js';
+import { FIELD_X, FIELD_Y, FIELD_H, FIELD_W, VIEW_W, VIEW_H } from '../../render/layout.js';
 import { createSceneRenderer, consumeFx, renderScene } from '../../render/sceneRenderer.js';
 import { createRunLog, logRunStep } from '../../missions/runLog.js';
 import { drawTopBar, drawToolbelt } from '../hud.js';
@@ -56,6 +57,7 @@ export function createPlayScreen(app, { index, shift = 0 }) {
     endTimer = 0;
     forecast = null;
     weaveHeld = false;
+    cancelled = isHeld(app.input, 'KeyQ');
     pending = idle();
     guardStride.clear();
   }
@@ -93,7 +95,10 @@ export function createPlayScreen(app, { index, shift = 0 }) {
         return;
       }
       for (const code of events.pressed) {
-        if (code === 'Escape') pause.open = true;
+        if (code === 'Escape') {
+          pause.open = true;
+          cancelled = true;
+        }
         if (code === 'KeyR') restart();
         if (code === 'KeyE') pending.interact = true;
         if (TOOL_KEYS[code]) pending.selectTool = TOOL_KEYS[code];
@@ -109,7 +114,7 @@ export function createPlayScreen(app, { index, shift = 0 }) {
         }
       }
       routesHeld = isHeld(app.input, 'Tab');
-      if (weaveHeld && !q && !cancelled) {
+      if (weaveHeld && !q && !cancelled && !pause.open) {
         const aim = weaveAim();
         Object.assign(pending, { weave: true, weaveX: aim.x, weaveY: aim.y });
       }
@@ -138,7 +143,7 @@ export function createPlayScreen(app, { index, shift = 0 }) {
         prev.y = g.y;
         if (prev.acc > 34) {
           prev.acc = 0;
-          playGuardStep(Math.hypot(g.x - m.player.x, g.y - m.player.y));
+          playGuardStep(g.x - m.player.x, g.y - m.player.y);
         }
         guardStride.set(g.id, prev);
       }
@@ -150,7 +155,7 @@ export function createPlayScreen(app, { index, shift = 0 }) {
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       const mouse = app.input.mouse;
       const inField = mouse.x >= FIELD_X && mouse.x < FIELD_X + FIELD_W && mouse.y >= FIELD_Y && mouse.y < FIELD_Y + FIELD_H;
-      const aim = inField ? { x: mouse.x - FIELD_X, y: mouse.y - FIELD_Y } : null;
+      const aim = inField && !weaveHeld ? previewThrow(m, mouse.x - FIELD_X, mouse.y - FIELD_Y) : null;
       const weavePlan = weaveHeld && m.status === 'playing' ? (() => {
         const w = weaveAim();
         const plan = planWeave(m, w.x, w.y, (x, y) => shadeAt(m, x, y));
@@ -165,7 +170,7 @@ export function createPlayScreen(app, { index, shift = 0 }) {
       renderScene(ctx, sr, m, { dt: pause.open ? 0 : dt, shake, showRoutes: routesHeld || settings.showRoutes, reducedFx: settings.reducedFx, aim, weavePlan });
       drawHeadline(ctx, m);
       drawTopBar(ctx, m, index + 1, CAMPAIGN.length, shift);
-      drawToolbelt(ctx, m);
+      drawToolbelt(ctx, m, aim);
       let y = FIELD_Y;
       y = drawWardenRoster(ctx, m, y) + 8;
       y = drawWeaverStatus(ctx, m, y) + 8;

@@ -5,7 +5,7 @@ import { computeVisibilityPolygon } from '../geometry/visibilityPolygon.js';
 import { viewCone, VISION } from '../perception/vision.js';
 import { STATE_COLORS } from '../ui/theme.js';
 
-const FILL_ALPHA = { patrol: 0.42, return: 0.42, suspicious: 0.46, investigate: 0.48, search: 0.48, alert: 0.55 };
+const FILL_ALPHA = { patrol: 0.52, return: 0.52, suspicious: 0.46, investigate: 0.48, search: 0.48, alert: 0.55 };
 
 export function drawVisionCones(ctx, m) {
   for (const g of m.guards) {

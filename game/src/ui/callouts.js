@@ -12,9 +12,8 @@ const STYLE = {
   exitLocked: { text: 'EXIT LOCKED · FINISH THE JOB', color: '#ff8080', size: 14 },
   hid: { text: 'HIDDEN', color: '#3ee0d0', size: 14 },
   threadSpun: { text: '+1 WEAVE THREAD', color: '#3ee0d0', size: 13 },
-  receiverLit: { text: 'RECEIVER ALIGNED · GATE OPENING', color: '#ffd77a', size: 15 },
   receiverDark: { text: 'BEAM OFF THE EYE · GATE CLOSING', color: '#ff9b3d', size: 13 },
-  gateOpening: { text: 'THE GATE GRINDS OPEN · GUARDS HEAR IT', color: '#ffd77a', size: 13 },
+  gateOpening: { text: 'GATE OPENING · NOISE', color: '#ffd77a', size: 13 },
   leverThrown: { text: 'LEVER THROWN · CLANK', color: '#e8d3a0', size: 13 },
 };
 
@@ -42,7 +41,7 @@ export function calloutFromFx(cs, fx, time) {
     return;
   }
   if (fx.type === 'dazzle') {
-    cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y - 72), text: `${fx.name.toUpperCase()} DAZZLED · BLIND`, color: '#fff3c4', size: 15, life: 1.8, max: 1.8 });
+    cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y - 90), text: `${fx.name.toUpperCase()} DAZZLED · BLIND`, color: '#fff3c4', size: 15, life: 1.8, max: 1.8 });
     return;
   }
   if (fx.type === 'weaveFailed') {
@@ -60,7 +59,7 @@ export function calloutFromFx(cs, fx, time) {
   }
   const s = STYLE[fx.type];
   if (!s) return;
-  const lift = { lampsDie: 6, bellSwing: -58 }[fx.type] ?? -26;
+  const lift = { lampsDie: 6, bellSwing: -58, gateOpening: 56 }[fx.type] ?? -26;
   const life = fx.type === 'core' || fx.type === 'lampsDie' || fx.type === 'bellSwing' ? 2.6 : 1.6;
   cs.list.push({ x: fx.x, y: place(cs, fx.x, fx.y + lift), text: s.text, color: s.color, size: s.size, life, max: life });
 }

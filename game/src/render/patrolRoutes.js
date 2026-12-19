@@ -1,9 +1,23 @@
 // Learnable patrols: each guard's round as a dotted loop with numbered stops, and each sentinel's
 // sweep as an arc. Faint by default; Tab shows them bright for planning.
+import { findPath } from '../navigation/astar.js';
 import { STATE_COLORS } from '../ui/theme.js';
 import { hexAlpha } from './visionCones.js';
 
-export function drawPatrolRoutes(ctx, guards, bright) {
+// Keep paths outside the simulated world. Rebuild after a lever, gate or screen moves.
+const routes = new WeakMap();
+export function patrolPath(guard, nav) {
+  const cached = routes.get(guard.route);
+  if (cached?.nav === nav && cached.version === nav.version) return cached.legs;
+  const legs = guard.route.map((p, i) => {
+    const next = guard.route[(i + 1) % guard.route.length];
+    return findPath(nav, p.x, p.y, next.x, next.y) ?? [];
+  });
+  routes.set(guard.route, { nav, version: nav.version, legs });
+  return legs;
+}
+
+export function drawPatrolRoutes(ctx, guards, bright, nav) {
   ctx.save();
   const a = bright ? 0.85 : 0.32;
   for (const g of guards) {
@@ -22,8 +36,9 @@ export function drawPatrolRoutes(ctx, guards, bright) {
     ctx.lineWidth = 1.5;
     ctx.setLineDash([3, 6]);
     ctx.beginPath();
-    g.route.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
-    ctx.closePath();
+    for (const leg of patrolPath(g, nav)) {
+      leg.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    }
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.font = '800 9px "Avenir Next", Arial, sans-serif';

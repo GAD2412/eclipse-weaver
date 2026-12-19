@@ -1,7 +1,8 @@
 // Palace security: bronze gates across a doorway, and what opens them. A gate answers to one key:
 //   'pass'        a staff pass you carry (it opens as you walk up, and stays open),
 //   'receiver:N'  a brass eye that opens the gate while a mirror's sunbeam rests on it,
-//   'lever:N'     a wall lever thrown by hand.
+//   'lever:N'     a wall lever thrown by hand,
+//   'crown-present'  open until the crown leaves its plinth.
 // A closed gate blocks feet, sight and light alike; it grinds while it moves (guards hear it), and it
 // never closes on anyone standing in the doorway: it waits until the way is clear.
 import { TILE } from '../tilemap.js';

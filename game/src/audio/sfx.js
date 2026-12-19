@@ -90,9 +90,11 @@ export function playFx(fx) {
 }
 
 /** A guard's footfall, quieter the farther it is; nothing beyond earshot. */
-export function playGuardStep(dist) {
-  if (dist > 420) return;
-  noise(0.06, { freq: 700, q: 1.2, gain: 0.05 * (1 - dist / 420) });
+export function playGuardStep(dx, dy) {
+  const dist = Math.hypot(dx, dy);
+  if (dist >= 420) return;
+  const pan = Math.max(-1, Math.min(1, dx / 200));
+  noise(0.06, { freq: 700, q: 1.2, pan, gain: 0.05 * (1 - dist / 420) });
 }
 
 export function playUi() {

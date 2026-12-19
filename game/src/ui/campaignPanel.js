@@ -10,7 +10,7 @@ const RANK_COLOR = { GHOST: '#3ee0d0', SHADOW: '#9fb4ff', INFILTRATOR: '#ffd77a'
 export function drawCampaignPanel(ctx, y, currentIndex, save, maxBottom, currentShift = 0) {
   const rowH = 18;
   const h = Math.min(maxBottom - y, 28 + CAMPAIGN.length * rowH);
-  drawPanel(ctx, PANEL_X, y, PANEL_W, h, `CAMPAIGN · ${currentIndex + 1}/${CAMPAIGN.length} · ${watchCount(CAMPAIGN)} WATCHES`);
+  drawPanel(ctx, PANEL_X, y, PANEL_W, h, `${CAMPAIGN.length} HEISTS · ${watchCount(CAMPAIGN)} WATCHES`);
   ctx.save();
   ctx.textBaseline = 'middle';
   CAMPAIGN.forEach((l, i) => {
