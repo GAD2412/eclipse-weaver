@@ -36,10 +36,11 @@ export function levelOnShift(level, shift) {
 
 // The watches each heist offers: those the test player finishes unseen with a plan of its own, and
 // that differ from Dusk by more than a step (tests/watchShifts.test.mjs checks both). Relief Watch
-// barely moves anyone in the foundry, the conservatory and on the terrace, so it is not offered there.
+// barely moves anyone in the foundry, the conservatory and on the terrace, so it is not offered there;
+// the foundry's and the finale's other missing watches are ones no plan of the test player survives.
 const OFFERED = {
   'lantern-gate': [0, 1, 2, 3],
-  'brass-foundry': [0, 1, 3],
+  'brass-foundry': [0, 1],
   'glass-conservatory': [0, 1, 3],
   'archive-of-suns': [0, 1, 2, 3],
   'wardens-residence': [0, 1, 2, 3],

@@ -19,12 +19,13 @@ const PLANS = {
   'eclipse-observatory': { dusk: OBS, midnight: OBS.map((w, i) => (i === 1 ? [27, 13, 'W', 8] : i === 7 ? [2, 6, 'W', 1] : w)) },
 };
 
-for (const level of CAMPAIGN) {
+for (const [index, level] of CAMPAIGN.entries()) {
   for (const w of watchesFor(level)) {
     const id = SHIFTS[w].id;
     test(`${level.id} on the ${SHIFTS[w].name} can be finished as a GHOST`, () => {
       const plan = PLANS[level.id]?.[id] ?? PLANS[level.id]?.all ?? [];
-      const m = playMission(levelOnShift(level, w), plan);
+      // The game seeds each mission with 1000 + its index (ui/screens/play.js); the proof uses the same seed.
+      const m = playMission(levelOnShift(level, w), plan, 300, null, null, 1000 + index);
       assert.equal(m.status, 'extracted', `${m.status}${m.caughtBy ? ` by ${m.caughtBy}` : ''} at ${m.time.toFixed(1)} s`);
       assert.equal(m.stats.spotted, 0);
       assert.equal(m.rank, 'GHOST');
@@ -72,5 +73,5 @@ test('watches keep the map and goal, change the watch, and save apart from Dusk'
   const relief = levelOnShift(CAMPAIGN[0], 2);
   assert.ok(relief.guards.some((g, i) => g.kind !== CAMPAIGN[0].guards[i].kind));
   assert.deepEqual(levelOnShift(level, 3).tools, Object.fromEntries(Object.entries(level.tools).map(([k, v]) => [k, Math.max(0, v - 1)])));
-  assert.equal(watchCount(CAMPAIGN), 23);
+  assert.equal(watchCount(CAMPAIGN), 22);
 });
