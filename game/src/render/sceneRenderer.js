@@ -82,6 +82,7 @@ export function renderScene(ctx, sr, m, opts) {
   // Standing figures overlap, so the nearer (lower) one is drawn last.
   const actors = [...m.guards.map((g) => [g, () => drawGuard(ctx, g, m.time)]), [m.player, () => drawPlayer(ctx, m.player, m.exposure, m.time, m.sun)]];
   for (const [o, draw] of actors.sort((a, b) => a[0].y - b[0].y)) drawLarge(ctx, o, draw);
+  drawGates(ctx, m.gates, m.time, true);
   drawLastSeenMarkers(ctx, m.guards, m.time);
   drawRoomLabels(ctx, m.level);
   drawHints(ctx, m.level, m.player);

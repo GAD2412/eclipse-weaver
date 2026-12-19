@@ -20,7 +20,11 @@ export function drawCampaignPanel(ctx, y, currentIndex, save, maxBottom, current
     const current = i === currentIndex;
     ctx.font = current ? FONT.uiBold : FONT.uiSmall;
     ctx.fillStyle = current ? COLORS.amber : i < save.unlocked ? COLORS.text : COLORS.textDim;
-    ctx.fillText(fitName(ctx, `${current ? '▸' : best ? '✓' : ' '} ${i + 1}. ${l.name}`, PANEL_W - 24 - watchesFor(l).length * 11), PANEL_X + 10, ry);
+    const name = `${current ? '▸' : best ? '✓' : ' '} ${i + 1}. ${l.name}`;
+    const room = PANEL_W - 24 - watchesFor(l).length * 11;
+    // The chapter you are in is never cut short: its name is narrowed to fit instead.
+    if (current) ctx.fillText(name, PANEL_X + 10, ry, room);
+    else ctx.fillText(fitName(ctx, name, room), PANEL_X + 10, ry);
     const watches = watchesFor(l);
     watches.forEach((w, k) => {
       const px = PANEL_X + PANEL_W - 12 - (watches.length - 1 - k) * 11;

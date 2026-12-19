@@ -119,6 +119,8 @@ export function drawWeavePreview(ctx, player, plan, threads, time) {
     ctx.fillStyle = 'rgba(62, 224, 208, 0.25)';
     ctx.fill();
   }
+  // Weaving out of light leaves a sun double where the weaver stands: mark that spot in gold.
+  if (plan.ok && plan.castsDouble) drawDoubleMark(ctx, player, time);
   const verdict = !f ? 'WEAVE' : f.seenIn === null ? 'SAFE 3s' : `RISK IN ${f.seenIn.toFixed(1)}s`;
   const text = plan.ok ? `${verdict} · ${threads} left` : plan.reason;
   ctx.font = '800 15px "Avenir Next", Arial, sans-serif';
@@ -134,5 +136,28 @@ export function drawWeavePreview(ctx, player, plan, threads, time) {
   ctx.strokeText(text, x, y);
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function drawDoubleMark(ctx, player, time) {
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.strokeStyle = '#ffe36d';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([6, 4]);
+  ctx.lineDashOffset = -time * 20;
+  ctx.beginPath();
+  ctx.ellipse(0, 22, 34, 12, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font = '800 12px "Avenir Next", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const text = 'SUN DOUBLE STAYS HERE';
+  const w = ctx.measureText(text).width + 10;
+  ctx.fillStyle = '#38204a';
+  ctx.fillRect(-w / 2, 37, w, 16);
+  ctx.fillStyle = '#ffe36d';
+  ctx.fillText(text, 0, 45);
   ctx.restore();
 }

@@ -66,10 +66,19 @@ function drawCarriedSun(ctx, sun, time) {
 }
 
 /** A guard's see-through double where the Shadow Forecast puts it, facing the way it will face. */
+// Drawn colourless and pale, over a dashed floor ring, so a forecast is never read as a guard on duty.
 export function drawGuardGhost(ctx, g, x, y, dir, time, alpha) {
   ctx.save();
-  ctx.globalAlpha = alpha;
   ctx.translate(x, y);
+  ctx.strokeStyle = 'rgba(235, 240, 255, 0.85)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.ellipse(0, 18, 24, 9, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = alpha;
+  ctx.filter = 'grayscale(1) brightness(1.35)';
   ctx.scale(1.885, 1.885); // the scene draws actors 1.3x their figures' 1.45 scale; the forecast double matches
   drawGuardFigure(ctx, { ...g, suspicion: 0, moving: false }, dir, time);
   ctx.restore();
@@ -113,6 +122,16 @@ export function drawSunDouble(ctx, image, time) {
   ctx.beginPath();
   ctx.ellipse(0, 18, 29, 10, 0, 0, 2 * Math.PI);
   ctx.stroke();
+  // Sun rays round its feet: the double is light the weaver left behind, not a guard.
+  ctx.strokeStyle = '#ffe36d';
+  ctx.lineWidth = 2.5;
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2 + time * 0.8;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 32, 18 + Math.sin(a) * 11);
+    ctx.lineTo(Math.cos(a) * 42, 18 + Math.sin(a) * 15);
+    ctx.stroke();
+  }
   ctx.fillStyle = '#38204a';
   ctx.fillRect(-61, 27, 122, 20);
   ctx.fillStyle = '#fff39d';

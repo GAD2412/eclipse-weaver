@@ -7,57 +7,63 @@ import { gateSegment, gateMid } from '../world/devices/gate.js';
 const FONT = '800 10px "Avenir Next", Arial, sans-serif';
 const KEY_TAG = { 'crown-present': 'SEALED', pass: 'STAFF PASS', receiver: 'SUN-EYE', lever: 'LEVER' };
 
-export function drawGates(ctx, gates, time) {
+// The bars are drawn under the actors; with tags = true only the tags are drawn, over the actors, so a
+// guard standing in front of a gate never hides what keys it.
+export function drawGates(ctx, gates, time, tags = false) {
   gates.forEach((g, i) => {
     const len = Math.hypot(g.bx - g.ax, g.by - g.ay);
     const ux = (g.bx - g.ax) / len;
     const uy = (g.by - g.ay) / len;
     ctx.save();
-    // Rails at both posts.
-    ctx.fillStyle = '#3b2a17';
-    for (const [px, py] of [[g.ax, g.ay], [g.bx, g.by]]) ctx.fillRect(px - 6, py - 6, 12, 12);
-    const seg = gateSegment(g);
-    if (seg) {
-      const n = Math.max(2, Math.round(Math.hypot(seg.bx - seg.ax, seg.by - seg.ay) / 8));
-      ctx.strokeStyle = '#1b130a';
-      ctx.lineWidth = 9;
-      ctx.beginPath();
-      ctx.moveTo(seg.ax, seg.ay);
-      ctx.lineTo(seg.bx, seg.by);
-      ctx.stroke();
-      ctx.strokeStyle = g.wantOpen ? '#ffd77a' : '#c98f3a';
-      ctx.lineWidth = 3;
-      for (let i = 0; i <= n; i++) {
-        const x = seg.ax + (seg.bx - seg.ax) * (i / n);
-        const y = seg.ay + (seg.by - seg.ay) * (i / n);
-        ctx.beginPath();
-        ctx.moveTo(x - uy * 7, y + ux * 7);
-        ctx.lineTo(x + uy * 7, y - ux * 7);
-        ctx.stroke();
-      }
-    }
-    const mid = gateMid(g);
-    // One tag for a pair of neighbouring gates on the same key, so labels never pile up.
-    const twin = gates.slice(0, i).some((o) => o.opens === g.opens && Math.hypot(gateMid(o).x - mid.x, gateMid(o).y - mid.y) < 4 * 32);
-    if (twin) {
-      ctx.restore();
-      return;
-    }
-    const kind = g.opens.split(':')[0];
-    const moving = g.open > 0 && g.open < 1;
-    const text = g.open >= 1 ? 'GATE OPEN' : moving ? (g.wantOpen ? 'GATE OPENING' : 'GATE CLOSING') : `GATE · ${KEY_TAG[kind]}`;
-    ctx.font = FONT;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const w = ctx.measureText(text).width + 10;
-    const ty = mid.y - len / 2 - 12;
-    ctx.globalAlpha = moving ? 0.75 + 0.25 * Math.sin(time * 10) : 0.92;
-    ctx.fillStyle = g.open >= 1 ? '#0f3e3a' : '#2a1a0c';
-    ctx.fillRect(mid.x - w / 2, ty - 7, w, 14);
-    ctx.fillStyle = g.open >= 1 ? '#3ee0d0' : '#ffd77a';
-    ctx.fillText(text, mid.x, ty);
+    if (tags) drawGateTag(ctx, gates, g, i, len, time);
+    else drawGateBars(ctx, g, ux, uy);
     ctx.restore();
   });
+}
+
+function drawGateBars(ctx, g, ux, uy) {
+  // Rails at both posts.
+  ctx.fillStyle = '#3b2a17';
+  for (const [px, py] of [[g.ax, g.ay], [g.bx, g.by]]) ctx.fillRect(px - 6, py - 6, 12, 12);
+  const seg = gateSegment(g);
+  if (!seg) return;
+  const n = Math.max(2, Math.round(Math.hypot(seg.bx - seg.ax, seg.by - seg.ay) / 8));
+  ctx.strokeStyle = '#1b130a';
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.moveTo(seg.ax, seg.ay);
+  ctx.lineTo(seg.bx, seg.by);
+  ctx.stroke();
+  ctx.strokeStyle = g.wantOpen ? '#ffd77a' : '#c98f3a';
+  ctx.lineWidth = 3;
+  for (let i = 0; i <= n; i++) {
+    const x = seg.ax + (seg.bx - seg.ax) * (i / n);
+    const y = seg.ay + (seg.by - seg.ay) * (i / n);
+    ctx.beginPath();
+    ctx.moveTo(x - uy * 7, y + ux * 7);
+    ctx.lineTo(x + uy * 7, y - ux * 7);
+    ctx.stroke();
+  }
+}
+
+function drawGateTag(ctx, gates, g, i, len, time) {
+  const mid = gateMid(g);
+  // One tag for a pair of neighbouring gates on the same key, so labels never pile up.
+  const twin = gates.slice(0, i).some((o) => o.opens === g.opens && Math.hypot(gateMid(o).x - mid.x, gateMid(o).y - mid.y) < 4 * 32);
+  if (twin) return;
+  const kind = g.opens.split(':')[0];
+  const moving = g.open > 0 && g.open < 1;
+  const text = g.open >= 1 ? 'GATE OPEN' : moving ? (g.wantOpen ? 'GATE OPENING' : 'GATE CLOSING') : `GATE · ${KEY_TAG[kind]}`;
+  ctx.font = FONT;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + 10;
+  const ty = mid.y - len / 2 - 12;
+  ctx.globalAlpha = moving ? 0.75 + 0.25 * Math.sin(time * 10) : 0.92;
+  ctx.fillStyle = g.open >= 1 ? '#0f3e3a' : '#2a1a0c';
+  ctx.fillRect(mid.x - w / 2, ty - 7, w, 14);
+  ctx.fillStyle = g.open >= 1 ? '#3ee0d0' : '#ffd77a';
+  ctx.fillText(text, mid.x, ty);
 }
 
 export function drawReceivers(ctx, receivers, time) {
