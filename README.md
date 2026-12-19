@@ -66,6 +66,13 @@ wrap it.
   walls muffle sound and working gears mask it. Turning a screen grinds and can draw a guard.
 - **Three tools:** a pebble that clatters where it lands, a chime decoy that rings after a delay, and a shade veil
   that blooms a pool of shadow for nine seconds.
+- **Seven places, not one grid.** Each district lays its own floor across whole rooms (palace marble with
+  brass rosettes, soot-stained foundry flagstones, terrace marble with gold seams, glazed mosaic, woven carpet,
+  raked gravel, lawn) and dresses the face of its walls: palace drapes and paintings, foundry pipes and valves,
+  conservatory glass and ivy, archive bookshelves, barracks banners and halberd racks, terrace arches, observatory
+  star panels. Flat set pieces mark the rooms (foundry rails and hazard plates, scattered manuscripts, the war
+  room's city map, stitched constellations), and the Last Artificial Sun burns in its orrery. All of it sits on
+  wall tiles or flat on the floor, so the art never hides a wall or invents one.
 - **Four kinds of guard, four silhouettes, standing up:** the warden's crested helm and halberd, the
   lamplighter's brimmed hat and lantern pole, the sentinel's plumed helm, spear and cape, the listener's hood
   and brass ear-horns. Faces turn the way each one looks; a dazzled guard throws an arm across his eyes.
