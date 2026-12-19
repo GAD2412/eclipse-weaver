@@ -130,6 +130,7 @@ export function drawLampFixtures(ctx, lamps, time, palette) {
 }
 
 export function drawMachines(ctx, machines, time, palette) {
+  if (palette === 'observatory') drawSunGlow(ctx, machines, time);
   for (const m of machines) {
     // Under the observatory dome the machines are the great orrery itself (drawn as a landmark).
     if (palette !== 'observatory') drawGear(ctx, m.x, m.y, 11, time * 1.5, '#d9a441');
@@ -210,4 +211,26 @@ function drawFurnaceMouth(ctx, time) {
     ctx.lineTo(i, 8);
     ctx.stroke();
   }
+}
+
+/** The artificial sun burns through the dark: a glow on its own four tiles, above the shade. */
+function drawSunGlow(ctx, machines, time) {
+  machines.forEach((m, i) => {
+    const near = machines.filter((n) => Math.abs(n.x - m.x) <= 32 && Math.abs(n.y - m.y) <= 32);
+    if (near.length < 4 || machines.indexOf(near[0]) !== i) return;
+    const cx = near.reduce((s, n) => s + n.x, 0) / near.length;
+    const cy = near.reduce((s, n) => s + n.y, 0) / near.length;
+    const r = 30 + 2 * Math.sin(time * 2);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, r);
+    g.addColorStop(0, 'rgba(255, 240, 190, 0.85)');
+    g.addColorStop(0.35, 'rgba(255, 190, 90, 0.45)');
+    g.addColorStop(1, 'rgba(255, 150, 60, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
 }

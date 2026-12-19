@@ -59,23 +59,32 @@ function marbleColumn(ctx, x, y) {
   }
 }
 
+/** A palm in a glazed pot: long fronds with a dark underside, kept inside its own tile. */
 function pottedPalm(ctx, x, y) {
   const cx = x + TILE / 2;
   const cy = y + TILE / 2;
-  ctx.fillStyle = '#8a5a2b';
+  ctx.fillStyle = 'rgba(14, 8, 24, 0.9)';
   ctx.beginPath();
-  ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 11, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#2f7a46';
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + 0.3;
+  ctx.fillStyle = '#3e8fa0';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.3;
+    ctx.fillStyle = '#1d5a2e';
     ctx.beginPath();
-    ctx.ellipse(cx + Math.cos(a) * 8, cy + Math.sin(a) * 8, 8, 3.5, a, 0, Math.PI * 2);
+    ctx.ellipse(cx + Math.cos(a) * 9, cy + Math.sin(a) * 9, 9, 4, a, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = i % 2 ? '#3f9a52' : '#5dbb62';
+    ctx.beginPath();
+    ctx.ellipse(cx + Math.cos(a) * 8, cy + Math.sin(a) * 8, 7.5, 2.4, a, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = '#4fae6a';
+  ctx.fillStyle = '#8fd86a';
   ctx.beginPath();
-  ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
   ctx.fill();
 }
 

@@ -34,23 +34,28 @@ function ingots(ctx, x, y, r) {
   }
 }
 
+/** A raised bed overflowing with broad leaves and blooms. */
 function planter(ctx, x, y, r) {
-  base(ctx, x, y, '#6b4a2e', '#3e2a18');
-  ctx.fillStyle = '#3a2a1c';
-  ctx.fillRect(x + 6, y + 6, TILE - 12, TILE - 12);
+  base(ctx, x, y, '#7a5232', '#3e2a18');
   const cx = x + TILE / 2;
   const cy = y + TILE / 2;
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + r * 3;
-    ctx.fillStyle = i % 2 ? '#4f9a4a' : '#6cc05c';
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + r * 3;
+    ctx.fillStyle = '#1f5a30';
     ctx.beginPath();
-    ctx.ellipse(cx + Math.cos(a) * 6, cy + Math.sin(a) * 6, 7, 3, a, 0, Math.PI * 2);
+    ctx.ellipse(cx + Math.cos(a) * 8, cy + Math.sin(a) * 8, 9, 4.5, a, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = i % 2 ? '#4f9a4a' : '#72c860';
+    ctx.beginPath();
+    ctx.ellipse(cx + Math.cos(a) * 7, cy + Math.sin(a) * 7, 7, 3, a, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = '#f2d36b';
-  ctx.beginPath();
-  ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
-  ctx.fill();
+  for (const [dx, dy, c] of [[-6, -4, '#ff7aa8'], [5, -6, '#ffd24a'], [6, 5, '#c98bff'], [-5, 6, '#ff9d5c'], [0, 0, '#fff3c4']]) {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(cx + dx, cy + dy, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function readingDesk(ctx, x, y, r) {
