@@ -14,7 +14,9 @@ export function createResultsScreen(app, { index, shift = 0, outcome, stats, ran
   const won = outcome === 'extracted';
   const last = index === CAMPAIGN.length - 1;
   const labels = won ? [last ? 'THE ECLIPSE' : 'NEXT MISSION', 'RETRY FOR A BETTER RANK', 'MISSION SELECT'] : ['TRY AGAIN', 'MISSION SELECT'];
-  const buttons = labels.map((l, i) => makeButton(l, 220 + i * 290, 680, 270));
+  // The row is centred on the canvas whether it holds two buttons or three.
+  const left = 640 - (labels.length * 290 - 20) / 2;
+  const buttons = labels.map((l, i) => makeButton(l, left + i * 290, 680, 270));
   return {
     update(dt, events) {
       state.time += dt;
